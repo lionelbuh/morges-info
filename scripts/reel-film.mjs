@@ -146,6 +146,15 @@ const DEFS = `<defs><radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offse
   <radialGradient id="spot" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#4a3b2a"/><stop offset="1" stop-color="${DARK}"/></radialGradient>
   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3550"/><stop offset=".6" stop-color="#2f6f8f"/><stop offset="1" stop-color="#7fb3d5"/></linearGradient></defs>`;
 
+/** An intertitle: long texts get narrower type and wider lines, so that they stay inside the frame. */
+function cardFor(text, st) {
+  for (const [max, size, lh] of [[19, 82, 106], [22, 72, 92], [26, 62, 80], [30, 54, 70]]) {
+    const lines = wrap(text, max);
+    if (lines.length * lh <= 760) return card(lines, st, { size, lh });
+  }
+  return card(wrap(text, 30), st, { size: 54, lh: 70 });
+}
+
 function card(lines, st, { size = 82, lh = 106, font = 'Caladea', style = 'italic', speed = 34 } = {}) {
   const shown = typed(lines, Math.floor(st * speed));
   const top = 960 - (lines.length * lh) / 2 + size * 0.35;
@@ -173,10 +182,13 @@ async function frame(t) {
     }
     case 'title': {
       const lines = wrap(vp.title.fr, 18);
+      // the title fits inside the frame: smaller type for long lines (DejaVu Serif bold, about 0.66 em per character)
+      const tSize = Math.min(78, Math.floor(720 / (Math.max(...lines.map((l) => l.length)) * 0.66)));
+      const tLh = Math.round(tSize * 1.23);
       svg = `<rect width="${W}" height="${H}" fill="url(#spot)"/>${frameBox(90, 460, 900, 1000)}
         <text x="540" y="620" text-anchor="middle" font-family="DejaVu Serif" font-size="46" font-weight="bold" letter-spacing="14" fill="${GOLD}">MORGES HIER</text>
         <path d="M380 660 H700" stroke="${GOLD}" stroke-width="3"/>
-        ${lines.map((l, i) => `<text x="540" y="${880 + i * 96 - (lines.length - 1) * 48}" text-anchor="middle" font-family="DejaVu Serif" font-size="78" font-weight="bold" fill="${CREAM}" opacity="${clamp01((st - 0.3 - i * 0.25) / 0.5)}">${esc(l)}</text>`).join('')}
+        ${lines.map((l, i) => `<text x="540" y="${880 + i * tLh - ((lines.length - 1) * tLh) / 2}" text-anchor="middle" font-family="DejaVu Serif" font-size="${tSize}" font-weight="bold" fill="${CREAM}" opacity="${clamp01((st - 0.3 - i * 0.25) / 0.5)}">${esc(l)}</text>`).join('')}
         <text x="540" y="1300" text-anchor="middle" font-family="Caladea" font-style="italic" font-size="64" fill="${GOLD}" opacity="${clamp01((st - 1.1) / 0.5)}">~ ${esc(when)} ~</text>`;
       break;
     }
@@ -191,7 +203,7 @@ async function frame(t) {
       break;
     }
     case 'card':
-      svg = `<rect width="${W}" height="${H}" fill="url(#spot)"/>${frameBox(90, 460, 900, 1000)}${card(wrap(sc.text, 19), st)}`;
+      svg = `<rect width="${W}" height="${H}" fill="url(#spot)"/>${frameBox(90, 460, 900, 1000)}${cardFor(sc.text, st)}`;
       break;
     case 'today': {
       // the film turns into colour: today
