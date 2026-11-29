@@ -1390,6 +1390,108 @@ export const BUSINESSES = [
     editorial: { selected: true },
     commercial: { status: 'none' },
   },
+  {
+    id: 'recyclage-market',
+    name: 'Recyclage Market',
+    category: 'shops',
+    address: 'Avenue de Riond-Bosson 12, 1110 Morges',
+    phone: '+41 76 741 30 66',
+    email: 'info@recyclage-market.ch',
+    coordinates: null,
+    description: {
+      fr: 'Brocante de meubles d’occasion et d’objets de seconde main, en magasin à Morges et en ligne. Les objets en bon état récupérés lors de débarras sont triés, nettoyés, réparés si besoin et remis en vente.',
+      en: 'A second-hand shop for used furniture and objects, in store in Morges and online. Items in good condition collected during house clearances are sorted, cleaned, repaired if needed and put back on sale.',
+      de: 'Ein Brockenhaus für gebrauchte Möbel und Second-Hand-Gegenstände, im Laden in Morges und online. Gut erhaltene Stücke aus Räumungen werden sortiert, gereinigt, wenn nötig repariert und wieder verkauft.',
+      it: 'Un mercatino dell’usato per mobili e oggetti di seconda mano, in negozio a Morges e online. Gli oggetti in buono stato recuperati durante gli sgomberi vengono selezionati, puliti, riparati se necessario e rimessi in vendita.',
+    },
+    services: [
+      {
+        title: { fr: 'Meubles et objets d’occasion', en: 'Used furniture and objects', de: 'Gebrauchte Möbel und Gegenstände', it: 'Mobili e oggetti usati' },
+        text: {
+          fr: 'Meubles, électroménager, décoration, vêtements et objets de toutes sortes, à petits prix. Les prix baissent un peu chaque jour, et un objet peut même devenir gratuit.',
+          en: 'Furniture, household appliances, decoration, clothes and all sorts of objects at low prices. Prices drop a little every day, and an item can even become free.',
+          de: 'Möbel, Haushaltsgeräte, Dekoration, Kleider und allerlei Gegenstände zu kleinen Preisen. Die Preise sinken jeden Tag ein wenig, und ein Stück kann sogar gratis werden.',
+          it: 'Mobili, elettrodomestici, decorazioni, vestiti e oggetti di ogni tipo a piccoli prezzi. I prezzi scendono un po’ ogni giorno e un oggetto può persino diventare gratuito.',
+        },
+      },
+      {
+        title: { fr: 'Retrait ou livraison', en: 'Collection or delivery', de: 'Abholung oder Lieferung', it: 'Ritiro o consegna' },
+        text: {
+          fr: 'Les objets se retirent au magasin de Morges ou sont livrés sur rendez-vous dans toute la Suisse romande, par les équipes du partenaire Recyclage Express.',
+          en: 'Items can be collected at the Morges shop or delivered by appointment anywhere in French-speaking Switzerland, by the teams of its partner Recyclage Express.',
+          de: 'Die Stücke werden im Laden in Morges abgeholt oder auf Termin in der ganzen Romandie geliefert, durch die Teams des Partners Recyclage Express.',
+          it: 'Gli oggetti si ritirano nel negozio di Morges o vengono consegnati su appuntamento in tutta la Svizzera romanda, dalle squadre del partner Recyclage Express.',
+        },
+      },
+    ],
+    about: {
+      fr: 'Une entreprise romande de l’économie circulaire : en donnant une seconde vie aux objets destinés à la déchetterie, elle veut réduire les déchets et l’empreinte carbone, rendre la consommation responsable accessible à tous et créer des emplois locaux.',
+      en: 'A French-speaking Swiss circular-economy business: by giving a second life to objects headed for the tip, it aims to reduce waste and carbon footprint, make responsible consumption affordable for all and create local jobs.',
+      de: 'Ein Westschweizer Unternehmen der Kreislaufwirtschaft: Indem es Gegenständen, die im Abfall landen würden, ein zweites Leben gibt, will es Abfall und CO₂-Fussabdruck verringern, verantwortungsvollen Konsum für alle erschwinglich machen und lokale Arbeitsplätze schaffen.',
+      it: 'Un’azienda romanda dell’economia circolare: dando una seconda vita agli oggetti destinati alla discarica, vuole ridurre i rifiuti e l’impronta di carbonio, rendere il consumo responsabile accessibile a tutti e creare posti di lavoro locali.',
+    },
+    website: 'https://recyclage-market.ch/',
+    instagram: 'https://www.instagram.com/recyclagemarket/',
+    facebook: 'https://www.facebook.com/RecyclageMarket/',
+    openingHours: {
+      text: {
+        fr: ['Lundi à samedi : 9 h – 18 h', 'Dimanche : fermé'],
+        en: ['Monday to Saturday: 9:00–18:00', 'Sunday: closed'],
+        de: ['Montag bis Samstag: 9–18 Uhr', 'Sonntag: geschlossen'],
+        it: ['Da lunedì a sabato: 9–18', 'Domenica: chiuso'],
+      },
+      sources: [{ label: 'Morges.info — horaires transmis par Recyclage Market (29.11.2026)' }],
+      lastVerified: '2026-11-29',
+    },
+    photos: [
+      {
+        src: '/images/businesses/recyclage-market-salon.webp',
+        width: 900,
+        height: 1200,
+        alt: {
+          fr: 'Le magasin Recyclage Market : un canapé et des fauteuils cannés en velours vert au premier plan, et derrière, des canapés, des étagères d’objets et des murs colorés',
+          en: 'The Recyclage Market shop: a sofa and caned armchairs in green velvet in the foreground, and behind them sofas, shelves of objects and colourful walls',
+          de: 'Der Laden Recyclage Market: vorne ein Sofa und Sessel mit Rohrgeflecht und grünem Samt, dahinter Sofas, Regale mit Gegenständen und farbige Wände',
+          it: 'Il negozio Recyclage Market: in primo piano un divano e poltrone in velluto verde con schienali in paglia di Vienna, dietro divani, scaffali di oggetti e pareti colorate',
+        },
+        credit: 'Recyclage Market',
+        licence: 'Tous droits réservés, publié avec l’accord de Recyclage Market (29.11.2026)',
+      },
+      {
+        src: '/images/businesses/recyclage-market-table.webp',
+        width: 720,
+        height: 960,
+        alt: {
+          fr: 'Une table basse au plateau de verre posé sur une sculpture de dauphins et de vagues, sur un tapis, parmi d’autres meubles',
+          en: 'A coffee table with a glass top resting on a sculpture of dolphins and waves, on a rug, among other furniture',
+          de: 'Ein Couchtisch mit Glasplatte auf einer Skulptur aus Delfinen und Wellen, auf einem Teppich, zwischen anderen Möbeln',
+          it: 'Un tavolino con piano in vetro poggiato su una scultura di delfini e onde, su un tappeto, tra altri mobili',
+        },
+        credit: 'Recyclage Market',
+        licence: 'Tous droits réservés, publié avec l’accord de Recyclage Market (29.11.2026)',
+      },
+      {
+        src: '/images/businesses/recyclage-market-berceau.webp',
+        width: 900,
+        height: 1200,
+        alt: {
+          fr: 'Un ancien berceau en bois posé sur une table, devant une lampe, une chaise en bois et d’autres objets',
+          en: 'An old wooden cradle on a table, in front of a lamp, a wooden chair and other objects',
+          de: 'Eine alte Holzwiege auf einem Tisch, vor einer Lampe, einem Holzstuhl und weiteren Gegenständen',
+          it: 'Un’antica culla di legno su un tavolo, davanti a una lampada, una sedia di legno e altri oggetti',
+        },
+        credit: 'Recyclage Market',
+        licence: 'Tous droits réservés, publié avec l’accord de Recyclage Market (29.11.2026)',
+      },
+    ],
+    sources: [
+      { label: 'Recyclage Market — site web', url: 'https://recyclage-market.ch/' },
+      { label: 'Morges.info — informations et photos transmises par Recyclage Market, avec son accord (29.11.2026)' },
+    ],
+    lastVerified: '2026-11-29',
+    editorial: { selected: true },
+    commercial: { status: 'none' },
+  },
 ];
 
 /** Bounding box of the commune (generous): businesses must be inside Morges. */
