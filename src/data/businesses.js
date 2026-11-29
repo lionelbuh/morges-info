@@ -1305,10 +1305,10 @@ export const BUSINESSES = [
       {
         title: { fr: 'Psycho-Tarot', en: 'Psycho-Tarot', de: 'Psycho-Tarot', it: 'Psycho-Tarot' },
         text: {
-          fr: 'Le tarot utilisé comme support d’introspection, pour éclairer une situation, mieux se comprendre et explorer ses ressources.',
-          en: 'Tarot used as a tool for introspection, to shed light on a situation, understand yourself better and explore your resources.',
-          de: 'Tarot als Werkzeug der Selbstreflexion, um eine Situation zu beleuchten, sich besser zu verstehen und die eigenen Ressourcen zu erkunden.',
-          it: 'I tarocchi usati come strumento di introspezione, per fare luce su una situazione, comprendersi meglio ed esplorare le proprie risorse.',
+          fr: 'Le tarot utilisé comme outil projectif, dans la lignée de Carl Gustav Jung et de Denise Roussel : un miroir de soi qui aide à exprimer ce qui se joue en soi et à faire émerger des prises de conscience. Pas de prédictions : on parle de sa vie ici et maintenant (travail, relations, projets) et de ce qui peut changer pour avancer.',
+          en: 'Tarot used as a projective tool, in the line of Carl Gustav Jung and Denise Roussel: a mirror of oneself that helps express what is going on inside and bring new insights. No predictions: the session is about your life here and now (work, relationships, plans) and what can change to move forward.',
+          de: 'Tarot als projektives Werkzeug, in der Tradition von Carl Gustav Jung und Denise Roussel: ein Spiegel seiner selbst, der hilft auszudrücken, was in einem vorgeht, und neue Erkenntnisse zu gewinnen. Keine Vorhersagen: Es geht um das eigene Leben im Hier und Jetzt (Beruf, Beziehungen, Projekte) und darum, was sich ändern kann, um weiterzukommen.',
+          it: 'I tarocchi usati come strumento proiettivo, sulla scia di Carl Gustav Jung e di Denise Roussel: uno specchio di sé che aiuta a esprimere ciò che accade dentro di sé e a far emergere nuove consapevolezze. Nessuna predizione: si parla della propria vita qui e ora (lavoro, relazioni, progetti) e di ciò che può cambiare per andare avanti.',
         },
       },
     ],
@@ -1409,7 +1409,7 @@ export const BUSINESSES = [
       },
     ],
     sources: [
-      { label: 'Phénix en soi — site web', url: 'https://phenixensoi.com/' },
+      { label: 'Phénix en soi — site web (dont la présentation du Psycho-Tarot)', url: 'https://phenixensoi.com/' },
       { label: 'Morges.info — informations et photos transmises par Phénix en soi, avec son accord (30.11.2026)' },
     ],
     lastVerified: '2026-11-30',
