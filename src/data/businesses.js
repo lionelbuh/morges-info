@@ -1259,6 +1259,137 @@ export const BUSINESSES = [
     editorial: { selected: true },
     commercial: { status: 'none' },
   },
+  {
+    id: 'phenix-en-soi',
+    name: 'Phénix en soi',
+    category: 'health',
+    person: 'Maude',
+    address: '1110 Morges',
+    addressNote: 'Séances à Morges ou en ligne',
+    email: 'phenixensoi.info@gmail.com',
+    coordinates: null,
+    description: {
+      fr: 'Thérapie psycho-spirituelle, coaching holistique et Human Design, constellations familiales et systémiques : Maude accompagne en séances individuelles à Morges ou en ligne, et en ateliers de groupe.',
+      en: 'Psycho-spiritual therapy, holistic coaching and Human Design, family and systemic constellations: Maude offers one-to-one sessions in Morges or online, and group workshops.',
+      de: 'Psycho-spirituelle Therapie, ganzheitliches Coaching und Human Design, Familien- und Systemaufstellungen: Maude begleitet in Einzelsitzungen in Morges oder online sowie in Gruppenworkshops.',
+      it: 'Terapia psico-spirituale, coaching olistico e Human Design, costellazioni familiari e sistemiche: Maude accompagna con sedute individuali a Morges o online e con laboratori di gruppo.',
+    },
+    services: [
+      {
+        title: { fr: 'Thérapie psycho-spirituelle', en: 'Psycho-spiritual therapy', de: 'Psycho-spirituelle Therapie', it: 'Terapia psico-spirituale' },
+        text: {
+          fr: 'Sous la forme d’un voyage intérieur, pour aller à la rencontre de l’origine de ses difficultés ou de ses blocages, les dépasser et réactiver ses ressources.',
+          en: 'An inner journey to meet the origin of your difficulties or blocks, move past them and reawaken your resources.',
+          de: 'Als innere Reise, um dem Ursprung der eigenen Schwierigkeiten oder Blockaden zu begegnen, sie zu überwinden und die eigenen Ressourcen wieder zu wecken.',
+          it: 'Sotto forma di viaggio interiore, per andare all’origine delle proprie difficoltà o dei propri blocchi, superarli e riattivare le proprie risorse.',
+        },
+      },
+      {
+        title: { fr: 'Coaching holistique et Human Design', en: 'Holistic coaching and Human Design', de: 'Ganzheitliches Coaching und Human Design', it: 'Coaching olistico e Human Design' },
+        text: {
+          fr: 'Une séance personnalisée pour mieux se connaître, se réaligner sur son fonctionnement énergétique et avancer avec des ressources concrètes.',
+          en: 'A personal session to know yourself better, realign with how your energy works and move forward with concrete resources.',
+          de: 'Eine persönliche Sitzung, um sich besser kennenzulernen, sich auf die eigene energetische Funktionsweise neu auszurichten und mit konkreten Ressourcen weiterzugehen.',
+          it: 'Una seduta personalizzata per conoscersi meglio, riallinearsi al proprio funzionamento energetico e andare avanti con risorse concrete.',
+        },
+      },
+      {
+        title: { fr: 'Constellations familiales et systémiques', en: 'Family and systemic constellations', de: 'Familien- und Systemaufstellungen', it: 'Costellazioni familiari e sistemiche' },
+        text: {
+          fr: 'En tête-à-tête ou en atelier de groupe, pour retrouver sa juste place, déposer ses fardeaux et dépasser ses blocages, sur tous les thèmes : amour, famille, travail, développement personnel.',
+          en: 'One to one or in a group workshop, to find your rightful place, lay down your burdens and move past your blocks, on any theme: love, family, work, personal growth.',
+          de: 'Einzeln oder im Gruppenworkshop, um den eigenen Platz zu finden, Lasten abzulegen und Blockaden zu überwinden, zu allen Themen: Liebe, Familie, Beruf, persönliche Entwicklung.',
+          it: 'A tu per tu o in laboratorio di gruppo, per ritrovare il proprio posto, deporre i propri fardelli e superare i blocchi, su ogni tema: amore, famiglia, lavoro, crescita personale.',
+        },
+      },
+      {
+        title: { fr: 'Soins énergétiques à distance', en: 'Distance energy work', de: 'Energiearbeit aus der Ferne', it: 'Trattamenti energetici a distanza' },
+        text: {
+          fr: 'Un soin personnalisé, conçu selon la situation de chacun, pour se soutenir dans les moments difficiles et retrouver un équilibre intérieur.',
+          en: 'A personal treatment, designed around each person’s situation, for support in difficult times and to find inner balance again.',
+          de: 'Eine persönliche Behandlung, auf die Situation jeder Person abgestimmt, um sich in schwierigen Zeiten zu stützen und das innere Gleichgewicht wiederzufinden.',
+          it: 'Un trattamento personalizzato, pensato per la situazione di ciascuno, per sostenersi nei momenti difficili e ritrovare l’equilibrio interiore.',
+        },
+      },
+    ],
+    about: {
+      fr: 'Maude se présente comme thérapeute psycho-spirituelle, coach holistique et facilitatrice en constellations systémiques, multi-certifiée et agréée ASCA. Son accompagnement s’appuie sur deux axes : la psychologie et la psychopratique d’un côté, l’énergétique et l’intuition de l’autre.',
+      en: 'Maude describes herself as a psycho-spiritual therapist, holistic coach and systemic constellations facilitator, with several certifications and ASCA approval. Her support rests on two pillars: psychology and psychopractice on one side, energy work and intuition on the other.',
+      de: 'Maude stellt sich als psycho-spirituelle Therapeutin, ganzheitlicher Coach und Leiterin von Systemaufstellungen vor, mehrfach zertifiziert und ASCA-anerkannt. Ihre Begleitung stützt sich auf zwei Achsen: Psychologie und Psychopraxis einerseits, Energiearbeit und Intuition andererseits.',
+      it: 'Maude si presenta come terapeuta psico-spirituale, coach olistica e facilitatrice di costellazioni sistemiche, con più certificazioni e il riconoscimento ASCA. Il suo accompagnamento poggia su due assi: la psicologia e la psicopratica da un lato, l’energetica e l’intuizione dall’altro.',
+    },
+    note: {
+      fr: 'Ces soins ne remplacent en aucun cas un avis ni un traitement médical.',
+      en: 'These treatments never replace medical advice or treatment.',
+      de: 'Diese Behandlungen ersetzen in keinem Fall eine ärztliche Beratung oder Behandlung.',
+      it: 'Questi trattamenti non sostituiscono in alcun caso un parere né un trattamento medico.',
+    },
+    website: 'https://phenixensoi.com/',
+    instagram: 'https://www.instagram.com/phenix.en.soi/',
+    facebook: 'https://www.facebook.com/profile.php?id=100078941645095',
+    openingHours: null,
+    photos: [
+      {
+        src: '/images/businesses/phenix-en-soi-coaching.webp',
+        width: 600,
+        height: 600,
+        alt: {
+          fr: 'Maude, souriante, assise au bord de l’eau, dans un médaillon décoré',
+          en: 'Maude, smiling, sitting by the water, in a decorated medallion',
+          de: 'Maude, lächelnd, am Wasser sitzend, in einem verzierten Medaillon',
+          it: 'Maude, sorridente, seduta in riva all’acqua, in un medaglione decorato',
+        },
+        credit: 'Phénix en soi',
+        licence: 'Tous droits réservés, publié avec l’accord de Phénix en soi (29.11.2026)',
+      },
+      {
+        src: '/images/businesses/phenix-en-soi-therapie.webp',
+        width: 600,
+        height: 600,
+        alt: {
+          fr: 'Maude jouant d’un tambour chamanique, dans un médaillon décoré',
+          en: 'Maude playing a frame drum, in a decorated medallion',
+          de: 'Maude spielt eine Rahmentrommel, in einem verzierten Medaillon',
+          it: 'Maude suona un tamburo a cornice, in un medaglione decorato',
+        },
+        credit: 'Phénix en soi',
+        licence: 'Tous droits réservés, publié avec l’accord de Phénix en soi (29.11.2026)',
+      },
+      {
+        src: '/images/businesses/phenix-en-soi-constellations.webp',
+        width: 600,
+        height: 600,
+        alt: {
+          fr: 'Des figurines d’animaux et une petite statuette posées au sol pour une constellation individuelle, dans un médaillon décoré',
+          en: 'Animal figurines and a small statuette placed on the floor for a one-to-one constellation, in a decorated medallion',
+          de: 'Tierfiguren und eine kleine Statuette auf dem Boden für eine Einzelaufstellung, in einem verzierten Medaillon',
+          it: 'Figurine di animali e una piccola statuetta posate a terra per una costellazione individuale, in un medaglione decorato',
+        },
+        credit: 'Phénix en soi',
+        licence: 'Tous droits réservés, publié avec l’accord de Phénix en soi (29.11.2026)',
+      },
+      {
+        src: '/images/businesses/phenix-en-soi-soins.webp',
+        width: 600,
+        height: 600,
+        alt: {
+          fr: 'Maude au bord du lac, une lumière entre les mains, dans un médaillon décoré',
+          en: 'Maude by the lake, with a light between her hands, in a decorated medallion',
+          de: 'Maude am See, ein Licht zwischen den Händen, in einem verzierten Medaillon',
+          it: 'Maude in riva al lago, con una luce tra le mani, in un medaglione decorato',
+        },
+        credit: 'Phénix en soi',
+        licence: 'Tous droits réservés, publié avec l’accord de Phénix en soi (29.11.2026)',
+      },
+    ],
+    sources: [
+      { label: 'Phénix en soi — site web', url: 'https://phenixensoi.com/' },
+      { label: 'Morges.info — informations et photos transmises par Phénix en soi, avec son accord (29.11.2026)' },
+    ],
+    lastVerified: '2026-11-29',
+    editorial: { selected: true },
+    commercial: { status: 'none' },
+  },
 ];
 
 /** Bounding box of the commune (generous): businesses must be inside Morges. */
