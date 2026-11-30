@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { PLACES } from '../src/data/places.js';
 import { todayInMorges } from '../src/data/events.js';
 import { emblemShapes } from '../src/site/emblem.js';
+import { flagShapes } from '../src/site/flag.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const W = 1080, H = 1920, FPS = 25;
@@ -93,9 +94,7 @@ function gastonBadge(cx, cy, s, t, talk = false) {
   </g>`;
 }
 
-const FLAG = `<path d="M0 0h100v50H0z" fill="#fff"/><path d="M0 50h100v50H0z" fill="#d52b1e"/>
-  <path d="M0 18Q12.5 12.5 25 18T50 18T75 18T100 18V32Q87.5 37.5 75 32T50 32T25 32T0 32Z" fill="#d52b1e"/>
-  <path d="M0 68Q12.5 62.5 25 68T50 68T75 68T100 68V82Q87.5 87.5 75 82T50 82T25 82T0 82Z" fill="#fff"/>`;
+const FLAG = flagShapes(); // flag of Morges, 100 × 100 (src/site/flag.js)
 
 /** Small brand strip at the top: emblem, flag, Morges.info. */
 function brand(fg) {

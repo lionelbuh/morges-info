@@ -7,6 +7,7 @@ import { pageHref, placeHref } from '../../src/site/links.js';
 import { formatToday } from '../../src/site/format.js';
 import { DISCOVER_THEMES, validateTheme } from '../../src/data/discover.js';
 import { renderMarkers, sitemapXml, robotsTxt, llmsTxt, AI_CRAWLERS } from '../../build/site-plugin.js';
+import { FLAG_RED } from '../../src/site/flag.js';
 
 describe('site pages', () => {
   beforeEach(() => setLang('fr', { persist: false }));
@@ -98,7 +99,7 @@ describe('site pages', () => {
     for (const page of ['home', 'map']) {
       const html = renderHeader(page);
       expect(html).toContain('class="brand-mark"');
-      expect(html).toContain('#d52b1e');
+      expect(html).toContain(FLAG_RED);
       expect(html).not.toContain('M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z'); // the Swiss cross
     }
   });
