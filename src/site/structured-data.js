@@ -43,7 +43,7 @@ export function businessSchema(b) {
   const lang = getLang();
   return {
     '@context': 'https://schema.org',
-    '@type': b.category === 'health' ? 'HealthAndBeautyBusiness' : b.category === 'food' ? 'FoodEstablishment' : 'LocalBusiness',
+    '@type': b.category === 'health' ? 'HealthAndBeautyBusiness' : b.category === 'food' ? 'FoodEstablishment' : b.category === 'grocery' ? 'GroceryStore' : 'LocalBusiness',
     name: b.name,
     description: localized(b.description),
     ...(b.address
