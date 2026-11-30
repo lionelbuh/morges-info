@@ -231,6 +231,7 @@ export default {
     categories: {
       health: 'Health and well-being',
       food: 'Restaurants and cafés',
+      grocery: 'Groceries and food shops',
       shops: 'Shops and craftspeople',
       services: 'Services and freelancers',
       animals: 'Pets',

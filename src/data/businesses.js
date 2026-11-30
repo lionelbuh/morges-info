@@ -10,7 +10,7 @@ import { validateText, validateSources, validatePhoto, validateOpeningHours, val
  * {
  *   id: 'kebab-case-id',
  *   name: 'Nom officiel',
- *   category: 'health' | 'food' | 'shops' | 'services' | 'animals',
+ *   category: 'health' | 'food' | 'grocery' | 'shops' | 'services' | 'animals',
  *   person?: 'Prénom Nom',                          // who runs it, when it is one person
  *   address: 'Rue …, 1110 Morges',                  // or, for home visits only, serviceArea instead
  *   serviceArea?: { fr, en, de, it },              // where they come to you (based in Morges)
@@ -33,7 +33,7 @@ import { validateText, validateSources, validatePhoto, validateOpeningHours, val
  *   commercial: { status: 'none' },                 // future: 'enhanced' | 'sponsored'
  * }
  */
-export const BUSINESS_CATEGORIES = ['health', 'food', 'shops', 'services', 'animals'];
+export const BUSINESS_CATEGORIES = ['health', 'food', 'grocery', 'shops', 'services', 'animals'];
 
 export const BUSINESSES = [
   {
@@ -1521,7 +1521,7 @@ export const BUSINESSES = [
   {
     id: 'lauthentique',
     name: 'L’Authentique',
-    category: 'food',
+    category: 'grocery',
     address: 'Rue Louis-de-Savoie 54, 1110 Morges',
     phone: '+41 21 801 08 22',
     email: 'info@lauthentique-morges.ch',

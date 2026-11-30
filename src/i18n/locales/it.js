@@ -231,6 +231,7 @@ export default {
     categories: {
       health: 'Salute e benessere',
       food: 'Ristoranti e caffè',
+      grocery: 'Alimentari e drogherie',
       shops: 'Negozi e artigiani',
       services: 'Servizi e indipendenti',
       animals: 'Animali domestici',

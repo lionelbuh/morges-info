@@ -350,6 +350,8 @@ test('businesses: free directory with a type filter, a photo gallery and contact
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((s) => JSON.parse(s));
   expect(ld.find((d) => d.name === 'Amandine Réflexologie')).toMatchObject({ '@type': 'HealthAndBeautyBusiness', telephone: '+41 78 606 20 81' });
   expect(ld.find((d) => d.name === 'Luckycats')).toMatchObject({ '@type': 'LocalBusiness', founder: { name: 'Estelle Franzone' } });
+  expect(ld.find((d) => d.name === 'L’Authentique')).toMatchObject({ '@type': 'GroceryStore' });
+  await expect(filters.locator('[data-biz-filter="grocery"]')).toContainText(fr.businesses.categories.grocery);
 });
 
 test('businesses in four languages: the new category and the profile headings are translated', async ({ page }) => {
