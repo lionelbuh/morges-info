@@ -1518,6 +1518,132 @@ export const BUSINESSES = [
     editorial: { selected: true },
     commercial: { status: 'none' },
   },
+  {
+    id: 'lauthentique',
+    name: 'L’Authentique',
+    category: 'food',
+    address: 'Rue Louis-de-Savoie 54, 1110 Morges',
+    phone: '+41 21 801 08 22',
+    email: 'info@lauthentique-morges.ch',
+    coordinates: null,
+    description: {
+      fr: 'Épicerie en circuit court tenue par Karine et Gérald, paysans, viticulteurs et éleveurs à Aubonne : plus de 2000 références, dont plus de 200 produits vaudois, venus des fermes et des artisans de la région.',
+      en: 'A short-supply-chain grocery run by Karine and Gérald, farmers, winegrowers and livestock breeders in Aubonne: more than 2,000 products, over 200 of them from the canton of Vaud, from the farms and craftspeople of the region.',
+      de: 'Ein Lebensmittelladen mit kurzen Lieferwegen, geführt von Karine und Gérald, Bauern, Winzer und Viehzüchter in Aubonne: über 2000 Produkte, davon mehr als 200 aus dem Kanton Waadt, von den Höfen und Handwerksbetrieben der Region.',
+      it: 'Una drogheria a filiera corta gestita da Karine e Gérald, contadini, viticoltori e allevatori ad Aubonne: oltre 2000 referenze, di cui più di 200 prodotti vodesi, provenienti dalle fattorie e dagli artigiani della regione.',
+    },
+    services: [
+      {
+        title: { fr: 'L’épicerie', en: 'The grocery', de: 'Der Laden', it: 'La drogheria' },
+        text: {
+          fr: 'Des produits de qualité à des prix justes, du producteur au consommateur : pain, farine, bière, viande, pâtes et bien d’autres, faits par des dizaines d’artisans et d’agriculteurs de la région.',
+          en: 'Quality products at fair prices, from producer to consumer: bread, flour, beer, meat, pasta and much more, made by dozens of craftspeople and farmers from the region.',
+          de: 'Qualitätsprodukte zu fairen Preisen, vom Produzenten bis zur Kundschaft: Brot, Mehl, Bier, Fleisch, Teigwaren und vieles mehr, hergestellt von Dutzenden Handwerkern und Bauern aus der Region.',
+          it: 'Prodotti di qualità a prezzi giusti, dal produttore al consumatore: pane, farina, birra, carne, pasta e molto altro, fatti da decine di artigiani e agricoltori della regione.',
+        },
+      },
+      {
+        title: { fr: 'Dégustations et rencontres', en: 'Tastings and meetings', de: 'Degustationen und Begegnungen', it: 'Degustazioni e incontri' },
+        text: {
+          fr: 'Des dégustations et des rencontres avec les producteurs tout au long de l’année au magasin, et des moments festifs pour animer la vie morgienne.',
+          en: 'Tastings and meetings with the producers throughout the year in the shop, and festive events to liven up life in Morges.',
+          de: 'Das ganze Jahr über Degustationen und Begegnungen mit den Produzenten im Laden sowie festliche Anlässe, die das Leben in Morges beleben.',
+          it: 'Degustazioni e incontri con i produttori durante tutto l’anno in negozio, ed eventi festivi per animare la vita di Morges.',
+        },
+      },
+    ],
+    about: {
+      fr: 'Pour Karine et Gérald, l’Authentique est une déclaration d’amour à leur région : un commerce de proximité, lieu de rencontres et de transmission, qui rapproche les gens du monde paysan. Sur leurs terres, ils pratiquent une agriculture de conservation favorable à la biodiversité, d’où leur emblème, la huppe fasciée, oiseau signe d’une bonne santé écologique.',
+      en: 'For Karine and Gérald, l’Authentique is a declaration of love to their region: a neighbourhood shop, a place to meet and to pass things on, which brings people closer to farming. On their land they practise conservation agriculture that supports biodiversity, hence their emblem, the hoopoe, a bird that signals good ecological health.',
+      de: 'Für Karine und Gérald ist l’Authentique eine Liebeserklärung an ihre Region: ein Quartierladen, ein Ort der Begegnung und Weitergabe, der die Menschen der Landwirtschaft näherbringt. Auf ihrem Land betreiben sie eine biodiversitätsfreundliche konservierende Landwirtschaft, daher ihr Wahrzeichen, der Wiedehopf, ein Vogel, der für eine gute ökologische Gesundheit steht.',
+      it: 'Per Karine e Gérald, l’Authentique è una dichiarazione d’amore alla loro regione: un negozio di prossimità, luogo di incontri e di trasmissione, che avvicina le persone al mondo contadino. Sulle loro terre praticano un’agricoltura conservativa favorevole alla biodiversità, da cui il loro emblema, l’upupa, uccello segno di buona salute ecologica.',
+    },
+    website: 'https://lauthentique-morges.ch/',
+    openingHours: {
+      text: {
+        fr: ['Lundi : 14 h – 18 h 30', 'Mardi, jeudi et vendredi : 9 h – 12 h 30 et 13 h 30 – 18 h 30', 'Mercredi : 9 h – 18 h 30', 'Samedi : 9 h – 17 h', 'Dimanche : fermé'],
+        en: ['Monday: 14:00–18:30', 'Tuesday, Thursday and Friday: 9:00–12:30 and 13:30–18:30', 'Wednesday: 9:00–18:30', 'Saturday: 9:00–17:00', 'Sunday: closed'],
+        de: ['Montag: 14–18.30 Uhr', 'Dienstag, Donnerstag und Freitag: 9–12.30 und 13.30–18.30 Uhr', 'Mittwoch: 9–18.30 Uhr', 'Samstag: 9–17 Uhr', 'Sonntag: geschlossen'],
+        it: ['Lunedì: 14–18.30', 'Martedì, giovedì e venerdì: 9–12.30 e 13.30–18.30', 'Mercoledì: 9–18.30', 'Sabato: 9–17', 'Domenica: chiuso'],
+      },
+      sources: [{ label: 'Morges.info — horaires transmis par L’Authentique (30.11.2026)' }],
+      lastVerified: '2026-11-30',
+    },
+    photos: [
+      {
+        src: '/images/businesses/lauthentique-vitrine.webp',
+        width: 906,
+        height: 1200,
+        alt: {
+          fr: 'Karine et Gérald devant la vitrine de L’Authentique, au-dessus de bacs de fleurs',
+          en: 'Karine and Gérald in front of the L’Authentique shop window, above flower boxes',
+          de: 'Karine und Gérald vor dem Schaufenster von L’Authentique, über Blumenkästen',
+          it: 'Karine e Gérald davanti alla vetrina de L’Authentique, sopra fioriere',
+        },
+        credit: 'L’Authentique',
+        licence: 'Tous droits réservés, publié avec l’accord de L’Authentique (30.11.2026)',
+      },
+      {
+        src: '/images/businesses/lauthentique-magasin.webp',
+        width: 702,
+        height: 1200,
+        alt: {
+          fr: 'Karine dans les rayons de L’Authentique, un sac en papier au bras',
+          en: 'Karine among the shelves of L’Authentique, with a paper bag on her arm',
+          de: 'Karine zwischen den Regalen von L’Authentique, eine Papiertasche am Arm',
+          it: 'Karine tra gli scaffali de L’Authentique, con un sacchetto di carta al braccio',
+        },
+        credit: 'L’Authentique',
+        licence: 'Tous droits réservés, publié avec l’accord de L’Authentique (30.11.2026)',
+      },
+      {
+        src: '/images/businesses/lauthentique-pains.webp',
+        width: 634,
+        height: 640,
+        alt: {
+          fr: 'Des miches de pain de campagne dans un présentoir en bois',
+          en: 'Country loaves in a wooden display',
+          de: 'Bauernbrote in einer Holzauslage',
+          it: 'Pagnotte di pane casereccio in un espositore di legno',
+        },
+        credit: 'L’Authentique',
+        licence: 'Tous droits réservés, publié avec l’accord de L’Authentique (30.11.2026)',
+      },
+      {
+        src: '/images/businesses/lauthentique-produits.webp',
+        width: 634,
+        height: 640,
+        alt: {
+          fr: 'Un sac L’Authentique et des produits régionaux posés dans l’herbe : vins, jus, bocaux et paquets',
+          en: 'An L’Authentique bag and regional products laid out on the grass: wines, juices, jars and packets',
+          de: 'Eine Tasche von L’Authentique und regionale Produkte im Gras: Weine, Säfte, Gläser und Packungen',
+          it: 'Una borsa de L’Authentique e prodotti regionali sull’erba: vini, succhi, vasetti e confezioni',
+        },
+        credit: 'L’Authentique',
+        licence: 'Tous droits réservés, publié avec l’accord de L’Authentique (30.11.2026)',
+      },
+      {
+        src: '/images/businesses/lauthentique-vaches.webp',
+        width: 1200,
+        height: 1062,
+        alt: {
+          fr: 'Des vaches curieuses au pré, l’une tirant la langue',
+          en: 'Curious cows in a meadow, one sticking out its tongue',
+          de: 'Neugierige Kühe auf der Weide, eine streckt die Zunge heraus',
+          it: 'Mucche curiose al pascolo, una tira fuori la lingua',
+        },
+        credit: 'L’Authentique',
+        licence: 'Tous droits réservés, publié avec l’accord de L’Authentique (30.11.2026)',
+      },
+    ],
+    sources: [
+      { label: 'L’Authentique — site web', url: 'https://lauthentique-morges.ch/' },
+      { label: 'Morges.info — informations et photos transmises par L’Authentique, avec son accord (30.11.2026)' },
+    ],
+    lastVerified: '2026-11-30',
+    editorial: { selected: true },
+    commercial: { status: 'none' },
+  },
 ];
 
 /** Bounding box of the commune (generous): businesses must be inside Morges. */
