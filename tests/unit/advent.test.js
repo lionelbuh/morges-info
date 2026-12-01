@@ -4,6 +4,7 @@ import { ADVENT_DOORS, ADVENT_GRID, adventTarget, adventDate, isOpenable } from 
 import { renderAdvent, adventDoorContent, adventHomeBanner, adventDefaultDay } from '../../src/site/advent.js';
 import { renderMain } from '../../src/site/pages.js';
 import { escapeHtml } from '../../src/ui/dom.js';
+import { editorialSelection } from '../../src/data/businesses.js';
 
 describe('Advent calendar', () => {
   beforeEach(() => setLang('fr', { persist: false }));
@@ -18,6 +19,12 @@ describe('Advent calendar', () => {
       for (const lang of LANGUAGES) expect(door.hook[lang], `${door.day}.${lang}`).toBeTruthy();
       expect(() => adventTarget(door)).not.toThrow();
     }
+  });
+
+  it('every business of the site has its own door', () => {
+    const refs = ADVENT_DOORS.filter((d) => d.kind === 'business').map((d) => d.ref);
+    expect(new Set(refs).size).toBe(refs.length);
+    expect(editorialSelection().map((b) => b.id).filter((id) => !refs.includes(id))).toEqual([]);
   });
 
   it('a door opens from its own day, in Morges', () => {
