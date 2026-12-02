@@ -36,7 +36,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function wrap(text, max) {
   const lines = [];
   let line = '';
-  for (const word of text.split(/[ \t\n]+/)) {
+  // a no-break space before « : ; ! ? », so that they never start a line
+  for (const word of text.replace(/ ([:;!?])/g, '\u00a0$1').split(/[ \t\n]+/)) {
     if (`${line} ${word}`.trim().length > max && line) {
       lines.push(line);
       line = word;
