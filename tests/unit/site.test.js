@@ -71,9 +71,10 @@ describe('site pages', () => {
     expect(homeSectionOrder(list, new Date('2026-11-10T08:00:00+01:00'))).toEqual(['D', 'A', 'B']); // before the start too
   });
 
-  it('home shows the businesses and hides past events', () => {
+  it('home shows the market, with the businesses’ chalets, and hides past events', () => {
     const html = renderMain('home', { today: '2027-01-15' });
-    expect(html).toContain('home-businesses');
+    expect(html).toContain('home-market');
+    expect(html).not.toContain('home-businesses');
     expect(html).not.toContain('Marché de Noël');
     expect(renderMain('home', { today: '2026-11-30' })).toContain('Marché de Noël');
     expect(renderMain('home', { today: '2026-10-15' })).toContain('Zip Zap Circus'); // the next events

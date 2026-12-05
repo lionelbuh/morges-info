@@ -74,7 +74,7 @@
       const el = document.createElement('span');
       el.className = 'chalet-show';
       el.setAttribute('aria-hidden', 'true');
-      el.innerHTML = items.map((p, k) => `<span class="cs-item${k ? '' : ' on'}"><img src="${esc(p.thumb)}" alt="" loading="lazy" decoding="async"><span class="cs-tag"><span class="cs-name">${esc(p.name)}</span>${p.price ? `<span class="cs-price">${esc(p.price)}</span>` : ''}</span></span>`).join('');
+      el.innerHTML = items.map((p, k) => `<span class="cs-item${k ? '' : ' on'}"><img src="${esc(p.thumb)}" alt="" loading="lazy" decoding="async">${p.name || p.price ? `<span class="cs-tag">${p.name ? `<span class="cs-name">${esc(p.name)}</span>` : ''}${p.price ? `<span class="cs-price">${esc(p.price)}</span>` : ''}</span>` : ''}</span>`).join('');
       el._n = items.length;
       el._i = 0;
       return el;

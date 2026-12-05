@@ -383,16 +383,6 @@ test('home: the photo of the day stays the same when the language changes', asyn
   await expect(page.locator('.hero-photo img')).toHaveAttribute('alt', HERO_PHOTOS.find((p) => p.id === heroId).alt.de);
 });
 
-test('home: a click anywhere on a business card opens its profile on the businesses page', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-11-05T10:00:00+01:00') }); // Luckycats comes first that day
-  await page.goto('/');
-  const card = page.locator('section[aria-labelledby="home-businesses"] .business-card').filter({ hasText: 'Luckycats' });
-  await expect(card.locator('.business-card-more')).toHaveText(`${fr.home.businessMore} →`);
-  await card.click({ position: { x: 30, y: 30 } }); // on the photo, not only the name
-  await expect(page).toHaveURL(/\/commerces\/luckycats\/$/);
-  await expect(page.locator('main h1')).toHaveText('Luckycats');
-});
-
 test('each business has its own page: title, share photo, breadcrumb, the others; linked from the list', async ({ page }) => {
   await page.goto('/commerces/');
   await page.locator('#business-chez-loubna .biz-name a').click();
@@ -401,7 +391,7 @@ test('each business has its own page: title, share photo, breadcrumb, the others
   await expect(page.locator('main h1')).toHaveText('Chez Loubna');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://morges.info/commerces/chez-loubna/');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/images\/share\/chez-loubna-vitrine\.jpg$/);
-  await expect(page.locator('.site-header [aria-current="page"], header nav [aria-current="page"]').first()).toHaveText(fr.nav.businesses);
+  await expect(page.locator('.site-header [aria-current="page"], header nav [aria-current="page"]').first()).toHaveText(fr.nav.market);
   await expect(page.locator('.breadcrumb a[href="/commerces/"]')).toBeVisible();
   await expect(page.locator('section[aria-labelledby="business-others"] .business-card')).toHaveCount(12);
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join();
@@ -411,51 +401,12 @@ test('each business has its own page: title, share photo, breadcrumb, the others
   await expect(page).toHaveTitle('lykke — Restaurants und Cafés, Morges — Morges.info');
 });
 
-test('home: one business at a time, its photos in turn, then the next; nothing moves for reduced motion', async ({ browser }) => {
-  const shown = (page) => page.locator('[data-biz-slide]:not(.is-off)');
-  const page = await browser.newPage();
-  // a paused clock: the page's timers (and the market's walkers on the home page) move only with runFor,
-  // so a slow machine cannot let the short photo fade pass before it is checked
-  await page.clock.install({ time: new Date('2026-11-05T09:59:00+01:00') });
-  await page.clock.pauseAt(new Date('2026-11-05T10:00:00+01:00'));
-  await page.goto('/');
-  await page.mouse.move(0, 0);
-  await expect(shown(page)).toHaveCount(1);
-  await expect(shown(page).locator('.card-title')).toHaveText('Luckycats');
-  await expect(page.locator('[data-biz-slide].is-off[inert]')).toHaveCount(12);
-  const photo = shown(page).locator('.business-photo img');
-  await expect(photo).toHaveAttribute('src', /luckycats-estelle-franzone/);
-  // after 4 s, the next photo of the same business (with a short fade)
-  await page.clock.runFor(4100);
-  await expect(page.locator('[data-biz-slide] .business-photo img.is-fading')).toHaveCount(1);
-  await page.clock.runFor(400);
-  await expect(photo).not.toHaveAttribute('src', /luckycats-estelle-franzone/);
-  await expect(photo).toHaveAttribute('alt', /chat/);
-  // after 12 s, the next business
-  await page.clock.runFor(8000);
-  await expect(shown(page).locator('.card-title')).toHaveText('Chez Loubna');
-  await expect(page.locator('[data-biz-pos]')).toHaveText('2 / 13');
-  // the buttons
-  await page.locator('[data-biz-step="-1"]').click();
-  await expect(shown(page).locator('.card-title')).toHaveText('Luckycats');
-  await page.close();
-
-  const still = await browser.newPage({ reducedMotion: 'reduce' });
-  await still.clock.install({ time: new Date('2026-11-05T10:00:00+01:00') });
-  await still.goto('/');
-  await still.clock.runFor(13000);
-  await expect(shown(still).locator('.card-title')).toHaveText('Luckycats');
-  await expect(shown(still).locator('.business-photo img')).toHaveAttribute('src', /luckycats-estelle-franzone/);
-  await expect(still.locator('[data-biz-pause]')).toBeHidden();
-  await still.close();
-});
-
 test('home: map preview with markers, practical info, businesses and featured story', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-10T17:00:00+01:00')); // the afternoon Découvrir Morges leads
   await page.goto('/');
   await expect(page.locator('#home-places')).toHaveCount(0); // replaced by Découvrir Morges
   await expect(page.locator('.feature-story')).toBeVisible();
-  await expect(page.locator('#home-businesses')).toHaveCount(1);
+  await expect(page.locator('#home-businesses')).toHaveCount(0); // the market, higher up, shows the businesses
   // photo of the day: one of the hero photos, loaded, described, credited with its licence
   const heroId = await page.locator('.hero-photo').getAttribute('data-hero-id');
   const photo = HERO_PHOTOS.find((p) => p.id === heroId);
@@ -469,13 +420,13 @@ test('home: map preview with markers, practical info, businesses and featured st
   // "Explorer la carte": the photo map, with an old photo beside it, highlighted on the map
   await expect(page.locator('.hero-actions .btn').first()).toHaveAttribute('href', '/carte/#photos');
   await expect(page.locator('.hero-actions .btn')).toHaveCount(1);
-  // that afternoon: Découvrir Morges first (its six themes), then the photo map, the calendar, the businesses
+  // that afternoon: Découvrir Morges first (its six themes), then the photo map, the calendar, the story
   await expect(page.locator('main .section:not(.market-teaser) h2').nth(0)).toHaveAttribute('id', 'home-discover');
   await expect(page.locator('.home-discover a')).toHaveCount(6);
   await expect(page.locator('.home-discover a').first()).toHaveAttribute('href', '/decouvrir-morges/#incontournables');
   await expect(page.locator('main .section:not(.market-teaser) h2').nth(1)).toHaveAttribute('id', 'home-map');
   await expect(page.locator('main .section:not(.market-teaser) h2').nth(2)).toHaveAttribute('id', 'home-life');
-  await expect(page.locator('main .section:not(.market-teaser) h2').nth(3)).toHaveAttribute('id', 'home-businesses');
+  await expect(page.locator('main .section:not(.market-teaser) h2').nth(3)).toHaveAttribute('id', 'home-story');
   await expect(page.locator('section[aria-labelledby="home-map"] .section-head a')).toHaveAttribute('href', '/carte/#photos');
   await page.locator('#map-preview').scrollIntoViewIfNeeded();
   await expect(page.locator('#map-preview .poi-marker--photo')).toHaveCount(12);
@@ -715,47 +666,73 @@ test('Advent calendar: announced on the home page, in German too', async ({ page
   await expect(page.locator('#advent-panel')).toContainText('Strawinsky');
 });
 
-test('market: the home street leads to the Grand-Rue; a chalet opens with the business, linked both ways', async ({ page }) => {
+test('market: the home street leads to the Grand-Rue; a chalet opens inside, linked both ways with the profile', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('.site-nav a', { hasText: fr.nav.market })).toHaveAttribute('href', '/marche/');
+  await expect(page.locator('.site-nav a', { hasText: fr.nav.businesses })).toHaveCount(0);
   await page.locator('#market-preview').scrollIntoViewIfNeeded(); // the street is drawn once its frame comes near
   await page.locator('#market-preview #layer-stalls .stall').first().waitFor({ state: 'attached' });
   await expect(page.locator('#market-preview #layer-crowd .walker').first()).toBeAttached();
   await page.locator('.market-preview-link').click();
   await expect(page).toHaveURL(/\/marche\/$/);
   await expect(page.locator('main h1')).toHaveText(fr.market.title);
+  await expect(page.locator('.site-nav a[aria-current="page"]')).toHaveText(fr.nav.market);
   const chalets = page.locator('#layer-stalls .stall[data-id]');
   await expect(chalets.first()).toBeAttached();
   expect(await chalets.count()).toBeGreaterThan(10);
-  // a free chalet waits at the end of the street
-  await expect(page.locator('#layer-stalls .stall--open')).toHaveCount(1);
+  // each chalet shows the business's own photo in its window
+  await expect(page.locator('#layer-stalls .stall[data-id="lykke"] .cs-item img').first()).toHaveAttribute('src', /\/images\/businesses\//);
+  await expect(page.locator('#layer-stalls .stall--open')).toHaveCount(1); // a free chalet at the end
+  await expect(page.locator('#layer-architecture')).toContainText('GRAND-RUE');
+  await expect(page.locator('#layer-architecture')).not.toContainText('CHARPENTIERS');
   const chalet = page.locator('#layer-stalls .stall[data-id="lykke"]');
   await chalet.focus();
   await chalet.press('Enter');
   await expect(page).toHaveURL(/#chalet-lykke$/);
-  await expect(page.locator('#now-name')).toHaveText('lykke');
-  const stall = page.locator('#market-stall');
-  await expect(stall.locator('.booth-name')).toHaveText('lykke');
-  await stall.locator('a.btn', { hasText: fr.market.profile }).click();
+  const room = page.locator('#chalet');
+  await expect(room).toBeVisible();
+  await expect(room.locator('#chalet-title')).toHaveText('lykke');
+  await expect(room.locator('.room .photo').first()).toBeVisible();
+  // its photos full size
+  await room.locator('[data-photo="0"]').click();
+  await expect(page.locator('.lightbox .lb-img')).toBeVisible();
+  await page.keyboard.press('Escape');
+  // the next chalet
+  await room.locator('[data-chalet-step="1"]').click();
+  await expect(room.locator('#chalet-title')).not.toHaveText('lykke');
+  await room.locator('[data-chalet-step="-1"]').click();
+  await expect(room.locator('#chalet-title')).toHaveText('lykke');
+  await room.locator('a.btn', { hasText: fr.market.profile }).click();
   await expect(page).toHaveURL(/\/commerces\/lykke\/$/);
   // back from the profile to its chalet
   await page.locator('.biz-action', { hasText: fr.market.fromProfile }).click();
   await expect(page).toHaveURL(/\/marche\/#chalet-lykke$/);
-  await expect(page.locator('#market-stall .booth-name')).toHaveText('lykke');
+  await expect(page.locator('#chalet #chalet-title')).toHaveText('lykke');
+  await page.locator('[data-chalet-close]').click();
+  await expect(room).toBeHidden();
 });
 
-test('market in German, on a phone width: the street scrolls, evening falls, the chalet opens from its link', async ({ page }) => {
+test('market in German, on a phone width: the street scrolls, evening falls, the profiles follow under it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/marche/?lang=de#chalet-lauthentique');
   await expect(page.locator('main h1')).toHaveText(de.market.title);
-  await expect(page.locator('#market-stall .booth-name')).toHaveText('L’Authentique');
-  await expect(page.locator('#market-stall')).toContainText(de.market.profile);
+  await expect(page.locator('#chalet #chalet-title')).toHaveText('L’Authentique');
+  await expect(page.locator('#chalet')).toContainText(de.market.profile);
+  await page.locator('[data-chalet-close]').click();
   const street = page.locator('#street');
   expect(await street.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   await expect(page.locator('#layer-architecture')).toContainText(de.market.townHall);
   await page.locator('.scene-switch button', { hasText: de.market.evening }).click();
   await expect(page.locator('.market')).toHaveAttribute('data-scene', 'evening');
-  // the list under the street opens the chalets too
-  await page.locator('.market-list a', { hasText: 'lykke' }).click();
-  await expect(page.locator('#market-stall .booth-name')).toHaveText('lykke');
+  // on the street today: every business, with its full profile and the filters
+  await expect(page.locator('#market-today')).toHaveText(de.market.todayTitle);
+  const profiles = page.locator('.market-today .biz-profile');
+  expect(await profiles.count()).toBeGreaterThan(10);
+  await page.locator('.market-today [data-biz-filter="food"]').click();
+  await expect(page.locator('.market-today .biz-profile:visible')).toHaveCount(2);
+  // a profile's chalet link opens the chalet on this page
+  await page.locator('.market-today [data-biz-filter=""]').click();
+  await page.locator('#business-lykke .biz-action', { hasText: de.market.fromProfile }).click();
+  await expect(page.locator('#chalet #chalet-title')).toHaveText('lykke');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });

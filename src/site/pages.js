@@ -23,6 +23,7 @@ import { publishedViewpoints, getViewpoint } from '../data/viewpoints.js';
 import { DISCOVER_THEMES } from '../data/discover.js';
 import { renderAdvent, adventHomeBanner } from './advent.js';
 import { renderMarket, marketTeaser } from './market.js';
+import { marketStalls } from '../data/market.js';
 import { viewpointBody, viewpointCard, viewpointKind, placePhotosBlock, homePhotoCard } from './photos.js';
 import {
   eventCard,
@@ -31,7 +32,6 @@ import {
   miniCalendar,
   agendaList,
   practicalCard,
-  businessSpotlight,
   businessProfile,
   businessCard,
   storyArticle,
@@ -100,7 +100,6 @@ function renderHome({ today, heroId, now = new Date() } = {}) {
   const highlight = featuredEvent(undefined, day);
   const events = upcoming.filter((ev) => ev !== highlight).slice(0, 3);
   const story = featuredStory();
-  const businesses = editorialSelection();
 
   const agenda = events.length || highlight
     ? `<div class="col">
@@ -172,12 +171,6 @@ function renderHome({ today, heroId, now = new Date() } = {}) {
       </div>
     </div>
   </section>`],
-    ['businesses', businesses.length
-      ? `<section class="section" aria-labelledby="home-businesses">
-    ${sectionHead('home-businesses', t('home.businessesTitle'), { href: pageHref('businesses', lang), label: t('home.businessesCta') })}
-    ${businessSpotlight(businesses, day)}
-  </section>`
-      : ''],
     ['story', story
       ? `<section class="section" aria-labelledby="home-story">
     ${sectionHead('home-story', t('home.storyTitle'))}
@@ -209,6 +202,21 @@ function businessFilters(selection) {
     ${chip('', t('businesses.all'), selection.length)}${cats.map(([id, n]) => chip(id, t(`businesses.categories.${id}`), n)).join('')}
   </div>
   <p class="results-count biz-count" aria-live="polite">${e(count(selection.length))}</p>`;
+}
+
+/**
+ * Market page, under the street: every business standing in it today, with its full profile (as on the
+ * businesses page) and the same filters.
+ */
+function onTheStreetToday(day) {
+  const stalls = marketStalls(day);
+  if (!stalls.length) return '';
+  return `<section class="section market-today" aria-labelledby="market-today">
+    ${sectionHead('market-today', t('market.todayTitle'))}
+    <p class="section-text">${e(t('market.todayText'))}</p>
+    ${businessFilters(stalls)}
+    <div class="biz-list">${stalls.map((b) => businessProfile(b, { today: day })).join('')}</div>
+  </section>`;
 }
 
 function renderBusinesses({ today } = {}) {
@@ -671,7 +679,7 @@ const RENDERERS = {
   visit: renderVisit,
   discover: renderDiscover,
   advent: ({ today, opened } = {}) => renderAdvent({ today: today || todayInMorges(), opened }),
-  market: ({ today } = {}) => renderMarket({ today: today || todayInMorges() }),
+  market: ({ today } = {}) => renderMarket({ today: today || todayInMorges() }) + onTheStreetToday(today || todayInMorges()),
 };
 
 export const CONTENT_PAGE_IDS = Object.keys(RENDERERS);

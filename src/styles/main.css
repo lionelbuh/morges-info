@@ -3161,12 +3161,6 @@ body.page-map {
 .business-card:focus-within .card-title a {
   text-decoration: underline;
 }
-.business-photo[data-photos] img {
-  transition: opacity 0.3s ease;
-}
-.business-photo img.is-fading {
-  opacity: 0;
-}
 .business-card-more {
   margin: 10px 0 0;
   color: var(--red);
@@ -3676,49 +3670,6 @@ a.mini-day.is-featured::after {
   }
 }
 
-/* ── Home: the businesses one at a time ──────────────────────────────────── */
-.biz-spotlight-track {
-  display: grid;
-}
-/* every card in the same cell: the box keeps the height of the tallest, nothing jumps */
-.biz-spotlight-track > .business-card {
-  grid-area: 1 / 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
-  transition: opacity 0.5s ease;
-}
-.biz-spotlight-track > .business-card.is-off {
-  visibility: hidden;
-  opacity: 0;
-}
-.biz-spotlight .business-photo {
-  margin: 0;
-}
-.biz-spotlight .business-photo img {
-  aspect-ratio: 4 / 3;
-}
-.biz-spotlight .card-body {
-  padding: 22px 26px;
-}
-.biz-spotlight .card-title {
-  font-size: 1.5rem;
-}
-@media (max-width: 760px) {
-  .biz-spotlight-track > .business-card {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-  .biz-spotlight .card-body {
-    padding: 16px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .biz-spotlight-track > .business-card {
-    transition: none;
-  }
-}
-
 /* an event with a photo (a concert's artists, a poster) */
 .event-photo {
   margin: 0;
@@ -4055,22 +4006,6 @@ a.mini-day.is-featured::after {
 .market-page .market {
   margin: 0 calc(50% - 50vw);
 }
-.market-stall {
-  margin-top: 24px;
-  scroll-margin-top: calc(var(--header-h) + 12px);
-}
-.market-choose {
-  margin: 0;
-  color: var(--ink-soft);
-  text-align: center;
-}
-.booth {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
-  border-top: 6px solid var(--booth);
-  padding-top: 16px;
-}
 .booth-name {
   margin: 0 0 6px;
 }
@@ -4164,9 +4099,6 @@ a.mini-day.is-featured::after {
   background: var(--lake);
 }
 @media (max-width: 760px) {
-  .booth {
-    grid-template-columns: 1fr;
-  }
   .market-preview .market {
     --street-h: 260px;
   }

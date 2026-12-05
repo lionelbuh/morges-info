@@ -13,9 +13,8 @@ import { startAnalytics, analyticsOptedOut, setAnalyticsOptOut, browserRefusesTr
 import { ADVENT_DOORS, isOpenable } from '../data/advent.js';
 import { todayInMorges } from '../data/events.js';
 import { adventDoorContent, adventLockedMessage } from './advent.js';
-import { marketStall } from './market.js';
+import { chaletInside } from './market.js';
 import { marketStalls, stallRecord } from '../data/market.js';
-import { editorialSelection } from '../data/businesses.js';
 
 const pageId = document.body.dataset.page;
 
@@ -30,7 +29,6 @@ initChrome();
 let preview = null;
 let previewObserver = null;
 let photoTimer = null;
-let businessTimer = null;
 let pairTimer = null;
 
 /**
@@ -65,87 +63,6 @@ function startHomePhotos() {
     button.setAttribute('aria-pressed', String(paused));
     button.textContent = t(paused ? 'home.photosPlay' : 'home.photosPause');
   });
-}
-
-/** Home: the next photo of a business card, with a short fade (its photos are listed in data-photos). */
-function nextBusinessPhoto(card) {
-  const figure = card.querySelector('.business-photo[data-photos]');
-  if (!figure) return;
-  let photos;
-  try {
-    photos = JSON.parse(figure.dataset.photos);
-  } catch {
-    return; // keep the first photo
-  }
-  if (photos.length < 2) return;
-  const index = (Number(figure.dataset.photoIndex || 0) + 1) % photos.length;
-  figure.dataset.photoIndex = String(index);
-  const next = photos[index];
-  const loader = new Image();
-  loader.onload = () => {
-    const img = figure.querySelector('img');
-    if (!img) return;
-    img.classList.add('is-fading');
-    setTimeout(() => {
-      img.src = next.src;
-      img.alt = next.alt;
-      if (next.width) img.setAttribute('width', next.width);
-      if (next.height) img.setAttribute('height', next.height);
-      img.classList.remove('is-fading');
-    }, 300);
-  };
-  loader.src = next.src;
-}
-
-/**
- * Home: the businesses one at a time. The one shown changes its photo every 4 s, and the next business
- * comes every 12 s, with ‹ › and pause buttons. Everything waits while the pointer or keyboard focus
- * is on it or the tab is hidden, and never moves for visitors who ask for reduced motion.
- */
-function startBusinessSpotlight() {
-  const box = document.querySelector('[data-biz-rotator]');
-  const slides = box ? [...box.querySelectorAll('[data-biz-slide]')] : [];
-  if (!slides.length) return;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const controls = box.querySelector('[data-biz-controls]');
-  let index = 0;
-  let tick = 0;
-  let paused = false;
-  let hovered = false;
-  const show = (i) => {
-    index = (i + slides.length) % slides.length;
-    tick = 0;
-    slides.forEach((slide, n) => {
-      const on = n === index;
-      slide.classList.toggle('is-off', !on);
-      slide.toggleAttribute('inert', !on);
-      if (on) slide.removeAttribute('aria-hidden');
-      else slide.setAttribute('aria-hidden', 'true');
-    });
-    box.querySelector('[data-biz-pos]').textContent = `${index + 1} / ${slides.length}`;
-  };
-  if (controls) {
-    const pause = box.querySelector('[data-biz-pause]');
-    controls.hidden = false;
-    pause.hidden = reduced;
-    box.querySelectorAll('[data-biz-step]').forEach((btn) => btn.addEventListener('click', () => show(index + Number(btn.dataset.bizStep))));
-    pause.addEventListener('click', () => {
-      paused = !paused;
-      pause.setAttribute('aria-pressed', String(paused));
-      pause.textContent = t(paused ? 'home.photosPlay' : 'home.photosPause');
-    });
-  }
-  box.addEventListener('mouseenter', () => (hovered = true));
-  box.addEventListener('mouseleave', () => (hovered = false));
-  box.addEventListener('focusin', () => (hovered = true));
-  box.addEventListener('focusout', () => (hovered = false));
-  if (reduced) return;
-  businessTimer = setInterval(() => {
-    if (paused || hovered || document.visibilityState !== 'visible') return;
-    tick += 1;
-    if (tick >= 3 && slides.length > 1) show(index + 1);
-    else nextBusinessPhoto(slides[index]);
-  }, 4000);
 }
 
 /**
@@ -426,40 +343,115 @@ async function mountMarketStreet({ onOpen = () => {} } = {}) {
   return handle;
 }
 
+/** Sizes the 3D room to its frame: the front opening is the room's own size (as on Front Street Makers). */
+function fitRoom(room) {
+  const fit = () => {
+    const w = room.clientWidth;
+    room.style.setProperty('--w', `${w}px`);
+    room.style.setProperty('--h', `${room.clientHeight}px`);
+    room.style.setProperty('--d', `${Math.round(w * 0.95)}px`);
+  };
+  fit();
+  requestAnimationFrame(fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(room);
+}
+
+/** A chalet's photos, full size, one by one (arrows, keys, swipe). */
+let photoViewer = null;
+function openPhotoViewer(photos, start) {
+  if (!photoViewer) {
+    photoViewer = document.createElement('dialog');
+    photoViewer.className = 'lightbox';
+    document.body.appendChild(photoViewer);
+  }
+  const box = photoViewer;
+  box.setAttribute('aria-label', t('market.photoHint'));
+  box.innerHTML = `<button type="button" class="lb-close" aria-label="${t('market.photoClose')}">×</button>
+    <figure class="lb-figure"><img class="lb-img" alt="" /><figcaption class="lb-count"></figcaption></figure>
+    <button type="button" class="lb-nav lb-prev" aria-label="${t('market.photoPrev')}">‹</button>
+    <button type="button" class="lb-nav lb-next" aria-label="${t('market.photoNext')}">›</button>`;
+  let index = start;
+  const show = (i) => {
+    index = (i + photos.length) % photos.length;
+    const img = box.querySelector('.lb-img');
+    img.src = photos[index].src;
+    img.alt = localized(photos[index].alt);
+    const credit = photos[index].credit ? ` · © ${photos[index].credit}` : '';
+    box.querySelector('.lb-count').textContent = `${index + 1} / ${photos.length}${credit}`;
+    box.querySelectorAll('.lb-nav').forEach((btn) => (btn.hidden = photos.length < 2));
+  };
+  box.querySelector('.lb-close').addEventListener('click', () => box.close());
+  box.querySelector('.lb-prev').addEventListener('click', () => show(index - 1));
+  box.querySelector('.lb-next').addEventListener('click', () => show(index + 1));
+  box.onclick = (event) => event.target === box && box.close();
+  box.onkeydown = (event) => {
+    if (event.key === 'ArrowLeft') show(index - 1);
+    if (event.key === 'ArrowRight') show(index + 1);
+  };
+  let startX = null;
+  box.onpointerdown = (event) => (startX = event.clientX);
+  box.onpointerup = (event) => {
+    if (startX == null) return;
+    const dx = event.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+  };
+  show(start);
+  if (!box.open) box.showModal();
+}
+
 async function startMarket() {
-  const panel = document.getElementById('market-stall');
-  if (!panel) return;
+  const dialog = document.getElementById('chalet');
+  if (!dialog) return;
+  const body = document.getElementById('chalet-body');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const behavior = reduced ? 'auto' : 'smooth';
+  const stalls = marketStalls(todayInMorges());
   let street = null;
-  const open = (id, { scroll = true } = {}) => {
-    const b = editorialSelection().find((item) => item.id === id);
-    if (!b) return;
-    panel.innerHTML = marketStall(b);
+  let current = -1;
+  const open = (id) => {
+    const index = stalls.findIndex((item) => item.id === id);
+    if (index < 0) return;
+    const b = stalls[index];
+    current = index;
+    const look = stallRecord(b, { type: '', localize: localized });
+    ['--c0', '--c1', '--c2'].forEach((name, i) => dialog.style.setProperty(name, look.colors[i]));
+    body.innerHTML = chaletInside(b);
+    dialog.querySelector('#chalet-pos').textContent = `${index + 1} / ${stalls.length}`;
+    dialog.querySelector('.chalet-nav').hidden = stalls.length < 2;
     history.replaceState(null, '', `${window.location.search}#chalet-${id}`);
     street?.focusBusiness(id);
-    if (scroll) {
-      panel.scrollIntoView({ behavior, block: 'start' });
-      panel.focus({ preventScroll: true });
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector('.dialog-inner').scrollTop = 0;
+    const room = body.querySelector('.room');
+    if (room) fitRoom(room);
+    // the shutters swing open each time a chalet is opened
+    dialog.querySelectorAll('.inside-doors').forEach((doors) => doors.remove());
+    if (!reduced) {
+      dialog.insertAdjacentHTML('beforeend', '<div class="inside-doors" aria-hidden="true"><span class="door l"></span><span class="door r"></span></div>');
+      const doors = dialog.querySelector('.inside-doors');
+      setTimeout(() => doors.remove(), 1200);
     }
   };
-  panel.addEventListener('click', (event) => {
-    const back = event.target.closest('[data-back-to-street]');
-    if (!back) return;
-    event.preventDefault();
-    document.getElementById('street')?.scrollIntoView({ behavior, block: 'center' });
-    street?.focusBusiness(panel.querySelector('[data-booth]')?.dataset.booth || '');
+  dialog.querySelector('[data-chalet-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) return dialog.close();
+    const step = event.target.closest('[data-chalet-step]');
+    if (step) open(stalls[(current + Number(step.dataset.chaletStep) + stalls.length) % stalls.length].id);
+    const photo = event.target.closest('[data-photo]');
+    if (photo && current >= 0) openPhotoViewer((stalls[current].photos || []).slice(0, 6), Number(photo.dataset.photo));
   });
-  // the list under the street opens the same chalets
-  document.querySelector('.market-list')?.addEventListener('click', (event) => {
-    const link = event.target.closest('[data-chalet-link]');
-    if (!link) return;
-    event.preventDefault();
-    open(link.dataset.chaletLink);
+  dialog.addEventListener('close', () => {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (current >= 0) street?.focusBusiness(stalls[current].id);
   });
+  // a link to a chalet on this page (the profiles under the street) opens it here
+  window.onhashchange = () => {
+    const link = /^#chalet-([a-z0-9-]+)$/.exec(window.location.hash);
+    if (link && document.getElementById('chalet')) open(link[1]);
+  };
   street = await mountMarketStreet({ onOpen: (id) => open(id) });
   const fromLink = /^#chalet-([a-z0-9-]+)$/.exec(window.location.hash);
-  if (fromLink) open(fromLink[1], { scroll: !marketLinkHandled });
+  if (fromLink && !marketLinkHandled) open(fromLink[1]);
   marketLinkHandled = true;
 }
 
@@ -480,7 +472,6 @@ function startMarketPreview() {
 function render() {
   if (previewObserver) previewObserver.disconnect();
   clearInterval(photoTimer);
-  clearInterval(businessTimer);
   clearInterval(pairTimer);
   if (preview) {
     preview.destroy();
@@ -492,7 +483,6 @@ function render() {
   if (pageId === 'home') {
     mountMapPreview();
     startHomePhotos();
-    startBusinessSpotlight();
   }
   if (pageId === 'photos') startPhotoPairs();
   if (pageId === 'advent') startAdvent();
