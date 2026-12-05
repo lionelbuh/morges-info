@@ -1,0 +1,258 @@
+/* The market of Morges.info (/marche/): the illustrated street, its chalets and its crowd.
+   Adapted from the Front Street Makers market (same owner); the Grand-Rue of Morges replaces Old Town Temecula.
+   Scoped under .market; the scene keeps its own Daytime / Evening palette. */
+.market {
+  --muted: var(--ink-soft);
+  --line: var(--stone-2);
+  --focus: var(--lake);
+  --display: var(--serif);
+  --body: var(--sans);
+  --street-h: clamp(420px, calc(100vh - 300px), 760px);
+}
+/* ---------- scene lighting: chosen with the Daytime / Evening switch,
+   independent of the page's light or dark theme ---------- */
+.market {
+  /* Daytime: a clear sky over the Léman */
+  --sky-1: #2f86d4;
+  --sky-2: #6fb3e6;
+  --sky-3: #bfe0f2;
+  --sky-4: #e8eedf;
+  --mtn-far: #9fb3c4;
+  --mtn: #8aa0ae;
+  --hill-back: #c2b46e;
+  --hill: #a8a356;
+  --vine: #66803a;
+  --oak: #5d7236;
+  --oak-near: #4f652f;
+  --cloud: rgba(255, 255, 255, 0.85);
+  --sun-o: 1;
+  --star-o: 0;
+  --street: #c6b9a3;
+  --promenade: #d2c6af;
+  --glass: #4f7380;
+  --banner: #d52b1e;
+  --banner-mark: #f4f1e8;
+  --road-line: #e2b33c;
+  --haze: #cfe3ee;
+  --medal-ink: #f3ead8;
+  --tint: rgba(16, 22, 52, 0);
+  --lights-o: 0;
+  --stall-filter: saturate(1.06);
+  --crowd-filter: none;
+  --fg-filter: none;
+}
+.market[data-scene="evening"] {
+  --sky-1: #2a3d74;
+  --sky-2: #6c6493;
+  --sky-3: #d99068;
+  --sky-4: #e8a774;
+  --mtn-far: #6c6f8e;
+  --mtn: #575d7a;
+  --hill-back: #77704e;
+  --hill: #686442;
+  --vine: #464c2c;
+  --oak: #444a2c;
+  --oak-near: #3b4027;
+  --cloud: rgba(220, 200, 230, 0.28);
+  --sun-o: 0;
+  --star-o: 0.9;
+  --street: #a99c8b;
+  --promenade: #b2a693;
+  --glass: #3d3f45;
+  --banner: #d52b1e;
+  --banner-mark: #f4f1e8;
+  --road-line: #c9a24a;
+  --haze: #8a88a8;
+  --medal-ink: #ffd98c;
+  --tint: rgba(14, 18, 48, 0.5);
+  --lights-o: 1;
+  --stall-filter: brightness(.82) saturate(.9);
+  --crowd-filter: brightness(.8) saturate(.9);
+  --fg-filter: brightness(.62) saturate(.85);
+}
+
+/* ---------- the street ---------- */
+.market { position: relative; }
+.street {
+  position: relative;
+  isolation: isolate; /* keeps the crowd's z-index inside the street, under the entrance view */
+  height: var(--street-h);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+  cursor: grab;
+  border-block: 1px solid var(--ink);
+  -webkit-overflow-scrolling: touch;
+}
+.street:focus-visible { outline-offset: -4px; }
+.street.dragging { cursor: grabbing; user-select: none; }
+.street.dragging .stall { pointer-events: none; }
+.track {
+  position: relative;
+  height: 100%;
+  width: calc(var(--street-h) * 5140 / 820);
+  overflow: hidden; /* the parallax layers slide inside it, never past the end of the street */
+  background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 32%, var(--sky-3) 50%, var(--sky-4) 62%, var(--sky-4) 100%);
+}
+.layer { position: absolute; inset: 0; }
+.layer > svg { display: block; width: 100%; height: 100%; }
+.layer-parallax { will-change: transform; }
+.tint { background: var(--tint); pointer-events: none; }
+.lights { opacity: var(--lights-o); pointer-events: none; transition: opacity .6s; }
+.stalls { pointer-events: none; }
+.foreground { pointer-events: none; filter: var(--fg-filter); }
+.grain { pointer-events: none; opacity: .5; mix-blend-mode: multiply; background-size: 180px 180px; }
+
+/* street illustration classes */
+.mtn-far { fill: var(--mtn-far); } .mtn { fill: var(--mtn); }
+.hill-back { fill: var(--hill-back); } .hill { fill: var(--hill); }
+.vine-row { fill: var(--vine); }
+.oak { fill: var(--oak); } .oak-near { fill: var(--oak-near); }
+.cloud { fill: var(--cloud); }
+.star { fill: #fff; opacity: var(--star-o); }
+.road, .street-p { fill: var(--street); }
+.promenade { fill: var(--promenade); }
+.glass { fill: var(--glass); }
+.shine { fill: #fff; opacity: .13; }
+.lit { fill: #f2b85e; opacity: .5; }
+.lamp-glass { fill: #ece2c6; }
+.bulb { fill: #f4ecd2; }
+.sign-paint { font-family: var(--display); }
+.sign-small { font-family: var(--body); font-weight: 700; }
+.arch-letters { font-family: var(--display); fill: var(--arch-letter); }
+.arch-sky { fill: var(--sky-2); }
+.medal-letters { font-family: var(--display); fill: var(--medal-ink); }
+.medal-stroke { stroke: var(--medal-ink); }
+.medal-fill { fill: var(--medal-ink); }
+.globe { fill: #f8f5ea; stroke: #d6cfbc; stroke-width: 1; }
+.banner { fill: var(--banner); }
+.banner-mark { stroke: var(--banner-mark); }
+.road-line { fill: var(--road-line); opacity: .8; }
+.haze-far { fill: var(--haze); opacity: .55; }
+.sun { opacity: var(--sun-o); }
+.sun-disc { fill: #fff8e2; }
+
+/* ---------- stall component ---------- */
+.stall {
+  position: absolute;
+  padding: 0; margin: 0; border: 0; background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  transition: transform .25s ease;
+  filter: var(--stall-filter);
+  -webkit-tap-highlight-color: transparent;
+}
+.stall svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.stall:hover { transform: translateY(-1.2%) scale(1.015); }
+.stall:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
+.stall--open { opacity: .92; }
+.stall-name { font-family: var(--display); fill: #3b2f25; }
+.stall-small { font-family: var(--body); font-weight: 700; }
+.chalk { font-family: var(--body); font-weight: 600; fill: #f1ede2; }
+.flame { fill: #f2a33a; }
+.stall-lantern { fill: #f1ddb0; }
+.mini-bulb { fill: #fff3cf; stroke: rgba(60,50,40,.35); stroke-width: .6; }
+.lantern-glow { fill: url(#halo); opacity: var(--lights-o); }
+
+/* ---------- products in the chalet's window (chalet box: 340 x 300, window 70–170 x 158–236) ---------- */
+.chalet-show { position: absolute; left: 26.8%; width: 46.4%; top: 52.7%; height: 26%; container-type: size; pointer-events: none; }
+.cs-item { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; background: #fbf8f2; box-shadow: 0 0 0 1.5cqh #8a6644, 0 2cqh 4cqh rgba(0,0,0,.35); overflow: hidden; }
+.cs-item.on { opacity: 1; }
+.cs-item img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.cs-tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2cqh; padding: 12cqh 4cqw 5cqh; background: linear-gradient(transparent, rgba(30,22,16,.9) 30%); color: #fbf8f2; }
+.cs-name { font: 600 11.5cqh/1.12 var(--body); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.cs-price { font: 700 13cqh/1 var(--serif); color: #ffd27a; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .cs-item { transition: none; } }
+
+/* ---------- crowd and ad carriers ---------- */
+.crowd { pointer-events: none; }
+.walker { position: absolute; left: 0; display: block; will-change: transform; filter: var(--crowd-filter); }
+.walker svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.walker--left svg { transform: scaleX(-1); }
+.walker--left .unflip { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }
+.walker .lg1, .walker .lg2, .walker .ar1, .walker .ar2 { transform-box: fill-box; transform-origin: 50% 0; }
+.walking .lg1, .walking .ar2 { animation: swing .9s ease-in-out infinite alternate; }
+.walking .lg2, .walking .ar1 { animation: swing .9s ease-in-out infinite alternate-reverse; }
+.walking .figure { animation: bob .45s ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+.pf-bow { transform-box: view-box; transform-origin: 2px -64px; animation: pf-bow .5s ease-in-out infinite alternate; }
+@keyframes pf-bow { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+.pf-strum { transform-box: fill-box; transform-origin: center; animation: pf-strum .35s ease-in-out infinite alternate; }
+@keyframes pf-strum { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+.pf-squeeze { transform-box: fill-box; transform-origin: center; animation: pf-squeeze 1.1s ease-in-out infinite alternate; }
+@keyframes pf-squeeze { from { transform: scaleX(.55); } to { transform: scaleX(1.15); } }
+.pf-notes text { animation: pf-note 3s ease-out infinite; opacity: 0; }
+.pf-notes text:nth-child(2) { animation-delay: 1s; } .pf-notes text:nth-child(3) { animation-delay: 2s; }
+@keyframes pf-note { 0% { opacity: 0; transform: translateY(20px); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(-40px) translateX(10px); } }
+.pf-bubbles circle { animation: pf-bubble 4s ease-in infinite; }
+.pf-bubbles .bb1 { animation-delay: -1s; } .pf-bubbles .bb2 { animation-delay: -2s; } .pf-bubbles .bb3 { animation-delay: -3s; }
+@keyframes pf-bubble { 0% { opacity: 0; transform: translate(-20px, 40px) scale(.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(30px, -60px) scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .pf-bow, .pf-strum, .pf-squeeze, .pf-notes text, .pf-bubbles circle { animation: none; } .pf-notes text { opacity: .8; } }
+
+
+.chalet-glow { opacity: var(--lights-o); }
+.stall svg svg { overflow: hidden; }
+.blade { transform-box: view-box; transform-origin: 240px 136px; animation: blade 4s ease-in-out infinite alternate; }
+@keyframes blade { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.market .to-arch { border: 1px solid var(--ink); background: transparent; border-radius: 4px; padding: 7px 12px; font: 600 .8rem/1 var(--body); cursor: pointer; color: var(--ink); }
+.market .to-arch:hover { background: var(--ink); color: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .ent-sway, .blade { animation: none; } .entrance.entering, .entrance.entering * { transition: none !important; } }
+@keyframes nudge { 50% { transform: translateX(4px); } }
+
+/* ---------- controls ---------- */
+.market .controls { display: grid; grid-template-columns: auto minmax(0, 15rem) minmax(0, 1fr) auto; align-items: center; gap: 14px; padding-block: 14px 6px; }
+.market .step {
+  width: 44px; height: 44px; border-radius: 4px;
+  border: 1px solid var(--ink); background: transparent;
+  font-size: 1.15rem; cursor: pointer;
+}
+.market .step:hover { background: var(--ink); color: #fff; }
+.market .now { display: grid; min-width: 0; }
+.market .now-label { font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.market #now-name { font-family: var(--serif); font-weight: 500; font-size: 1.12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.market .street-map {
+  position: relative; height: 26px; cursor: pointer;
+  background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 2px no-repeat;
+}
+.market .map-window { position: absolute; top: 0; bottom: 0; border: 2px solid var(--ink); border-radius: 2px; background: rgba(127, 127, 110, .08); }
+.market .map-dot { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--muted); }
+.market .map-dot--home { background: var(--cat-home); }
+.market .map-dot--micro { background: var(--cat-micro); }
+.market .map-dot--open { background: transparent; border: 1.5px dashed var(--muted); }
+.market .help-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding-block: 0 8px; }
+.market .help { margin: 0; font-size: .85rem; color: var(--muted); min-width: 0; flex: 1 1 22rem; }
+.market .scene-switch { display: inline-flex; border: 1px solid var(--ink); border-radius: 4px; padding: 2px; gap: 2px; }
+.market .scene-switch button {
+  border: 0; background: none; border-radius: 2px; padding: 6px 14px; cursor: pointer;
+  font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+.market .scene-switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+
+/* ---------- Morges: the Alps across the lake, the lake itself, the gulls ---------- */
+.snow { fill: var(--snow); }
+.lake { fill: var(--lake-water); }
+.lake-glint { fill: #fff; opacity: var(--glint-o); }
+.sail { fill: #fbf8f0; }
+.gull { fill: none; stroke: #4a4f55; stroke-width: 1.6; stroke-linecap: round; opacity: .7; }
+.market { --snow: #f6f7f4; --lake-water: #5b97b8; --glint-o: .35; }
+.market[data-scene="evening"] { --snow: #e6c9c2; --lake-water: #3d4f78; --glint-o: .15; }
+
+/* ---------- Morges: the controls keep the page's margins while the street runs edge to edge ---------- */
+.market .controls,
+.market .help-row {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+}
+
+/* ---------- Morges: on phones, a shorter street and stacked controls ---------- */
+@media (max-width: 640px) {
+  .market { --street-h: clamp(360px, 62vh, 520px); }
+  .market .controls { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .market .street-map { display: none; }
+}

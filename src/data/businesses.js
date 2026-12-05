@@ -31,7 +31,7 @@ import { validateText, validateSources, validatePhoto, validateOpeningHours, val
  *   lastVerified: 'YYYY-MM-DD',
  *   editorial: { selected: true },                  // editors' choice — cannot be bought
  *   commercial: { status: 'none' },                 // future: 'enhanced' | 'sponsored'
- *   market?: { products: [{ name, price?, photo? }] }, // its chalet at the market, see src/data/market.js
+ *   market?: { display, roof, colors, sign, products? }, // its chalet at the market, see src/data/market.js
  * }
  */
 export const BUSINESS_CATEGORIES = ['health', 'food', 'grocery', 'shops', 'services', 'animals'];
@@ -179,6 +179,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-02',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'soap',
+      roof: 'gable',
+      colors: ['#7f9474', '#f2efe4', '#4f6b45'],
+      sign: { fr: 'RÉFLEXOLOGIE', en: 'REFLEXOLOGY', de: 'REFLEXOLOGIE', it: 'RIFLESSOLOGIA' },
+    },
   },
   {
     id: 'luckycats',
@@ -327,6 +333,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-03',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'accessories',
+      roof: 'awning',
+      colors: ['#c0632b', '#f6e8d0', '#7a3e1c'],
+      sign: { fr: 'CHATS', en: 'CATS', de: 'KATZEN', it: 'GATTI' },
+    },
   },
   {
     id: 'chez-loubna',
@@ -442,6 +454,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-06',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'sweets',
+      roof: 'awning',
+      colors: ['#b3121a', '#fbf3e2', '#7c2d2a'],
+      sign: { fr: 'PÂTISSERIE', en: 'PASTRIES', de: 'GEBÄCK', it: 'PASTICCERIA' },
+    },
   },
   {
     id: 'lykke',
@@ -627,6 +645,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-10',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'drinks',
+      roof: 'gable',
+      colors: ['#2f5d6e', '#efe3c8', '#1f3f4a'],
+      sign: { fr: 'CAFÉ', en: 'CAFÉ', de: 'CAFÉ', it: 'CAFFÈ' },
+    },
   },
   {
     id: 'bijouterie-golaz',
@@ -754,6 +778,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-18',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'jewelry',
+      roof: 'gable',
+      colors: ['#1f3f6e', '#f2e6cc', '#14264a'],
+      sign: { fr: 'BIJOUX', en: 'JEWELLERY', de: 'SCHMUCK', it: 'GIOIELLI' },
+    },
   },
   {
     id: 'vitalyfit',
@@ -883,6 +913,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-18',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'services',
+      roof: 'awning',
+      colors: ['#5c7f48', '#f2efe4', '#3b5530'],
+      sign: { fr: 'FITNESS', en: 'FITNESS', de: 'FITNESS', it: 'FITNESS' },
+    },
   },
   {
     id: 'mon-petit-bali',
@@ -948,6 +984,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-21',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'candles',
+      roof: 'gable',
+      colors: ['#a7864f', '#f6ecd8', '#6b4f2a'],
+      sign: { fr: 'BIEN-ÊTRE', en: 'WELL-BEING', de: 'WELLNESS', it: 'BENESSERE' },
+    },
   },
   {
     id: 'boutique-for-ever',
@@ -1070,6 +1112,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-28',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'textiles',
+      roof: 'awning',
+      colors: ['#d98b97', '#fbf3ef', '#8c4a5a'],
+      sign: { fr: 'MARIAGE', en: 'BRIDAL', de: 'BRAUTMODE', it: 'SPOSA' },
+    },
   },
   {
     id: 'magasin-du-monde',
@@ -1158,6 +1206,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-28',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'ceramics',
+      roof: 'awning',
+      colors: ['#c08a1e', '#f6ecd8', '#6b4a1a'],
+      sign: { fr: 'ÉQUITABLE', en: 'FAIR TRADE', de: 'FAIR TRADE', it: 'EQUO' },
+    },
   },
   {
     id: 'aux-petits-soi',
@@ -1259,6 +1313,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-28',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'soap',
+      roof: 'gable',
+      colors: ['#9a6f95', '#f6eef4', '#5e3f5a'],
+      sign: { fr: 'SOINS', en: 'CARE', de: 'PFLEGE', it: 'CURA' },
+    },
   },
   {
     id: 'phenix-en-soi',
@@ -1416,6 +1476,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-30',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'candles',
+      roof: 'awning',
+      colors: ['#6b2d45', '#f2e6d8', '#4a1d2f'],
+      sign: { fr: 'COACHING', en: 'COACHING', de: 'COACHING', it: 'COACHING' },
+    },
   },
   {
     id: 'recyclage-market',
@@ -1518,6 +1584,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-29',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'leather',
+      roof: 'gable',
+      colors: ['#5a4a6b', '#efe3c8', '#3a2f48'],
+      sign: { fr: 'SECONDE MAIN', en: 'SECOND-HAND', de: 'SECOND-HAND', it: 'USATO' },
+    },
   },
   {
     id: 'lauthentique',
@@ -1644,6 +1716,12 @@ export const BUSINESSES = [
     lastVerified: '2026-11-30',
     editorial: { selected: true },
     commercial: { status: 'none' },
+    market: {
+      display: 'honey',
+      roof: 'awning',
+      colors: ['#c08a1e', '#f6ecd8', '#5e4430'],
+      sign: { fr: 'ÉPICERIE', en: 'GROCERY', de: 'LEBENSMITTEL', it: 'ALIMENTARI' },
+    },
   },
 ];
 
@@ -1687,6 +1765,11 @@ export function validateBusiness(b, opts = {}) {
   (b && b.photos ? b.photos : []).forEach((photo, i) => errors.push(...validatePhoto(photo, `${p}.photos[${i}]`)));
   if (b && b.market !== undefined) {
     // the chalet of the market (/marche/): products and prices only when the business sent them
+    const DISPLAYS = ['sweets', 'bakery', 'honey', 'candles', 'soap', 'jewelry', 'accessories', 'drinks', 'food', 'ceramics', 'art', 'textiles', 'leather', 'plants', 'services'];
+    if (b.market.display !== undefined && !DISPLAYS.includes(b.market.display)) errors.push(`${p}.market.display must be one of ${DISPLAYS.join(', ')}`);
+    if (b.market.roof !== undefined && !['gable', 'awning'].includes(b.market.roof)) errors.push(`${p}.market.roof must be gable or awning`);
+    if (b.market.colors !== undefined && !(Array.isArray(b.market.colors) && b.market.colors.length === 3 && b.market.colors.every((c) => /^#[0-9a-f]{6}$/i.test(c)))) errors.push(`${p}.market.colors must be three #rrggbb colours`);
+    if (b.market.sign !== undefined) errors.push(...validateText(b.market.sign, `${p}.market.sign`, { allLanguages: true }));
     (Array.isArray(b.market.products) ? b.market.products : []).forEach((item, i) => {
       errors.push(...validateText(item && item.name, `${p}.market.products[${i}].name`, { allLanguages: true }));
       if (item && item.price !== undefined && !/^CHF \d/.test(item.price)) errors.push(`${p}.market.products[${i}].price must start with "CHF "`);
