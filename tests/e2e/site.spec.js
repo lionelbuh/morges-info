@@ -414,7 +414,10 @@ test('each business has its own page: title, share photo, breadcrumb, the others
 test('home: one business at a time, its photos in turn, then the next; nothing moves for reduced motion', async ({ browser }) => {
   const shown = (page) => page.locator('[data-biz-slide]:not(.is-off)');
   const page = await browser.newPage();
-  await page.clock.install({ time: new Date('2026-11-05T10:00:00+01:00') });
+  // a paused clock: the page's timers (and the market's walkers on the home page) move only with runFor,
+  // so a slow machine cannot let the short photo fade pass before it is checked
+  await page.clock.install({ time: new Date('2026-11-05T09:59:00+01:00') });
+  await page.clock.pauseAt(new Date('2026-11-05T10:00:00+01:00'));
   await page.goto('/');
   await page.mouse.move(0, 0);
   await expect(shown(page)).toHaveCount(1);
