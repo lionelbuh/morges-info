@@ -31,6 +31,7 @@ import { validateText, validateSources, validatePhoto, validateOpeningHours, val
  *   lastVerified: 'YYYY-MM-DD',
  *   editorial: { selected: true },                  // editors' choice — cannot be bought
  *   commercial: { status: 'none' },                 // future: 'enhanced' | 'sponsored'
+ *   market?: { products: [{ name, price?, photo? }] }, // its chalet at the market, see src/data/market.js
  * }
  */
 export const BUSINESS_CATEGORIES = ['health', 'food', 'grocery', 'shops', 'services', 'animals'];
@@ -1684,6 +1685,14 @@ export function validateBusiness(b, opts = {}) {
   if (b && b.facebook !== undefined && !/^https:\/\/www\.facebook\.com\/(profile\.php\?id=\d+|[\w.-]+\/?)$/.test(b.facebook)) errors.push(`${p}.facebook must be a facebook.com page address`);
   errors.push(...validateOpeningHours(b && b.openingHours, `${p}.openingHours`));
   (b && b.photos ? b.photos : []).forEach((photo, i) => errors.push(...validatePhoto(photo, `${p}.photos[${i}]`)));
+  if (b && b.market !== undefined) {
+    // the chalet of the market (/marche/): products and prices only when the business sent them
+    (Array.isArray(b.market.products) ? b.market.products : []).forEach((item, i) => {
+      errors.push(...validateText(item && item.name, `${p}.market.products[${i}].name`, { allLanguages: true }));
+      if (item && item.price !== undefined && !/^CHF \d/.test(item.price)) errors.push(`${p}.market.products[${i}].price must start with "CHF "`);
+      if (item && item.photo !== undefined) errors.push(...validatePhoto(item.photo, `${p}.market.products[${i}].photo`));
+    });
+  }
   errors.push(...validateSources(b && b.sources, `${p}.sources`));
   if (!b || !isIsoDate(b.lastVerified)) errors.push(`${p}.lastVerified must be YYYY-MM-DD`);
   if (!b || !b.editorial || typeof b.editorial.selected !== 'boolean') errors.push(`${p}.editorial.selected is required`);

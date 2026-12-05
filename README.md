@@ -8,6 +8,7 @@ Guide local indépendant consacré à la commune de Morges (VD, Suisse).
 | Accueil | `/` | présentation, aperçu de la carte, lieux, vie locale, récit à la une |
 | Carte | `/carte/` | carte interactive en 3D par défaut (2D au choix, mémorisée), recherche, filtres, fiches des lieux |
 | Commerces | `/commerces/` | sélection éditoriale de commerces indépendants (en préparation) |
+| Marché | `/marche/` | une rue du Marché dessinée : chaque commerce y a son chalet (données de `src/data/businesses.js`, voir `src/data/market.js`) ; dessin cliquable sur l'accueil |
 | Histoire | `/histoire/` | repères historiques sourcés, futures archives photographiques |
 | Vie locale | `/vie-locale/` | événements à venir et infos pratiques, sources et dates de vérification |
 | Récits | `/recits/` | récits écrits à partir de sources citées |

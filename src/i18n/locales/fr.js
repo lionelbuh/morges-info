@@ -80,6 +80,7 @@ export default {
     home: 'Accueil Morges.info',
   },
   nav: {
+    market: 'Le marché',
     advent: 'Calendrier de l’Avent',
     discover: 'Découvrir Morges',
     voices: 'Parole aux Morgiens',
@@ -97,6 +98,10 @@ export default {
     us: 'Qui sommes-nous',
   },
   pages: {
+    market: {
+      title: 'Le marché de Morges.info : flânez dans la rue du Marché — Morges.info',
+      description: 'Une rue du Marché dessinée où chaque commerce de Morges présenté sur Morges.info tient son chalet en bois : photos, présentation, horaires et lien vers sa fiche.',
+    },
     advent: {
       title: 'Calendrier de l’Avent 2026 de Morges : une surprise par jour jusqu’à Noël — Morges.info',
       description: 'Du 1er au 24 décembre, une case à ouvrir chaque jour : photos anciennes, lieux, histoires, bonnes adresses de Morges et le Marché de Noël.',
@@ -254,6 +259,25 @@ export default {
     milestonesTitle: 'Repères',
     archiveTitle: 'Photographies d’archives',
     archiveText: 'Les photographies anciennes seront publiées uniquement lorsque leur provenance, leur date et les droits de reproduction auront été vérifiés. Chacune sera associée à une vue actuelle du même endroit, avec sa légende et son crédit.',
+  },
+  market: {
+    title: 'Le marché de la rue du Marché',
+    intro: 'Flânez dans une rue du Marché dessinée : chaque commerce de Morges présenté sur Morges.info y tient son chalet en bois. Choisissez-en un pour découvrir ce qu’il propose.',
+    street: 'Rue du Marché',
+    scroll: 'Faites défiler la rue pour voir tous les chalets.',
+    prev: 'Chalets précédents',
+    next: 'Chalets suivants',
+    choose: 'Choisissez un chalet pour le visiter.',
+    visit: 'Visiter le chalet de {name}',
+    products: 'Sur l’étal',
+    profile: 'Voir la fiche complète',
+    back: 'Retour dans la rue',
+    listTitle: 'Tous les chalets du marché',
+    homeTitle: 'Le marché de Morges.info',
+    homeText: 'Une rue du Marché dessinée, où chaque commerce de Morges a son chalet en bois. Entrez et flânez d’un chalet à l’autre.',
+    homeCta: 'Entrer dans le marché',
+    homeCount: '{n} chalets vous attendent',
+    fromProfile: 'Son chalet au marché',
   },
   advent: {
     title: 'Calendrier de l’Avent',

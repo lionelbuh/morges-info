@@ -22,6 +22,11 @@ export function businessPageHref(businessId, lang) {
   return pageHref(businessPageId(businessId), lang);
 }
 
+/** Link to the chalet of a business at the market (/marche/#chalet-<id>). */
+export function chaletHref(businessId, lang) {
+  return `${getPage('market').path}${langQuery(lang)}#chalet-${businessId}`;
+}
+
 /** Link to the page of a photo-map viewpoint (/photos/<id>/). */
 export function photoPageHref(viewpointId, lang) {
   return pageHref(photoPageId(viewpointId), lang);

@@ -12,6 +12,8 @@ import { startAnalytics, analyticsOptedOut, setAnalyticsOptOut, browserRefusesTr
 import { ADVENT_DOORS, isOpenable } from '../data/advent.js';
 import { todayInMorges } from '../data/events.js';
 import { adventDoorContent, adventLockedMessage } from './advent.js';
+import { marketStall } from './market.js';
+import { editorialSelection } from '../data/businesses.js';
 
 const pageId = document.body.dataset.page;
 
@@ -387,6 +389,69 @@ function startAdvent() {
   adventLinkHandled = true;
 }
 
+/**
+ * Market: the street scrolls sideways (arrows on wide screens, swipe on phones); a chalet opens below the
+ * street, with its own address (#chalet-<id>) so that a business profile can link to it.
+ */
+let marketLinkHandled = false;
+let marketResize = null;
+function startMarket() {
+  const track = document.getElementById('market-track');
+  const panel = document.getElementById('market-stall');
+  if (!track || !panel) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const behavior = reduced ? 'auto' : 'smooth';
+  const arrows = [...document.querySelectorAll('[data-market-step]')];
+  const syncArrows = () => {
+    const scrollable = track.scrollWidth > track.clientWidth + 4;
+    for (const arrow of arrows) {
+      arrow.hidden = !scrollable;
+      const step = Number(arrow.dataset.marketStep);
+      arrow.disabled = step < 0 ? track.scrollLeft <= 2 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    }
+  };
+  for (const arrow of arrows) {
+    arrow.addEventListener('click', () => track.scrollBy({ left: Number(arrow.dataset.marketStep) * track.clientWidth * 0.8, behavior }));
+  }
+  track.addEventListener('scroll', syncArrows, { passive: true });
+  if (marketResize) window.removeEventListener('resize', marketResize);
+  marketResize = syncArrows;
+  window.addEventListener('resize', syncArrows);
+  syncArrows();
+  const chaletOf = (id) => track.querySelector(`[data-chalet="${CSS.escape(id)}"]`);
+  const open = (id, { scroll = true } = {}) => {
+    const b = editorialSelection().find((item) => item.id === id);
+    const link = chaletOf(id);
+    if (!b || !link) return;
+    panel.innerHTML = marketStall(b);
+    track.querySelectorAll('[data-chalet][aria-current]').forEach((other) => other.removeAttribute('aria-current'));
+    link.setAttribute('aria-current', 'true');
+    history.replaceState(null, '', `${window.location.search}#chalet-${id}`);
+    link.scrollIntoView({ behavior: scroll ? behavior : 'auto', block: 'nearest', inline: 'center' });
+    if (scroll) {
+      panel.scrollIntoView({ behavior, block: 'start' });
+      panel.focus({ preventScroll: true });
+    }
+  };
+  track.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-chalet]');
+    if (!link) return;
+    event.preventDefault();
+    open(link.dataset.chalet);
+  });
+  panel.addEventListener('click', (event) => {
+    const back = event.target.closest('[data-back-to-street]');
+    if (!back) return;
+    event.preventDefault();
+    const link = chaletOf(panel.querySelector('[data-stall]')?.dataset.stall || '');
+    document.querySelector('.market-street').scrollIntoView({ behavior, block: 'center' });
+    link?.focus({ preventScroll: true });
+  });
+  const fromLink = /^#chalet-([a-z0-9-]+)$/.exec(window.location.hash);
+  if (fromLink) open(fromLink[1], { scroll: !marketLinkHandled });
+  marketLinkHandled = true;
+}
+
 function render() {
   if (previewObserver) previewObserver.disconnect();
   clearInterval(photoTimer);
@@ -406,6 +471,7 @@ function render() {
   }
   if (pageId === 'photos') startPhotoPairs();
   if (pageId === 'advent') startAdvent();
+  if (pageId === 'market') startMarket();
   if (pageId === 'legal') syncAnalyticsControl();
   const filters = document.querySelector('.biz-filters');
   if (filters) filters.hidden = false;
