@@ -3,10 +3,16 @@
  * its own wooden chalet. Nothing is duplicated: a chalet shows the business's own data (name, photos,
  * description, services, hours), and links to its profile (/commerces/<id>/), which links back.
  *
- * Optional, per business, in src/data/businesses.js:
+ * Per business, in src/data/businesses.js (all optional; a category default is used otherwise):
  *   market: {
+ *     display: 'bakery' | 'sweets' | 'honey' | 'candles' | 'soap' | 'jewelry' | 'accessories' | 'drinks' | 'food'
+ *              | 'ceramics' | 'art' | 'textiles' | 'leather' | 'plants' | 'services',   // the goods drawn in the window
+ *     roof: 'gable' | 'awning',
+ *     colors: ['#stripe', '#stripe2', '#counter'],
+ *     sign: { fr, en, de, it },          // the word painted on the counter
  *     products: [{ name: { fr, en?, de?, it? }, price?: 'CHF 12.–', photo?: { src, width, height, alt } }],
  *   }
+ * The goods in the window are drawings; the businesses' own photos are in the chalet's panel and profile.
  * Products and prices are shown only when the business has sent them (none are made up).
  *
  * Future (not active yet): once there are about 30 businesses, the chalets shown in the street can take
@@ -43,3 +49,32 @@ export function marketStalls(today, list = editorialSelection(), rotation = MARK
 
 /** The products of a business's chalet (an empty list when none were sent). */
 export const stallProducts = (b) => (b.market && Array.isArray(b.market.products) ? b.market.products : []);
+
+/** What a chalet looks like when a business has no `market` settings yet. */
+const DEFAULT_LOOKS = {
+  health: { display: 'soap', roof: 'gable', colors: ['#7f9474', '#f2efe4', '#4f6b45'] },
+  food: { display: 'bakery', roof: 'awning', colors: ['#b3121a', '#fbf3e2', '#7c2d2a'] },
+  grocery: { display: 'honey', roof: 'awning', colors: ['#c08a1e', '#f6ecd8', '#5e4430'] },
+  shops: { display: 'ceramics', roof: 'gable', colors: ['#2f5d6e', '#efe3c8', '#1f3f4a'] },
+  services: { display: 'services', roof: 'awning', colors: ['#5a4a6b', '#efe3c8', '#3a2f48'] },
+  animals: { display: 'accessories', roof: 'awning', colors: ['#c0632b', '#f6e8d0', '#7a3e1c'] },
+};
+
+/**
+ * The record the street draws a chalet from (src/market/stall.js): the business's name and look,
+ * in the visitor's language. `type` is the category's label, `localize` picks a { fr, en, de, it } text.
+ */
+export function stallRecord(b, { type, localize }) {
+  const look = { ...(DEFAULT_LOOKS[b.category] || DEFAULT_LOOKS.shops), ...(b.market || {}) };
+  return {
+    id: b.id,
+    name: b.name,
+    type,
+    display: look.display,
+    roof: look.roof,
+    colors: look.colors,
+    valance: 'scallop',
+    sign: look.sign ? localize(look.sign).toUpperCase() : type.toUpperCase(),
+    flagColor: STALL_COLOURS[b.category] || '#2f5d6e',
+  };
+}

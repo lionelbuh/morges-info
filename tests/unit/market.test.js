@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { setLang, LANGUAGES } from '../../src/i18n/index.js';
-import { marketStalls, stallProducts, STALL_COLOURS } from '../../src/data/market.js';
+import { marketStalls, stallProducts, stallRecord, STALL_COLOURS } from '../../src/data/market.js';
 import { editorialSelection, BUSINESS_CATEGORIES, validateBusiness } from '../../src/data/businesses.js';
 import { renderMain } from '../../src/site/pages.js';
 import { marketStall } from '../../src/site/market.js';
@@ -27,12 +27,26 @@ describe('Market', () => {
     for (const lang of LANGUAGES) {
       setLang(lang, { persist: false });
       const page = renderMain('market', { today: '2026-12-05' });
-      expect(page.match(/class="chalet"/g)).toHaveLength(editorialSelection().length);
+      expect(page).toContain('id="street"');
+      expect(page.match(/data-chalet-link=/g)).toHaveLength(editorialSelection().length);
       expect(renderMain('home', { today: '2026-12-05' })).toContain('id="home-market"');
       const b = editorialSelection()[0];
       expect(renderMain(`business:${b.id}`, { today: '2026-12-05' })).toContain(`#chalet-${b.id}`);
       expect(marketStall(b)).toContain(`/commerces/${b.id}/`);
     }
+  });
+
+  it('each chalet is drawn from the business’s own look, its sign in the visitor’s language', () => {
+    const localize = (text) => text.de || text.fr;
+    for (const b of editorialSelection()) {
+      const r = stallRecord(b, { type: b.category, localize });
+      expect(r.id).toBe(b.id);
+      expect(r.colors).toHaveLength(3);
+      expect(r.display, b.id).toBeTruthy();
+      expect(r.sign).toBe(r.sign.toUpperCase());
+    }
+    const golaz = editorialSelection().find((b) => b.market && b.market.sign);
+    expect(stallRecord(golaz, { type: 'x', localize }).sign).toBe(golaz.market.sign.de.toUpperCase());
   });
 
   it('products and prices show only when a business sent them', () => {

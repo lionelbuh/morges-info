@@ -712,35 +712,47 @@ test('Advent calendar: announced on the home page, in German too', async ({ page
   await expect(page.locator('#advent-panel')).toContainText('Strawinsky');
 });
 
-test('market: the home drawing leads to the street; a chalet opens with the business, linked both ways', async ({ page }) => {
+test('market: the home street leads to the Grand-Rue; a chalet opens with the business, linked both ways', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.market-teaser-link').click();
+  await page.locator('#market-preview').scrollIntoViewIfNeeded(); // the street is drawn once its frame comes near
+  await page.locator('#market-preview #layer-stalls .stall').first().waitFor({ state: 'attached' });
+  await expect(page.locator('#market-preview #layer-crowd .walker').first()).toBeAttached();
+  await page.locator('.market-preview-link').click();
   await expect(page).toHaveURL(/\/marche\/$/);
   await expect(page.locator('main h1')).toHaveText(fr.market.title);
-  const chalets = page.locator('.market-track [data-chalet]');
-  await expect(chalets.first()).toBeVisible();
-  const count = await chalets.count();
-  expect(count).toBeGreaterThan(10);
-  const chalet = page.locator('[data-chalet="lykke"]');
-  await chalet.click();
+  const chalets = page.locator('#layer-stalls .stall[data-id]');
+  await expect(chalets.first()).toBeAttached();
+  expect(await chalets.count()).toBeGreaterThan(10);
+  // a free chalet waits at the end of the street
+  await expect(page.locator('#layer-stalls .stall--open')).toHaveCount(1);
+  const chalet = page.locator('#layer-stalls .stall[data-id="lykke"]');
+  await chalet.focus();
+  await chalet.press('Enter');
   await expect(page).toHaveURL(/#chalet-lykke$/);
-  await expect(chalet).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('#now-name')).toHaveText('lykke');
   const stall = page.locator('#market-stall');
-  await expect(stall.locator('.stall-name')).toHaveText('lykke');
+  await expect(stall.locator('.booth-name')).toHaveText('lykke');
   await stall.locator('a.btn', { hasText: fr.market.profile }).click();
   await expect(page).toHaveURL(/\/commerces\/lykke\/$/);
   // back from the profile to its chalet
   await page.locator('.biz-action', { hasText: fr.market.fromProfile }).click();
   await expect(page).toHaveURL(/\/marche\/#chalet-lykke$/);
-  await expect(page.locator('#market-stall .stall-name')).toHaveText('lykke');
+  await expect(page.locator('#market-stall .booth-name')).toHaveText('lykke');
 });
 
-test('market in German, on a phone width: the street scrolls and the chalet opens from its link', async ({ page }) => {
+test('market in German, on a phone width: the street scrolls, evening falls, the chalet opens from its link', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/marche/?lang=de#chalet-lauthentique');
   await expect(page.locator('main h1')).toHaveText(de.market.title);
-  await expect(page.locator('#market-stall .stall-name')).toHaveText('L’Authentique');
+  await expect(page.locator('#market-stall .booth-name')).toHaveText('L’Authentique');
   await expect(page.locator('#market-stall')).toContainText(de.market.profile);
-  const track = page.locator('#market-track');
-  expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  const street = page.locator('#street');
+  expect(await street.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  await expect(page.locator('#layer-architecture')).toContainText(de.market.townHall);
+  await page.locator('.scene-switch button', { hasText: de.market.evening }).click();
+  await expect(page.locator('.market')).toHaveAttribute('data-scene', 'evening');
+  // the list under the street opens the chalets too
+  await page.locator('.market-list a', { hasText: 'lykke' }).click();
+  await expect(page.locator('#market-stall .booth-name')).toHaveText('lykke');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });

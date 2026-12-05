@@ -1,18 +1,20 @@
 /** Entry point of the content pages (home, businesses, history, local life, stories, about). */
 import '../styles/main.css';
+import '../styles/market.css';
 import { detectInitialLang, setLang, onLangChange, getLang, localized, t } from '../i18n/index.js';
 import { PLACES, getPlace, MORGES_CENTER } from '../data/places.js';
 import { upcomingEvents } from '../data/events.js';
 import { calendarDayPanel } from './components.js';
 import { initChrome, renderChrome } from './chrome.js';
 import { renderMain, homePhotoViewpoints } from './pages.js';
-import { placeHref, photoMapHref } from './links.js';
+import { placeHref, photoMapHref, pageHref } from './links.js';
 import { initCompare, photoMarker, homePhotoCard } from './photos.js';
 import { startAnalytics, analyticsOptedOut, setAnalyticsOptOut, browserRefusesTracking } from './analytics.js';
 import { ADVENT_DOORS, isOpenable } from '../data/advent.js';
 import { todayInMorges } from '../data/events.js';
 import { adventDoorContent, adventLockedMessage } from './advent.js';
 import { marketStall } from './market.js';
+import { marketStalls, stallRecord } from '../data/market.js';
 import { editorialSelection } from '../data/businesses.js';
 
 const pageId = document.body.dataset.page;
@@ -390,66 +392,89 @@ function startAdvent() {
 }
 
 /**
- * Market: the street scrolls sideways (arrows on wide screens, swipe on phones); a chalet opens below the
- * street, with its own address (#chalet-<id>) so that a business profile can link to it.
+ * Market: the illustrated Grand-Rue (src/market/, loaded on demand) with its chalets and its crowd.
+ * A chalet opens below the street, with its own address (#chalet-<id>) so a business profile can link
+ * to it. On the home page the same street walks by in a frame that leads into the market.
  */
 let marketLinkHandled = false;
-let marketResize = null;
-function startMarket() {
-  const track = document.getElementById('market-track');
+let marketLoad = null;
+const loadMarket = () => (marketLoad ||= import('../market/index.js').then((m) => m.default));
+
+function marketText() {
+  const keys = ['openChalet', 'openFree', 'openTitle', 'openSub', 'openBadge', 'endTitle', 'endText', 'temple', 'townHall'];
+  return Object.fromEntries(keys.map((k) => [k, t(`market.${k}`)]));
+}
+
+/** Draws the street in the current .market; returns the street's handle, or null. */
+async function mountMarketStreet({ onOpen = () => {} } = {}) {
+  const TH = await loadMarket();
+  if (!document.getElementById('street')) return null; // the page changed meanwhile
+  TH.TEXT = marketText();
+  const stalls = marketStalls(todayInMorges());
+  const records = stalls.map((b) => stallRecord(b, { type: t(`businesses.categories.${b.category}`), localize: localized }));
+  // the chalets stand in their slots in order; the slots left over stay free ("your business here")
+  const plan = TH.STREET.slots.map((_, i) => (i < records.length ? i : null));
+  const handle = TH.mountStreet({
+    businesses: records,
+    plan,
+    onOpen: (record) => onOpen(record.id),
+    onOpenFree: () => {
+      window.location.href = pageHref('contribute', getLang());
+    },
+  });
+  if (handle) TH.mountCrowd({ occupiedSlots: handle.occupiedSlots });
+  return handle;
+}
+
+async function startMarket() {
   const panel = document.getElementById('market-stall');
-  if (!track || !panel) return;
+  if (!panel) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const behavior = reduced ? 'auto' : 'smooth';
-  const arrows = [...document.querySelectorAll('[data-market-step]')];
-  const syncArrows = () => {
-    const scrollable = track.scrollWidth > track.clientWidth + 4;
-    for (const arrow of arrows) {
-      arrow.hidden = !scrollable;
-      const step = Number(arrow.dataset.marketStep);
-      arrow.disabled = step < 0 ? track.scrollLeft <= 2 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
-    }
-  };
-  for (const arrow of arrows) {
-    arrow.addEventListener('click', () => track.scrollBy({ left: Number(arrow.dataset.marketStep) * track.clientWidth * 0.8, behavior }));
-  }
-  track.addEventListener('scroll', syncArrows, { passive: true });
-  if (marketResize) window.removeEventListener('resize', marketResize);
-  marketResize = syncArrows;
-  window.addEventListener('resize', syncArrows);
-  syncArrows();
-  const chaletOf = (id) => track.querySelector(`[data-chalet="${CSS.escape(id)}"]`);
+  let street = null;
   const open = (id, { scroll = true } = {}) => {
     const b = editorialSelection().find((item) => item.id === id);
-    const link = chaletOf(id);
-    if (!b || !link) return;
+    if (!b) return;
     panel.innerHTML = marketStall(b);
-    track.querySelectorAll('[data-chalet][aria-current]').forEach((other) => other.removeAttribute('aria-current'));
-    link.setAttribute('aria-current', 'true');
     history.replaceState(null, '', `${window.location.search}#chalet-${id}`);
-    link.scrollIntoView({ behavior: scroll ? behavior : 'auto', block: 'nearest', inline: 'center' });
+    street?.focusBusiness(id);
     if (scroll) {
       panel.scrollIntoView({ behavior, block: 'start' });
       panel.focus({ preventScroll: true });
     }
   };
-  track.addEventListener('click', (event) => {
-    const link = event.target.closest('[data-chalet]');
-    if (!link) return;
-    event.preventDefault();
-    open(link.dataset.chalet);
-  });
   panel.addEventListener('click', (event) => {
     const back = event.target.closest('[data-back-to-street]');
     if (!back) return;
     event.preventDefault();
-    const link = chaletOf(panel.querySelector('[data-stall]')?.dataset.stall || '');
-    document.querySelector('.market-street').scrollIntoView({ behavior, block: 'center' });
-    link?.focus({ preventScroll: true });
+    document.getElementById('street')?.scrollIntoView({ behavior, block: 'center' });
+    street?.focusBusiness(panel.querySelector('[data-booth]')?.dataset.booth || '');
   });
+  // the list under the street opens the same chalets
+  document.querySelector('.market-list')?.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-chalet-link]');
+    if (!link) return;
+    event.preventDefault();
+    open(link.dataset.chaletLink);
+  });
+  street = await mountMarketStreet({ onOpen: (id) => open(id) });
   const fromLink = /^#chalet-([a-z0-9-]+)$/.exec(window.location.hash);
   if (fromLink) open(fromLink[1], { scroll: !marketLinkHandled });
   marketLinkHandled = true;
+}
+
+/** Home page: the street is drawn only once its frame comes near the screen. */
+function startMarketPreview() {
+  const frame = document.getElementById('market-preview');
+  if (!frame) return;
+  const draw = () => mountMarketStreet().catch(() => {});
+  if (!('IntersectionObserver' in window)) return void draw();
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    seen.disconnect();
+    draw();
+  }, { rootMargin: '300px' });
+  seen.observe(frame);
 }
 
 function render() {
@@ -472,6 +497,7 @@ function render() {
   if (pageId === 'photos') startPhotoPairs();
   if (pageId === 'advent') startAdvent();
   if (pageId === 'market') startMarket();
+  if (pageId === 'home') startMarketPreview();
   if (pageId === 'legal') syncAnalyticsControl();
   const filters = document.querySelector('.biz-filters');
   if (filters) filters.hidden = false;
