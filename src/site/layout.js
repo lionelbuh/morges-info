@@ -36,8 +36,8 @@ export function renderHeader(pageId) {
   const lang = getLang();
   const navItems = PAGES.filter((p) => p.nav)
     .map((p) => {
-      // a business page belongs to the businesses section of the menu
-      const current = p.id === pageId || (p.id === 'businesses' && pageId.startsWith('business:')) ? ' aria-current="page"' : '';
+      // the businesses and their pages belong to the market's section of the menu
+      const current = p.id === pageId || (p.id === 'market' && (pageId === 'businesses' || pageId.startsWith('business:'))) ? ' aria-current="page"' : '';
       return `<li><a href="${pageHref(p.id, lang)}"${current}>${e(t(`nav.${p.id}`))}</a></li>`;
     })
     .join('');

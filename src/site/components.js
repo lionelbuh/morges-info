@@ -8,7 +8,6 @@ import { getCategory } from '../data/categories.js';
 import { getPlace } from '../data/places.js';
 import { formatDate, formatMonth, formatDayLong, weekdayNames, formatTimeRange, formatShortRange, formatMonthShort } from './format.js';
 import { eventsOnDay, weekdayOf } from '../data/events.js';
-import { rotateByDay } from '../data/businesses.js';
 import { placeHref, placePageHref, directionsLinks, photoMapHref, pageHref, businessPageHref, chaletHref } from './links.js';
 import { CONTACT_EMAIL } from './config.js';
 
@@ -246,28 +245,6 @@ export function eventCalendar(events, today) {
 }
 
 /**
- * Home page: the businesses one at a time, so the page never looks like a page of ads. Each day a
- * different one comes first; in the browser they take turns (see startBusinessSpotlight in client.js).
- */
-export function businessSpotlight(list, today) {
-  if (!list.length) return '';
-  const ordered = rotateByDay(list, today);
-  const controls =
-    ordered.length > 1
-      ? `<div class="home-voices-controls" data-biz-controls hidden>
-          <button type="button" class="home-voices-btn" data-biz-step="-1" aria-label="${e(t('common.previous'))}">‹</button>
-          <span class="home-voices-pos" data-biz-pos aria-live="polite">1 / ${ordered.length}</span>
-          <button type="button" class="home-voices-btn" data-biz-step="1" aria-label="${e(t('common.next'))}">›</button>
-          <button type="button" class="home-voices-btn home-voices-pause" data-biz-pause aria-pressed="false">${e(t('home.photosPause'))}</button>
-        </div>`
-      : '';
-  return `<div class="biz-spotlight" data-biz-rotator>
-    <div class="biz-spotlight-track">${ordered.map((b, i) => businessCard(b, { off: i > 0 })).join('')}</div>
-    ${controls}
-  </div>`;
-}
-
-/**
  * Home page: the next five weeks at a glance, from the Monday of this week. A day with events opens
  * that day in the calendar of the local-life page.
  */
@@ -381,7 +358,7 @@ export function businessGallery(b) {
 }
 
 /** Contact buttons: call, write, website, Instagram, directions (only what the business has). */
-function businessActions(b) {
+export function businessActions(b, { chalet = true } = {}) {
   const actions = [];
   if (b.phone) actions.push(`<a class="biz-action biz-action--main" href="tel:${e(b.phone.replace(/ /g, ''))}"><span aria-hidden="true">☎</span> ${e(t('businesses.call'))} <span class="biz-action-detail">${e(b.phone)}</span></a>`);
   if (b.email) actions.push(`<a class="biz-action" href="${entities(`mailto:${b.email}`)}"><span aria-hidden="true">✉</span> ${entities(b.email)}</a>`);
@@ -394,7 +371,7 @@ function businessActions(b) {
     actions.push(`<a class="biz-action" href="${e(directions.apple)}" target="_blank" rel="noopener"><span aria-hidden="true">➜</span> ${e(t('panel.directionsApple'))}</a>`);
   }
   // its chalet at the market (/marche/), the other way to come across it
-  if (b.editorial && b.editorial.selected) actions.push(`<a class="biz-action" href="${chaletHref(b.id, getLang())}"><span aria-hidden="true">⌂</span> ${e(t('market.fromProfile'))}</a>`);
+  if (chalet && b.editorial && b.editorial.selected) actions.push(`<a class="biz-action" href="${chaletHref(b.id, getLang())}"><span aria-hidden="true">⌂</span> ${e(t('market.fromProfile'))}</a>`);
   return actions.length ? `<div class="biz-actions">${actions.join('')}</div>` : '';
 }
 

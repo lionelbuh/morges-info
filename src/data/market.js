@@ -76,5 +76,7 @@ export function stallRecord(b, { type, localize }) {
     valance: 'scallop',
     sign: look.sign ? localize(look.sign).toUpperCase() : type.toUpperCase(),
     flagColor: STALL_COLOURS[b.category] || '#2f5d6e',
+    // its own photos, one after the other in the chalet's window (no names or prices on them)
+    showcase: (b.photos || []).slice(0, 4).map((photo) => ({ thumb: photo.src })),
   };
 }

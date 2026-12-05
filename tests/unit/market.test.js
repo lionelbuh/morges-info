@@ -3,7 +3,7 @@ import { setLang, LANGUAGES } from '../../src/i18n/index.js';
 import { marketStalls, stallProducts, stallRecord, STALL_COLOURS } from '../../src/data/market.js';
 import { editorialSelection, BUSINESS_CATEGORIES, validateBusiness } from '../../src/data/businesses.js';
 import { renderMain } from '../../src/site/pages.js';
-import { marketStall } from '../../src/site/market.js';
+import { chaletInside } from '../../src/site/market.js';
 
 describe('Market', () => {
   beforeEach(() => setLang('fr', { persist: false }));
@@ -28,11 +28,14 @@ describe('Market', () => {
       setLang(lang, { persist: false });
       const page = renderMain('market', { today: '2026-12-05' });
       expect(page).toContain('id="street"');
-      expect(page.match(/data-chalet-link=/g)).toHaveLength(editorialSelection().length);
+      expect(page).toContain('id="chalet"');
+      expect(page).toContain('id="market-today"');
+      // under the street, every business standing in it today, with its full profile
+      expect(page.match(/<article class="biz-profile/g)).toHaveLength(editorialSelection().length);
       expect(renderMain('home', { today: '2026-12-05' })).toContain('id="home-market"');
       const b = editorialSelection()[0];
       expect(renderMain(`business:${b.id}`, { today: '2026-12-05' })).toContain(`#chalet-${b.id}`);
-      expect(marketStall(b)).toContain(`/commerces/${b.id}/`);
+      expect(chaletInside(b)).toContain(`/commerces/${b.id}/`);
     }
   });
 
@@ -54,7 +57,7 @@ describe('Market', () => {
     expect(stallProducts(b)).toEqual([]);
     const withGoods = { ...b, market: { products: [{ name: { fr: 'Tisane', en: 'Herbal tea', de: 'Kräutertee', it: 'Tisana' }, price: 'CHF 9.50' }] } };
     expect(validateBusiness(withGoods)).toEqual([]);
-    expect(marketStall(withGoods)).toContain('CHF 9.50');
+    expect(chaletInside(withGoods)).toContain('CHF 9.50');
     expect(validateBusiness({ ...b, market: { products: [{ name: { fr: 'x' }, price: '9.50' }] } }).length).toBeGreaterThan(0);
   });
 });

@@ -5,15 +5,37 @@
  */
 import { t, getLang, localized } from '../i18n/index.js';
 import { escapeHtml as e } from '../ui/dom.js';
-import { marketStalls, stallProducts, STALL_COLOURS } from '../data/market.js';
-import { pageHref, businessPageHref, chaletHref } from './links.js';
-import { businessGallery, textBlock } from './components.js';
+import { marketStalls, stallProducts } from '../data/market.js';
+import { pageHref, businessPageHref } from './links.js';
+import { businessActions, textBlock } from './components.js';
 
-const colour = (b) => STALL_COLOURS[b.category] || '#2f5d6e';
+/** The frames that hang on the walls of a chalet: back, left, right (as on Front Street Makers). */
+const WALLS_FOR = { 1: 'B', 2: 'BB', 3: 'BLR', 4: 'BBLR', 5: 'BBLLR', 6: 'BBLLRR' };
 
-/** What a chalet shows once opened: the business's photos and words, its products if it sent any. */
-export function marketStall(b) {
+/** The shopkeeper behind the counter: a drawing, never a portrait of the real person. */
+const KEEPER = `<svg class="room-maker" viewBox="0 0 100 150" aria-hidden="true"><path d="M22,150 v-46 q0,-22 28,-24 q28,2 28,24 v46 Z" fill="#f4efe4" stroke="#33261d" stroke-width="2.4"/><path d="M34,150 v-50 h32 v50 Z" fill="var(--c0)" stroke="#33261d" stroke-width="2.4"/><path d="M38,88 q12,10 24,0" fill="none" stroke="#33261d" stroke-width="2.2"/><path d="M24,104 q-8,18 -2,34" fill="none" stroke="#f4efe4" stroke-width="11" stroke-linecap="round"/><path d="M24,104 q-8,18 -2,34" fill="none" stroke="#33261d" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><g class="room-wave"><path d="M76,102 q14,-14 12,-34" fill="none" stroke="#f4efe4" stroke-width="11" stroke-linecap="round"/><circle cx="88" cy="64" r="7" fill="#d9a27a" stroke="#33261d" stroke-width="2.2"/></g><circle cx="50" cy="50" r="24" fill="#d9a27a" stroke="#33261d" stroke-width="2.4"/><path d="M26,48 q0,-26 24,-26 q24,0 24,24 q-6,-8 -14,-8 q-4,-6 -10,-4 q-6,-4 -12,2 q-6,0 -12,12 Z" fill="#5a3d29" stroke="#33261d" stroke-width="2.2"/><circle cx="41" cy="52" r="2.6" fill="#2a2420"/><circle cx="59" cy="52" r="2.6" fill="#2a2420"/><circle cx="36" cy="60" r="4.2" fill="#ec8b7b" opacity=".5"/><circle cx="64" cy="60" r="4.2" fill="#ec8b7b" opacity=".5"/><path d="M43,62 q7,7 14,0" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const PLANT = (side) =>
+  `<svg class="room-plant ${side}" viewBox="0 0 60 70" aria-hidden="true"><path d="M14,40 h32 l-4,28 h-24 Z" fill="#b8643f" stroke="#5e4430" stroke-width="2"/><path d="M30,40 q-18,-10 -16,-30 q14,6 16,30 Z M30,40 q18,-10 16,-30 q-14,6 -16,30 Z M30,40 q-2,-22 0,-36 q4,16 0,36 Z" fill="#6f9a5a" stroke="#3f5b33" stroke-width="1.6"/></svg>`;
+const LANTERN = `<div class="room-lantern" aria-hidden="true"><span class="rl-cord"></span><svg viewBox="0 0 40 56"><path d="M12,8 h16 l4,8 h-24 Z" fill="#3a3632"/><rect x="9" y="16" width="22" height="30" rx="4" fill="#ffe2a3" stroke="#3a3632" stroke-width="3"/><path d="M20,16 v30 M9,31 h22" stroke="#3a3632" stroke-width="2"/><path d="M10,46 h20 l-3,6 h-14 Z" fill="#3a3632"/></svg><span class="rl-glow"></span></div>`;
+const CRATE = `<svg class="room-crate" viewBox="0 0 80 70" aria-hidden="true"><rect x="4" y="20" width="72" height="48" fill="#a9794e" stroke="#5e4430" stroke-width="3"/><path d="M4,36 h72 M4,52 h72" stroke="#5e4430" stroke-width="2"/><rect x="14" y="4" width="52" height="18" fill="#c59b6a" stroke="#5e4430" stroke-width="3"/></svg>`;
+
+/** One photo in its frame; a click shows it full size (src/site/client.js). */
+function framedPhoto(photo, i, total) {
+  return `<figure class="photo"><button type="button" class="photo-open" data-photo="${i}" aria-label="${e(t('businesses.showPhoto', { n: i + 1, total }))}"><img src="${e(photo.src)}" alt="${e(localized(photo.alt))}" loading="lazy" decoding="async" /></button></figure>`;
+}
+
+/**
+ * Inside a chalet, as on Front Street Makers: a little wooden room with the business's photos framed on
+ * its walls, the shopkeeper behind the counter, the story pinned on a note, what it offers on a
+ * chalkboard and the ways to reach it on the counter. Everything comes from the business's own data.
+ */
+export function chaletInside(b) {
   const lang = getLang();
+  const photos = (b.photos || []).slice(0, 6);
+  const plan = WALLS_FOR[photos.length] || '';
+  const wall = { B: [], L: [], R: [] };
+  photos.forEach((photo, i) => wall[plan[i]].push(framedPhoto(photo, i, photos.length)));
+  const credits = [...new Set(photos.map((photo) => photo.credit).filter(Boolean))];
   const products = stallProducts(b);
   const services = (b.services || []).map((sv) => `<li><strong>${e(localized(sv.title))}</strong> ${e(localized(sv.text))}</li>`).join('');
   const goods = products
@@ -25,23 +47,55 @@ export function marketStall(b) {
       </li>`,
     )
     .join('');
-  return `<div class="booth" data-booth="${e(b.id)}" style="--booth:${colour(b)}">
-    <div class="booth-gallery">${businessGallery(b)}</div>
-    <div class="booth-info">
-      <p class="biz-category">${e(t(`businesses.categories.${b.category}`))}</p>
-      <h2 class="booth-name">${e(b.name)}</h2>
-      ${b.person ? `<p class="biz-person">${e(b.person)}</p>` : ''}
-      ${textBlock(b.description, { className: 'biz-lead' })}
-      ${goods ? `<h3 class="booth-title">${e(t('market.products'))}</h3><ul class="booth-products">${goods}</ul>` : ''}
-      ${services ? `<h3 class="booth-title">${e(t('businesses.services'))}</h3><ul class="booth-services">${services}</ul>` : ''}
-      ${b.openingHours ? `<p class="biz-where"><span class="biz-where-label">${e(t('common.hours'))}</span> ${[].concat(localized(b.openingHours.text)).map(e).join('<br />')}</p>` : ''}
-      ${b.address ? `<p class="biz-where"><span class="biz-where-label">${e(t('common.address'))}</span> ${e(b.address)}</p>` : ''}
-      <p class="booth-actions">
-        <a class="btn" href="${businessPageHref(b.id, lang)}">${e(t('market.profile'))}<span aria-hidden="true"> →</span></a>
-        <a class="btn btn-ghost" href="#chalet-${e(b.id)}" data-back-to-street>${e(t('market.back'))}</a>
-      </p>
+  const hours = b.openingHours ? [].concat(localized(b.openingHours.text)).map(e).join('<br />') : '';
+  const board = [
+    services ? `<div><h3 class="board-title">${e(t('businesses.services'))}</h3><ul class="board-list">${services}</ul></div>` : '',
+    hours ? `<div><h3 class="board-title">${e(t('common.hours'))}</h3><p>${hours}</p></div>` : '',
+    b.address ? `<div><h3 class="board-title">${e(t('common.address'))}</h3><p>${e(b.address)}</p></div>` : '',
+  ].join('');
+  return `<div class="booth" data-booth="${e(b.id)}">
+    ${
+      photos.length
+        ? `<div class="room" aria-label="${e(t('businesses.photosOf', { name: b.name }))}" role="group">
+      <div class="room-box">
+        <div class="room-wall room-back"><div class="room-hang">${wall.B.join('')}</div>${KEEPER}<div class="room-counter"><span class="room-sign">${e(b.name)}</span></div>${PLANT('l')}${PLANT('r')}</div>
+        <div class="room-wall room-left"><div class="room-hang">${wall.L.join('')}</div></div>
+        <div class="room-wall room-right"><div class="room-hang">${wall.R.join('')}</div></div>
+        <div class="room-floor"></div><div class="room-ceiling"></div>${LANTERN}${CRATE}
+      </div>
+    </div>
+    <p class="inside-hint">${e(t('market.photoHint'))}${credits.length ? ` · ${e(t('common.photoCredit', { credit: credits.map((c) => `© ${c}`).join(', ') }))}` : ''}</p>`
+        : ''
+    }
+    <div class="inside-head">
+      <p class="inside-type">${e(t(`businesses.categories.${b.category}`))}</p>
+      <h2 id="chalet-title" class="booth-name">${e(b.name)}</h2>
+      ${b.person ? `<p class="inside-type">${e(b.person)}</p>` : ''}
+    </div>
+    <div class="inside-note">${textBlock(b.description, { className: 'inside-story' })}</div>
+    ${goods ? `<section class="inside-shelf"><h3>${e(t('market.products'))}</h3><ul class="booth-products">${goods}</ul></section>` : ''}
+    ${board ? `<div class="inside-board">${board}</div>` : ''}
+    <div class="inside-counter">
+      ${businessActions(b, { chalet: false })}
+      <p class="booth-actions"><a class="btn" href="${businessPageHref(b.id, lang)}">${e(t('market.profile'))}<span aria-hidden="true"> →</span></a></p>
     </div>
   </div>`;
+}
+
+/** The chalet's room opens as a dialog over the street; its address is #chalet-<id>. */
+function chaletDialog() {
+  return `<dialog id="chalet" class="chalet-room" aria-labelledby="chalet-title">
+    <div class="dialog-inner">
+      <div class="inside-awning" aria-hidden="true"></div>
+      <button type="button" class="chalet-close" data-chalet-close>${e(t('market.back'))}</button>
+      <div id="chalet-body"></div>
+      <nav class="chalet-nav" aria-label="${e(t('market.browse'))}">
+        <button type="button" data-chalet-step="-1">← ${e(t('market.prevChalet'))}</button>
+        <span id="chalet-pos"></span>
+        <button type="button" data-chalet-step="1">${e(t('market.nextChalet'))} →</button>
+      </nav>
+    </div>
+  </dialog>`;
 }
 
 /** The illustrated street (layers filled in the browser by src/market/), with or without its controls. */
@@ -83,10 +137,8 @@ export function streetMarkup({ controls = true } = {}) {
   </div>`;
 }
 
-/** The market page: the street, the open chalet below it, and the list of all chalets. */
-export function renderMarket({ today }) {
-  const lang = getLang();
-  const stalls = marketStalls(today);
+/** The market page: the street and the room of a chalet (opened over it); the profiles follow (pages.js). */
+export function renderMarket() {
   return `<header class="page-intro">
     <h1>${e(t('market.title'))}</h1>
     <p class="lead">${e(t('market.intro'))}</p>
@@ -94,11 +146,7 @@ export function renderMarket({ today }) {
   <section class="section market-page" aria-label="${e(t('market.street'))}">
     ${streetMarkup()}
     <noscript><p>${e(t('market.noscript'))}</p></noscript>
-    <article class="card market-stall" id="market-stall" aria-live="polite" tabindex="-1"><p class="market-choose">${e(t('market.choose'))}</p></article>
-  </section>
-  <section class="section" aria-labelledby="market-list">
-    <h2 id="market-list" class="section-title">${e(t('market.listTitle'))}</h2>
-    <ul class="market-list">${stalls.map((b) => `<li><a href="${chaletHref(b.id, lang)}" data-chalet-link="${e(b.id)}">${e(b.name)}</a> <span>${e(t(`businesses.categories.${b.category}`))}</span></li>`).join('')}</ul>
+    ${chaletDialog()}
   </section>`;
 }
 
