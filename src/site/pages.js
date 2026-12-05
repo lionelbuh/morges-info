@@ -22,6 +22,7 @@ import { jsonLd, websiteSchema, placeSchema, breadcrumbSchema, eventSchema, stor
 import { publishedViewpoints, getViewpoint } from '../data/viewpoints.js';
 import { DISCOVER_THEMES } from '../data/discover.js';
 import { renderAdvent, adventHomeBanner } from './advent.js';
+import { renderMarket, marketTeaser } from './market.js';
 import { viewpointBody, viewpointCard, viewpointKind, placePhotosBlock, homePhotoCard } from './photos.js';
 import {
   eventCard,
@@ -129,6 +130,7 @@ function renderHome({ today, heroId, now = new Date() } = {}) {
   </section>
   </div>
   ${adventHomeBanner(day)}
+  ${marketTeaser(day)}
 
 
   ${homeSectionOrder([
@@ -669,6 +671,7 @@ const RENDERERS = {
   visit: renderVisit,
   discover: renderDiscover,
   advent: ({ today, opened } = {}) => renderAdvent({ today: today || todayInMorges(), opened }),
+  market: ({ today } = {}) => renderMarket({ today: today || todayInMorges() }),
 };
 
 export const CONTENT_PAGE_IDS = Object.keys(RENDERERS);

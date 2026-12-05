@@ -190,7 +190,7 @@ test('structured data: site, events and stories are described for search engines
 test('sitemap lists the place pages with their verification date; robots allow everything', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('<loc>https://morges.info/lieux/chateau/</loc>\n    <lastmod>');
-  expect(sitemap.match(/<loc>/g)).toHaveLength(60); // 15 listed pages + 20 places + 12 photo pages + 13 businesses
+  expect(sitemap.match(/<loc>/g)).toHaveLength(61); // 16 listed pages + 20 places + 12 photo pages + 13 businesses
   expect(sitemap).toContain('<loc>https://morges.info/commerces/lykke/</loc>\n    <lastmod>');
   // photos listed for image search
   expect(sitemap).toContain('<image:loc>https://morges.info/images/photos/debarcadere-1909.webp</image:loc>');
@@ -201,7 +201,9 @@ test('home: the sections take turns at the top every 12 hours', async ({ page })
   const first = async (time) => {
     await page.clock.setFixedTime(new Date(time));
     await page.goto('/');
-    return page.locator('main .section h2').first().getAttribute('id');
+    // the market's drawing stays right under the photo; the other sections take turns below it
+    await expect(page.locator('main .section h2').first()).toHaveAttribute('id', 'home-market');
+    return page.locator('main .section:not(.market-teaser) h2').first().getAttribute('id');
   };
   expect(await first('2026-11-10T17:00:00+01:00')).toBe('home-discover');
   expect(await first('2026-11-11T09:00:00+01:00')).toBe('home-map');
@@ -465,12 +467,12 @@ test('home: map preview with markers, practical info, businesses and featured st
   await expect(page.locator('.hero-actions .btn').first()).toHaveAttribute('href', '/carte/#photos');
   await expect(page.locator('.hero-actions .btn')).toHaveCount(1);
   // that afternoon: Découvrir Morges first (its six themes), then the photo map, the calendar, the businesses
-  await expect(page.locator('main .section h2').nth(0)).toHaveAttribute('id', 'home-discover');
+  await expect(page.locator('main .section:not(.market-teaser) h2').nth(0)).toHaveAttribute('id', 'home-discover');
   await expect(page.locator('.home-discover a')).toHaveCount(6);
   await expect(page.locator('.home-discover a').first()).toHaveAttribute('href', '/decouvrir-morges/#incontournables');
-  await expect(page.locator('main .section h2').nth(1)).toHaveAttribute('id', 'home-map');
-  await expect(page.locator('main .section h2').nth(2)).toHaveAttribute('id', 'home-life');
-  await expect(page.locator('main .section h2').nth(3)).toHaveAttribute('id', 'home-businesses');
+  await expect(page.locator('main .section:not(.market-teaser) h2').nth(1)).toHaveAttribute('id', 'home-map');
+  await expect(page.locator('main .section:not(.market-teaser) h2').nth(2)).toHaveAttribute('id', 'home-life');
+  await expect(page.locator('main .section:not(.market-teaser) h2').nth(3)).toHaveAttribute('id', 'home-businesses');
   await expect(page.locator('section[aria-labelledby="home-map"] .section-head a')).toHaveAttribute('href', '/carte/#photos');
   await page.locator('#map-preview').scrollIntoViewIfNeeded();
   await expect(page.locator('#map-preview .poi-marker--photo')).toHaveCount(12);
@@ -708,4 +710,37 @@ test('Advent calendar: announced on the home page, in German too', async ({ page
   await page.locator('.advent-banner a').click();
   await expect(page).toHaveURL(/\/calendrier-avent\/\?lang=de#case-7$/);
   await expect(page.locator('#advent-panel')).toContainText('Strawinsky');
+});
+
+test('market: the home drawing leads to the street; a chalet opens with the business, linked both ways', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.market-teaser-link').click();
+  await expect(page).toHaveURL(/\/marche\/$/);
+  await expect(page.locator('main h1')).toHaveText(fr.market.title);
+  const chalets = page.locator('.market-track [data-chalet]');
+  await expect(chalets.first()).toBeVisible();
+  const count = await chalets.count();
+  expect(count).toBeGreaterThan(10);
+  const chalet = page.locator('[data-chalet="lykke"]');
+  await chalet.click();
+  await expect(page).toHaveURL(/#chalet-lykke$/);
+  await expect(chalet).toHaveAttribute('aria-current', 'true');
+  const stall = page.locator('#market-stall');
+  await expect(stall.locator('.stall-name')).toHaveText('lykke');
+  await stall.locator('a.btn', { hasText: fr.market.profile }).click();
+  await expect(page).toHaveURL(/\/commerces\/lykke\/$/);
+  // back from the profile to its chalet
+  await page.locator('.biz-action', { hasText: fr.market.fromProfile }).click();
+  await expect(page).toHaveURL(/\/marche\/#chalet-lykke$/);
+  await expect(page.locator('#market-stall .stall-name')).toHaveText('lykke');
+});
+
+test('market in German, on a phone width: the street scrolls and the chalet opens from its link', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/marche/?lang=de#chalet-lauthentique');
+  await expect(page.locator('main h1')).toHaveText(de.market.title);
+  await expect(page.locator('#market-stall .stall-name')).toHaveText('L’Authentique');
+  await expect(page.locator('#market-stall')).toContainText(de.market.profile);
+  const track = page.locator('#market-track');
+  expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
 });

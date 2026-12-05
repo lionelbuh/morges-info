@@ -1,0 +1,46 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { setLang, LANGUAGES } from '../../src/i18n/index.js';
+import { marketStalls, stallProducts, STALL_COLOURS } from '../../src/data/market.js';
+import { editorialSelection, BUSINESS_CATEGORIES, validateBusiness } from '../../src/data/businesses.js';
+import { renderMain } from '../../src/site/pages.js';
+import { marketStall } from '../../src/site/market.js';
+
+describe('Market', () => {
+  beforeEach(() => setLang('fr', { persist: false }));
+
+  it('every business of the site has its chalet, and every category its colour', () => {
+    expect(marketStalls('2026-12-05').map((b) => b.id)).toEqual(editorialSelection().map((b) => b.id));
+    for (const c of BUSINESS_CATEGORIES) expect(STALL_COLOURS[c], c).toMatch(/^#/);
+  });
+
+  it('a later rotation shows a window of chalets that moves on every 7 days', () => {
+    const list = Array.from({ length: 30 }, (_, i) => ({ id: `b${i}` }));
+    const week1 = marketStalls('2027-03-01', list, { size: 12, days: 7 });
+    const sameWeek = marketStalls('2027-03-03', list, { size: 12, days: 7 });
+    const later = marketStalls('2027-03-15', list, { size: 12, days: 7 });
+    expect(week1).toHaveLength(12);
+    expect(sameWeek).toEqual(week1);
+    expect(later).not.toEqual(week1);
+  });
+
+  it('the market page, the home drawing and the profiles link to each other, in every language', () => {
+    for (const lang of LANGUAGES) {
+      setLang(lang, { persist: false });
+      const page = renderMain('market', { today: '2026-12-05' });
+      expect(page.match(/class="chalet"/g)).toHaveLength(editorialSelection().length);
+      expect(renderMain('home', { today: '2026-12-05' })).toContain('id="home-market"');
+      const b = editorialSelection()[0];
+      expect(renderMain(`business:${b.id}`, { today: '2026-12-05' })).toContain(`#chalet-${b.id}`);
+      expect(marketStall(b)).toContain(`/commerces/${b.id}/`);
+    }
+  });
+
+  it('products and prices show only when a business sent them', () => {
+    const b = editorialSelection()[0];
+    expect(stallProducts(b)).toEqual([]);
+    const withGoods = { ...b, market: { products: [{ name: { fr: 'Tisane', en: 'Herbal tea', de: 'Kräutertee', it: 'Tisana' }, price: 'CHF 9.50' }] } };
+    expect(validateBusiness(withGoods)).toEqual([]);
+    expect(marketStall(withGoods)).toContain('CHF 9.50');
+    expect(validateBusiness({ ...b, market: { products: [{ name: { fr: 'x' }, price: '9.50' }] } }).length).toBeGreaterThan(0);
+  });
+});

@@ -50,6 +50,7 @@ export const PAGES = [
   { id: 'stories', path: '/recits/', nav: true },
   { id: 'discover', path: '/decouvrir-morges/', nav: true },
   { id: 'advent', path: '/calendrier-avent/', nav: false },
+  { id: 'market', path: '/marche/', nav: false },
   { id: 'contribute', path: '/contribuer/', nav: true },
   { id: 'places', path: '/lieux/', nav: false },
   { id: 'photos', path: '/photos/', nav: false },

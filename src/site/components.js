@@ -9,7 +9,7 @@ import { getPlace } from '../data/places.js';
 import { formatDate, formatMonth, formatDayLong, weekdayNames, formatTimeRange, formatShortRange, formatMonthShort } from './format.js';
 import { eventsOnDay, weekdayOf } from '../data/events.js';
 import { rotateByDay } from '../data/businesses.js';
-import { placeHref, placePageHref, directionsLinks, photoMapHref, pageHref, businessPageHref } from './links.js';
+import { placeHref, placePageHref, directionsLinks, photoMapHref, pageHref, businessPageHref, chaletHref } from './links.js';
 import { CONTACT_EMAIL } from './config.js';
 
 const e = escapeHtml;
@@ -365,7 +365,7 @@ function galleryStage(photo) {
 }
 
 /** Photos of a business: one large, the others as thumbnails that show it large when chosen. */
-function businessGallery(b) {
+export function businessGallery(b) {
   const photos = b.photos || [];
   if (!photos.length) return '';
   const thumbs =
@@ -393,6 +393,8 @@ function businessActions(b) {
     actions.push(`<a class="biz-action" href="${e(directions.google)}" target="_blank" rel="noopener"><span aria-hidden="true">➜</span> ${e(t('panel.directionsGoogle'))}</a>`);
     actions.push(`<a class="biz-action" href="${e(directions.apple)}" target="_blank" rel="noopener"><span aria-hidden="true">➜</span> ${e(t('panel.directionsApple'))}</a>`);
   }
+  // its chalet at the market (/marche/), the other way to come across it
+  if (b.editorial && b.editorial.selected) actions.push(`<a class="biz-action" href="${chaletHref(b.id, getLang())}"><span aria-hidden="true">⌂</span> ${e(t('market.fromProfile'))}</a>`);
   return actions.length ? `<div class="biz-actions">${actions.join('')}</div>` : '';
 }
 

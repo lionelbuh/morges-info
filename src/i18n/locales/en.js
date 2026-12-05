@@ -80,6 +80,7 @@ export default {
     home: 'Morges.info home',
   },
   nav: {
+    market: 'The market',
     advent: 'Advent calendar',
     discover: 'Discover Morges',
     voices: 'Voices of Morges',
@@ -97,6 +98,10 @@ export default {
     us: 'About us',
   },
   pages: {
+    market: {
+      title: 'The Morges.info market: stroll down the Rue du Marché — Morges.info',
+      description: 'An illustrated Rue du Marché where each Morges business featured on Morges.info has its own wooden chalet: photos, presentation, opening hours and a link to its profile.',
+    },
     advent: {
       title: 'Morges Advent calendar 2026: a surprise every day until Christmas — Morges.info',
       description: 'From 1 to 24 December, a door to open every day: old photos, places, stories, good addresses in Morges and the Christmas Market.',
@@ -254,6 +259,25 @@ export default {
     milestonesTitle: 'Milestones',
     archiveTitle: 'Archive photographs',
     archiveText: 'Old photographs will be published only once their provenance, date and reproduction rights have been verified. Each will be paired with a current view of the same spot, with caption and credit.',
+  },
+  market: {
+    title: 'The market on the Rue du Marché',
+    intro: 'Stroll down an illustrated Rue du Marché: each Morges business featured on Morges.info has its own wooden chalet there. Pick one to discover what it offers.',
+    street: 'Rue du Marché',
+    scroll: 'Scroll along the street to see every chalet.',
+    prev: 'Previous chalets',
+    next: 'Next chalets',
+    choose: 'Pick a chalet to visit it.',
+    visit: 'Visit the chalet of {name}',
+    products: 'On the stall',
+    profile: 'See the full profile',
+    back: 'Back to the street',
+    listTitle: 'All the chalets of the market',
+    homeTitle: 'The Morges.info market',
+    homeText: 'An illustrated Rue du Marché where each Morges business has its own wooden chalet. Step in and wander from one chalet to the next.',
+    homeCta: 'Enter the market',
+    homeCount: '{n} chalets are waiting for you',
+    fromProfile: 'Its chalet at the market',
   },
   advent: {
     title: 'Advent calendar',
