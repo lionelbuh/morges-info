@@ -1791,6 +1791,157 @@ export const BUSINESSES = [
       sign: { fr: 'COLD BREW', en: 'COLD BREW', de: 'COLD BREW', it: 'COLD BREW' },
     },
   },
+  {
+    id: 'anamnua',
+    name: 'AnamNua',
+    category: 'health',
+    person: 'Christelle',
+    address: 'Rue de Couvaloup 24, 1110 Morges',
+    addressNote: '3e étage',
+    phone: '+41 78 881 57 86',
+    email: 'christelle@anamnua.ch',
+    coordinates: null,
+    description: {
+      fr: 'Un lieu pour ralentir et respirer, au cœur de Morges : Christelle, masso-thérapeute agréée ASCA, y compose des soins sur mesure entre massages, bains sonores, breathwork et soins holistiques. « Anam Nua » signifie « âme nouvelle » en gaélique.',
+      en: 'A place to slow down and breathe in the heart of Morges: Christelle, an ASCA-approved massage therapist, puts together tailor-made treatments combining massage, sound baths, breathwork and holistic care. “Anam Nua” means “new soul” in Gaelic.',
+      de: 'Ein Ort zum Entschleunigen und Durchatmen im Herzen von Morges: Christelle, ASCA-anerkannte Massagetherapeutin, stellt hier massgeschneiderte Behandlungen aus Massagen, Klangbädern, Breathwork und ganzheitlichen Anwendungen zusammen. «Anam Nua» bedeutet auf Gälisch «neue Seele».',
+      it: 'Un luogo per rallentare e respirare nel cuore di Morges: Christelle, massoterapista riconosciuta ASCA, compone trattamenti su misura tra massaggi, bagni sonori, breathwork e cure olistiche. «Anam Nua» significa «anima nuova» in gaelico.',
+    },
+    services: [
+      {
+        title: { fr: 'Massages et soins visage et corps', en: 'Massages, face and body treatments', de: 'Massagen, Gesichts- und Körperbehandlungen', it: 'Massaggi e trattamenti viso e corpo' },
+        text: {
+          fr: 'Le massage Salutem, agréé ASCA, pour relâcher les tensions en profondeur, et des soins doux du visage et du corps pour prolonger la détente.',
+          en: 'The ASCA-approved Salutem massage to release deep tension, and gentle face and body treatments to make the relaxation last.',
+          de: 'Die ASCA-anerkannte Salutem-Massage, um tiefe Verspannungen zu lösen, und sanfte Gesichts- und Körperbehandlungen, die die Entspannung verlängern.',
+          it: 'Il massaggio Salutem, riconosciuto ASCA, per sciogliere le tensioni in profondità, e delicati trattamenti viso e corpo per prolungare il relax.',
+        },
+      },
+      {
+        title: { fr: 'Bains sonores et sonothérapie', en: 'Sound baths and sound therapy', de: 'Klangbäder und Klangtherapie', it: 'Bagni sonori e sonoterapia' },
+        text: {
+          fr: 'Bols tibétains, gongs et diapasons pour un voyage vibratoire qui régénère.',
+          en: 'Tibetan bowls, gongs and tuning forks for a restoring journey in vibration.',
+          de: 'Klangschalen, Gongs und Stimmgabeln für eine regenerierende Reise in Schwingung.',
+          it: 'Campane tibetane, gong e diapason per un viaggio vibrazionale rigenerante.',
+        },
+      },
+      {
+        title: { fr: 'Breathwork', en: 'Breathwork', de: 'Breathwork', it: 'Breathwork' },
+        text: {
+          fr: 'Respiration consciente et techniques de souffle guidées pour libérer les tensions, apaiser le mental et raviver l’énergie.',
+          en: 'Conscious breathing and guided breath techniques to release tension, calm the mind and restore energy.',
+          de: 'Bewusstes Atmen und angeleitete Atemtechniken, um Spannungen zu lösen, den Geist zu beruhigen und neue Energie zu schöpfen.',
+          it: 'Respirazione consapevole e tecniche di respiro guidate per sciogliere le tensioni, calmare la mente e ravvivare l’energia.',
+        },
+      },
+      {
+        title: { fr: 'Soins holistiques', en: 'Holistic care', de: 'Ganzheitliche Behandlungen', it: 'Cure olistiche' },
+        text: {
+          fr: 'Une approche globale qui relie le corps, le souffle et l’énergie pour retrouver l’équilibre.',
+          en: 'An all-round approach linking body, breath and energy to find balance again.',
+          de: 'Ein ganzheitlicher Ansatz, der Körper, Atem und Energie verbindet, um ins Gleichgewicht zurückzufinden.',
+          it: 'Un approccio globale che unisce corpo, respiro ed energia per ritrovare l’equilibrio.',
+        },
+      },
+      {
+        title: { fr: 'Ateliers en groupe', en: 'Group workshops', de: 'Gruppen-Workshops', it: 'Laboratori di gruppo' },
+        text: {
+          fr: 'De temps à autre, des rendez-vous en petit comité : respiration consciente et bains sonores à plusieurs.',
+          en: 'From time to time, small-group sessions: conscious breathing and sound baths together.',
+          de: 'Von Zeit zu Zeit Treffen in kleiner Runde: bewusstes Atmen und Klangbäder in der Gruppe.',
+          it: 'Di tanto in tanto, incontri in piccoli gruppi: respirazione consapevole e bagni sonori insieme.',
+        },
+      },
+    ],
+    about: {
+      fr: 'Masso-thérapeute agréée ASCA depuis six ans, Christelle a fondé AnamNua pour réunir en un même lieu les approches qui l’ont transformée. Formée au breathwork et à la sonothérapie, elle associe massage, bols chantants, soins énergétiques et accompagnement par le souffle. Chaque séance commence par l’écoute de votre histoire et de vos besoins du moment. Réservation en ligne sur Salonkee.',
+      en: 'An ASCA-approved massage therapist for six years, Christelle founded AnamNua to bring together in one place the approaches that transformed her. Trained in breathwork and sound therapy, she combines massage, singing bowls, energy work and breath coaching. Each session starts by listening to your story and what you need right now. Online booking on Salonkee.',
+      de: 'Christelle ist seit sechs Jahren ASCA-anerkannte Massagetherapeutin und hat AnamNua gegründet, um die Ansätze, die sie selbst verändert haben, an einem Ort zu vereinen. Ausgebildet in Breathwork und Klangtherapie, verbindet sie Massage, Klangschalen, Energiearbeit und Atembegleitung. Jede Sitzung beginnt damit, Ihrer Geschichte und Ihren aktuellen Bedürfnissen zuzuhören. Online-Buchung über Salonkee.',
+      it: 'Massoterapista riconosciuta ASCA da sei anni, Christelle ha fondato AnamNua per riunire in un solo luogo gli approcci che l’hanno trasformata. Formata in breathwork e sonoterapia, unisce massaggio, campane tibetane, trattamenti energetici e accompagnamento con il respiro. Ogni seduta inizia ascoltando la vostra storia e i vostri bisogni del momento. Prenotazione online su Salonkee.',
+    },
+    website: 'https://anamnua.ch/',
+    instagram: 'https://www.instagram.com/anamnua.ch/',
+    openingHours: {
+      text: {
+        fr: ['Lundi et jeudi : 10 h – 18 h', 'Mardi et vendredi : 10 h – 19 h', 'Mercredi : 9 h 30 – 18 h', 'Samedi : 9 h – 13 h', 'Dimanche : fermé'],
+        en: ['Monday and Thursday: 10:00–18:00', 'Tuesday and Friday: 10:00–19:00', 'Wednesday: 9:30–18:00', 'Saturday: 9:00–13:00', 'Sunday: closed'],
+        de: ['Montag und Donnerstag: 10–18 Uhr', 'Dienstag und Freitag: 10–19 Uhr', 'Mittwoch: 9.30–18 Uhr', 'Samstag: 9–13 Uhr', 'Sonntag: geschlossen'],
+        it: ['Lunedì e giovedì: 10–18', 'Martedì e venerdì: 10–19', 'Mercoledì: 9.30–18', 'Sabato: 9–13', 'Domenica: chiuso'],
+      },
+      sources: [{ label: 'AnamNua — horaires (Salonkee)', url: 'https://salonkee.ch/salon/anamnua?lang=fr' }],
+      lastVerified: '2026-12-06',
+    },
+    photos: [
+      {
+        src: '/images/businesses/anamnua-bol.webp',
+        width: 1200,
+        height: 923,
+        alt: {
+          fr: 'Un bol chantant en bronze, gravé d’un symbole au fond, posé sur une fourrure grise entre deux quartz roses',
+          en: 'A bronze singing bowl, engraved with a symbol at the bottom, resting on grey fur between two rose quartz crystals',
+          de: 'Eine Klangschale aus Bronze mit einem eingravierten Symbol am Boden, auf grauem Fell zwischen zwei Rosenquarzen',
+          it: 'Una campana tibetana in bronzo, con un simbolo inciso sul fondo, su una pelliccia grigia tra due quarzi rosa',
+        },
+        credit: 'AnamNua',
+        licence: 'Tous droits réservés, publié avec l’accord d’AnamNua (06.12.2026)',
+      },
+      {
+        src: '/images/businesses/anamnua-etagere.webp',
+        width: 1200,
+        height: 923,
+        alt: {
+          fr: 'Une étagère en rotin avec des fleurs séchées et de la sauge, des clochettes suspendues et la lumière du soleil qui danse sur le mur',
+          en: 'A rattan shelf with dried flowers and sage, hanging bells and sunlight dancing on the wall',
+          de: 'Ein Rattanregal mit Trockenblumen und Salbei, hängenden Glöckchen und Sonnenlicht, das an der Wand tanzt',
+          it: 'Una mensola di rattan con fiori secchi e salvia, campanelli appesi e la luce del sole che danza sul muro',
+        },
+        credit: 'AnamNua',
+        licence: 'Tous droits réservés, publié avec l’accord d’AnamNua (06.12.2026)',
+      },
+      {
+        src: '/images/businesses/anamnua-bol-fourrure.webp',
+        width: 1200,
+        height: 923,
+        alt: {
+          fr: 'Un bol chantant sur une fourrure blanche, sur un tissu bordeaux, à côté d’une fleur de vie en bois et d’un hochet de graines',
+          en: 'A singing bowl on white fur over a burgundy cloth, next to a wooden flower of life and a seed-pod rattle',
+          de: 'Eine Klangschale auf weissem Fell über einem bordeauxroten Tuch, neben einer hölzernen Blume des Lebens und einer Samenrassel',
+          it: 'Una campana tibetana su una pelliccia bianca sopra un tessuto bordeaux, accanto a un fiore della vita in legno e a un sonaglio di semi',
+        },
+        credit: 'AnamNua',
+        licence: 'Tous droits réservés, publié avec l’accord d’AnamNua (06.12.2026)',
+      },
+      {
+        src: '/images/businesses/anamnua-logo.webp',
+        width: 1200,
+        height: 923,
+        alt: {
+          fr: 'Le logo d’AnamNua : des rayons qui jaillissent d’un œil, dans un cercle, sur un fond vert tendre',
+          en: 'The AnamNua logo: rays bursting from an eye inside a circle, on a soft green background',
+          de: 'Das Logo von AnamNua: Strahlen, die aus einem Auge in einem Kreis hervorgehen, auf zartgrünem Hintergrund',
+          it: 'Il logo di AnamNua: raggi che scaturiscono da un occhio dentro un cerchio, su uno sfondo verde tenue',
+        },
+        credit: 'AnamNua',
+        licence: 'Tous droits réservés, publié avec l’accord d’AnamNua (06.12.2026)',
+      },
+    ],
+    sources: [
+      { label: 'AnamNua — site web', url: 'https://anamnua.ch/' },
+      { label: 'AnamNua — réservation (Salonkee)', url: 'https://salonkee.ch/salon/anamnua?lang=fr' },
+      { label: 'ASCA — fiche de la thérapeute', url: 'https://asca.ch/therapeutes-asca/detail-du-therapeute/th_621978/' },
+      { label: 'Morges.info — informations et photos transmises pour AnamNua (06.12.2026)' },
+    ],
+    lastVerified: '2026-12-06',
+    editorial: { selected: true },
+    commercial: { status: 'none' },
+    market: {
+      display: 'candles',
+      roof: 'gable',
+      colors: ['#8fa58a', '#eef0e2', '#4d5f4a'],
+      sign: { fr: 'MASSAGES', en: 'MASSAGES', de: 'MASSAGEN', it: 'MASSAGGI' },
+    },
+  },
 ];
 
 /** Bounding box of the commune (generous): businesses must be inside Morges. */

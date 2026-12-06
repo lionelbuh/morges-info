@@ -143,13 +143,13 @@ export const ADVENT_DOORS = [
   },
   {
     day: 12,
-    kind: 'place',
-    ref: 'musee-paderewski',
+    kind: 'business',
+    ref: 'anamnua',
     hook: {
-      fr: 'Pianiste célèbre et Premier ministre de Pologne… il a vécu à Morges !',
-      en: 'A famous pianist and Prime Minister of Poland… he lived in Morges!',
-      de: 'Berühmter Pianist und Ministerpräsident Polens… er lebte in Morges!',
-      it: 'Pianista celebre e primo ministro della Polonia… ha vissuto a Morges!',
+      fr: 'Respirer un grand coup avant les fêtes : massages, bains sonores et breathwork chez AnamNua.',
+      en: 'Take a deep breath before the holidays: massages, sound baths and breathwork at AnamNua.',
+      de: 'Vor den Festtagen tief durchatmen: Massagen, Klangbäder und Breathwork bei AnamNua.',
+      it: 'Un bel respiro prima delle feste: massaggi, bagni sonori e breathwork da AnamNua.',
     },
   },
   {
