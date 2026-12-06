@@ -9,7 +9,8 @@ describe('Market', () => {
   beforeEach(() => setLang('fr', { persist: false }));
 
   it('every business of the site has its chalet, and every category its colour', () => {
-    expect(marketStalls('2026-12-05').map((b) => b.id)).toEqual(editorialSelection().map((b) => b.id));
+    const ids = (list) => list.map((b) => b.id);
+    expect(ids(marketStalls('2026-12-05')).sort()).toEqual(ids(editorialSelection()).sort());
     for (const c of BUSINESS_CATEGORIES) expect(STALL_COLOURS[c], c).toMatch(/^#/);
   });
 
@@ -19,8 +20,16 @@ describe('Market', () => {
     const sameWeek = marketStalls('2027-03-03', list, { size: 12, days: 7 });
     const later = marketStalls('2027-03-15', list, { size: 12, days: 7 });
     expect(week1).toHaveLength(12);
-    expect(sameWeek).toEqual(week1);
-    expect(later).not.toEqual(week1);
+    const set = (l) => l.map((b) => b.id).sort();
+    expect(set(sameWeek)).toEqual(set(week1));
+    expect(set(later)).not.toEqual(set(week1));
+  });
+
+  it('the chalets change places every day, the same order all day long', () => {
+    const order = (day) => marketStalls(day).map((b) => b.id).join();
+    expect(order('2026-12-06')).toEqual(order('2026-12-06'));
+    expect(order('2026-12-07')).not.toEqual(order('2026-12-06'));
+    expect(order('2026-12-08')).not.toEqual(order('2026-12-07'));
   });
 
   it('the market page, the home drawing and the profiles link to each other, in every language', () => {
