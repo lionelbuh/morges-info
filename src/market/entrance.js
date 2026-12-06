@@ -16,7 +16,7 @@
 
   // the stage is drawn at 2600 x 1000 and scaled to cover the frame
   const SW = 2600, SH = 1000;
-  const LANE = 380, WALL = 760, FAR = 4300, SP = 560, NEAR = 1100;
+  const LANE = 380, WALL = 760, FAR = 4300, SP = 500, NEAR = 1100;
   const CW = 300, CH = 375;
 
   TH.mountEntrance = function mountEntrance({ root, stage, businesses = [] } = {}) {
@@ -140,7 +140,8 @@
     }
 
     /* ---------- today's chalets, and lamps between them ---------- */
-    for (let i = 0; i < 7; i++) {
+    const perSide = Math.ceil(TH.STREET.slots.length / 2);
+    for (let i = 0; i < perSide; i++) {
       [-1, 1].forEach((side) => {
         const b = businesses[side < 0 ? i * 2 : i * 2 + 1];
         const d = (side < 0 ? 0 : 280) + i * SP;
