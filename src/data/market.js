@@ -36,15 +36,35 @@ export const STALL_COLOURS = {
 
 const dayNumber = (iso) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86400000);
 
+/** The same order all day long, a different one the next day (a small seeded shuffle). */
+function dailyOrder(list, day) {
+  let seed = (day * 2654435761) >>> 0;
+  const rand = () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 /**
  * The chalets standing in the street on a given day (YYYY-MM-DD), in their order along the street.
+ * The order changes every day (the same for everyone that day), so no business always stands first.
  * With a rotation, a window of `size` chalets moves on every `days` days.
  */
 export function marketStalls(today, list = editorialSelection(), rotation = MARKET_ROTATION) {
-  if (!rotation || list.length <= rotation.size) return list;
-  const turn = Math.floor(dayNumber(today) / rotation.days);
+  const day = dayNumber(today);
+  if (!rotation || list.length <= rotation.size) return dailyOrder(list, day);
+  const turn = Math.floor(day / rotation.days);
   const start = ((turn * rotation.size) % list.length + list.length) % list.length;
-  return Array.from({ length: rotation.size }, (_, i) => list[(start + i) % list.length]);
+  return dailyOrder(Array.from({ length: rotation.size }, (_, i) => list[(start + i) % list.length]), day);
 }
 
 /** The products of a business's chalet (an empty list when none were sent). */
