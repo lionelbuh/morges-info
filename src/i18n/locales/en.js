@@ -274,6 +274,7 @@ export default {
     homeText: 'The Grand-Rue of Morges, illustrated from the Temple to the Castle, where each business has its chalet and passers-by stroll. Step in and wander from one chalet to the next.',
     homeCta: 'Enter the market',
     homeCount: '{n} chalets are waiting for you',
+    walkIn: 'Walk in',
     fromProfile: 'Its chalet at the market',
     now: 'Now passing',
     help: 'Scroll, drag or swipe sideways. With a keyboard, the arrow keys jump between chalets, or Tab through them.',

@@ -518,12 +518,13 @@
     const top = BASE - 330;
     const stone = '#e6dcc4';
     let s = '';
-    const tw = 96, tx = x + w / 2 - tw / 2, tTop = top - 170;
+    const tw = o.towerW || 96, tx = x + w / 2 - tw / 2, tTop = top - (o.towerH || 170);
     s += rect(tx, tTop, tw, top - tTop + 20, `fill="${stone}"`);
     s += rect(tx + tw * 0.6, tTop, tw * 0.4, top - tTop + 20, 'fill="rgba(0,0,0,.08)"');
     s += rect(tx + tw / 2 - 14, tTop + 26, 28, 52, 'fill="#3d3a36"'); // belfry opening
-    s += circ(tx + tw / 2, tTop + 110, 20, 'fill="#f8f4ea" stroke="#3a3632" stroke-width="2"');
-    s += line(tx + tw / 2, tTop + 110, tx + tw / 2, tTop + 98, 'stroke="#3a3632" stroke-width="2.2"') + line(tx + tw / 2, tTop + 110, tx + tw / 2 + 8, tTop + 114, 'stroke="#3a3632" stroke-width="2.2"');
+    const cy = tTop + 110 + (o.towerH ? (o.towerH - 170) * 0.25 : 0);
+    s += circ(tx + tw / 2, cy, 20, 'fill="#f8f4ea" stroke="#3a3632" stroke-width="2"');
+    s += line(tx + tw / 2, cy, tx + tw / 2, cy - 12, 'stroke="#3a3632" stroke-width="2.2"') + line(tx + tw / 2, cy, tx + tw / 2 + 8, cy + 4, 'stroke="#3a3632" stroke-width="2.2"');
     s += rect(tx - 6, tTop - 8, tw + 12, 10, `fill="${MOLASSE}"`);
     // bell-shaped dome and lantern
     s += `<path d="M${tx - 4},${tTop - 8} Q${tx + tw / 2},${tTop - 90} ${tx + tw + 4},${tTop - 8} Z" fill="#596a6a"/>`;
@@ -709,6 +710,14 @@
     lightsSvg.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs><radialGradient id="halo"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset=".35" stop-color="#ffb24a" stop-opacity=".25"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient></defs>
       ${LIGHTS.join('')}</svg>`;
+  };
+
+  /* the pieces the entrance view (src/market/entrance.js) builds its Grand-Rue from */
+  TH.SCENE_KIT = {
+    BASE, SHUTTERS, n, rect, circ, ell, line, poly,
+    grandRueHouse, temple, hotelDeVille, twinLamp, flag, plaque,
+    resetLights: () => { LIGHTS = []; },
+    lights: () => LIGHTS.join('')
   };
 })();
 

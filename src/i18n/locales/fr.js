@@ -274,6 +274,7 @@ export default {
     homeText: 'La Grand-Rue de Morges dessinée, du Temple au Château, où chaque commerce a son chalet et où les passants flânent. Entrez et allez d’un chalet à l’autre.',
     homeCta: 'Entrer dans le marché',
     homeCount: '{n} chalets vous attendent',
+    walkIn: 'Entrer dans la rue',
     fromProfile: 'Son chalet au marché',
     now: 'Vous passez devant',
     help: 'Faites défiler, glissez ou balayez la rue. Au clavier, les flèches passent d’un chalet à l’autre, ou Tab pour les parcourir.',
