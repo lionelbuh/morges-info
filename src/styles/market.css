@@ -266,6 +266,7 @@
   --plank: #7a5638; --plank-dk: #5e4430;
   width: min(760px, calc(100% - 32px));
   max-height: min(90vh, 940px);
+  max-height: min(90dvh, 940px);
   padding: 0; border: 0; border-radius: 6px;
   color: #fbf8f2;
   background-color: var(--plank);
@@ -276,7 +277,7 @@
   perspective: 1600px;
 }
 .chalet-room::backdrop { background: rgba(18, 14, 8, .6); }
-.chalet-room .dialog-inner { position: relative; max-height: min(90vh, 940px); overflow-y: auto; padding: 0 0 18px; display: grid; gap: 16px; }
+.chalet-room .dialog-inner { position: relative; max-height: min(90vh, 940px); max-height: min(90dvh, 940px); overflow-y: auto; padding: 0 0 18px; display: grid; gap: 16px; }
 .inside-awning {
   height: 58px; position: sticky; top: 0; z-index: 2;
   background: repeating-linear-gradient(90deg, var(--c0) 0 44px, var(--c1) 44px 88px);
@@ -381,8 +382,9 @@
 .room-crate { width: calc(var(--w) * .1); height: calc(var(--w) * .09); left: calc(var(--w) * -.43); top: calc(var(--h) / 2 - var(--w) * .09); transform: translateZ(calc(var(--d) * -.35)); }
 @media (prefers-reduced-motion: reduce) { .room-maker, .room-wave, .room-lantern svg { animation: none; } }
 @media (max-width: 640px) {
-  .chalet-room { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 0; max-height: 94vh; }
-  .chalet-room .dialog-inner { max-height: 94vh; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  /* dvh: the height left by the browser's own bars (vh would slide the top under the address bar on phones) */
+  .chalet-room { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 0; max-height: 94vh; max-height: 92dvh; }
+  .chalet-room .dialog-inner { max-height: 94vh; max-height: 92dvh; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
   .chalet-nav button { padding: 8px 10px; font-size: .82rem; }
 }
 
