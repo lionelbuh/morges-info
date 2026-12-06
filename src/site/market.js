@@ -82,12 +82,12 @@ export function chaletInside(b) {
   </div>`;
 }
 
-/** The chalet's room opens as a dialog over the street; its address is #chalet-<id>. */
+/** The chalet's room opens as a dialog over the street; its address is #chalet-<id>. The way back stays in view while the room scrolls. */
 function chaletDialog() {
   return `<dialog id="chalet" class="chalet-room" aria-labelledby="chalet-title">
+    <button type="button" class="chalet-close" data-chalet-close>${e(t('market.back'))}</button>
     <div class="dialog-inner">
       <div class="inside-awning" aria-hidden="true"></div>
-      <button type="button" class="chalet-close" data-chalet-close>${e(t('market.back'))}</button>
       <div id="chalet-body"></div>
       <nav class="chalet-nav" aria-label="${e(t('market.browse'))}">
         <button type="button" data-chalet-step="-1">← ${e(t('market.prevChalet'))}</button>
