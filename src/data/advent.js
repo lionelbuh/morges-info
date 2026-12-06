@@ -253,13 +253,13 @@ export const ADVENT_DOORS = [
   },
   {
     day: 22,
-    kind: 'photo',
-    ref: 'vue-aerienne-parc-des-sports',
+    kind: 'business',
+    ref: 'nomade-brew',
     hook: {
-      fr: 'Morges vue du ciel en 1963 : comme le père Noël la voyait !',
-      en: 'Morges from the sky in 1963: as Father Christmas saw it!',
-      de: 'Morges von oben, 1963: so wie der Weihnachtsmann es sah!',
-      it: 'Morges dal cielo nel 1963: come la vedeva Babbo Natale!',
+      fr: 'Un café pour tenir jusqu’à Noël ? Le cold brew de Nomade Brew, infusé à froid à Morges.',
+      en: 'A coffee to last until Christmas? Nomade Brew’s cold brew, steeped cold in Morges.',
+      de: 'Ein Kaffee, um bis Weihnachten durchzuhalten? Der Cold Brew von Nomade Brew, kalt aufgebrüht in Morges.',
+      it: 'Un caffè per resistere fino a Natale? Il cold brew di Nomade Brew, infuso a freddo a Morges.',
     },
   },
   {

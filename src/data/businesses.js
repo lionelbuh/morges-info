@@ -1723,6 +1723,74 @@ export const BUSINESSES = [
       sign: { fr: 'ÉPICERIE', en: 'GROCERY', de: 'LEBENSMITTEL', it: 'ALIMENTARI' },
     },
   },
+  {
+    id: 'nomade-brew',
+    name: 'Nomade Brew',
+    category: 'food',
+    address: 'Place Charles-Dufour 2, 1110 Morges',
+    email: 'miam@lohman.ch',
+    coordinates: null,
+    description: {
+      fr: 'Coffee shop et boulangerie, et le seul bar à cold brew de Morges, ouvert 7 jours sur 7. Le cold brew est produit sur place, en petites séries, et des viennoiseries locales arrivent fraîches chaque matin.',
+      en: 'A coffee shop and bakery, and the only cold brew bar in Morges, open 7 days a week. The cold brew is made on site in small batches, and local pastries arrive fresh every morning.',
+      de: 'Coffee Shop und Bäckerei und die einzige Cold-Brew-Bar in Morges, 7 Tage die Woche geöffnet. Der Cold Brew wird vor Ort in kleinen Mengen hergestellt, und jeden Morgen kommen frische lokale Viennoiserien.',
+      it: 'Coffee shop e panetteria, e l’unico bar di cold brew di Morges, aperto 7 giorni su 7. Il cold brew è prodotto sul posto in piccoli lotti e ogni mattina arrivano viennoiseries locali fresche.',
+    },
+    services: [
+      {
+        title: { fr: 'Bar à cold brew', en: 'Cold brew bar', de: 'Cold-Brew-Bar', it: 'Bar di cold brew' },
+        text: {
+          fr: 'Un espace pour découvrir différentes extractions, recettes et formats de café infusé à froid : nature, avec des glaçons, ou en base de latte. Pour comprendre, ou juste goûter.',
+          en: 'A space to discover different extractions, recipes and formats of cold-brewed coffee: plain, over ice, or as the base of a latte. To understand it, or just to taste it.',
+          de: 'Ein Ort, um verschiedene Extraktionen, Rezepte und Formate von kalt aufgebrühtem Kaffee zu entdecken: pur, mit Eiswürfeln oder als Basis für einen Latte. Zum Verstehen – oder einfach zum Probieren.',
+          it: 'Uno spazio per scoprire diverse estrazioni, ricette e formati di caffè infuso a freddo: liscio, con ghiaccio o come base per un latte. Per capire, o solo per assaggiare.',
+        },
+      },
+      {
+        title: { fr: 'Coffee shop et boulangerie', en: 'Coffee shop and bakery', de: 'Coffee Shop und Bäckerei', it: 'Coffee shop e panetteria' },
+        text: {
+          fr: 'Cafés et viennoiseries locales fraîches chaque matin, sur place ou à emporter.',
+          en: 'Coffee and fresh local pastries every morning, to have in or take away.',
+          de: 'Kaffee und frische lokale Viennoiserien jeden Morgen, vor Ort oder zum Mitnehmen.',
+          it: 'Caffè e viennoiseries locali fresche ogni mattina, sul posto o da asporto.',
+        },
+      },
+    ],
+    about: {
+      fr: 'Le cold brew est un café infusé à froid pendant 12 à 48 heures : contrairement au café glacé, qui est un café chaud refroidi, il est extrait à froid, ce qui le rend plus doux, moins acide et plus équilibré. Nomade Brew le développe et le produit dans son propre laboratoire à Morges.',
+      en: 'Cold brew is coffee steeped cold for 12 to 48 hours: unlike iced coffee, which is hot coffee cooled down, it is extracted cold, which makes it smoother, less acidic and more balanced. Nomade Brew develops and makes it in its own lab in Morges.',
+      de: 'Cold Brew ist Kaffee, der 12 bis 48 Stunden kalt ziehen gelassen wird: Anders als Eiskaffee, also abgekühlter heisser Kaffee, wird er kalt extrahiert und ist dadurch milder, weniger sauer und ausgewogener. Nomade Brew entwickelt und produziert ihn im eigenen Labor in Morges.',
+      it: 'Il cold brew è un caffè infuso a freddo per 12–48 ore: a differenza del caffè freddo, che è un caffè caldo raffreddato, viene estratto a freddo, il che lo rende più morbido, meno acido e più equilibrato. Nomade Brew lo sviluppa e lo produce nel proprio laboratorio a Morges.',
+    },
+    website: 'https://cafelocal.ch/',
+    instagram: 'https://www.instagram.com/nomade.brew/',
+    facebook: 'https://www.facebook.com/profile.php?id=61576946915926',
+    openingHours: {
+      text: {
+        fr: ['Lundi à vendredi : 7 h – 14 h 30', 'Samedi : 9 h – 16 h', 'Dimanche : 8 h 30 – 14 h 30'],
+        en: ['Monday to Friday: 7:00–14:30', 'Saturday: 9:00–16:00', 'Sunday: 8:30–14:30'],
+        de: ['Montag bis Freitag: 7–14.30 Uhr', 'Samstag: 9–16 Uhr', 'Sonntag: 8.30–14.30 Uhr'],
+        it: ['Da lunedì a venerdì: 7–14.30', 'Sabato: 9–16', 'Domenica: 8.30–14.30'],
+      },
+      sources: [{ label: 'Morges.info — horaires transmis pour Nomade Brew (06.12.2026)' }],
+      lastVerified: '2026-12-06',
+    },
+    photos: [],
+    sources: [
+      { label: 'Nomade Brew — site web', url: 'https://cafelocal.ch/' },
+      { label: 'Nomade Brew — Instagram', url: 'https://www.instagram.com/nomade.brew/' },
+      { label: 'Morges.info — informations transmises pour Nomade Brew (06.12.2026)' },
+    ],
+    lastVerified: '2026-12-06',
+    editorial: { selected: true },
+    commercial: { status: 'none' },
+    market: {
+      display: 'drinks',
+      roof: 'awning',
+      colors: ['#5b3a29', '#f3e7d3', '#3b2619'],
+      sign: { fr: 'COLD BREW', en: 'COLD BREW', de: 'COLD BREW', it: 'COLD BREW' },
+    },
+  },
 ];
 
 /** Bounding box of the commune (generous): businesses must be inside Morges. */
