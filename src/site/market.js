@@ -150,7 +150,7 @@ export function renderMarket() {
   </section>`;
 }
 
-/** Home page: the street in a frame, alive (its crowd walks), the whole frame a link into the market. */
+/** Home page: a look down the Grand-Rue towards the Temple, alive (strollers walk), the whole frame a link into the market. */
 export function marketTeaser(today) {
   const lang = getLang();
   const stalls = marketStalls(today);
@@ -160,10 +160,12 @@ export function marketTeaser(today) {
       <h2 id="home-market">${e(t('market.homeTitle'))}</h2>
       <a class="section-link" href="${pageHref('market', lang)}">${e(t('market.homeCta'))}<span aria-hidden="true"> →</span></a>
     </div>
-    <p class="section-text">${e(t('market.homeText'))}</p>
-    <div class="market-preview" id="market-preview">
-      ${streetMarkup({ controls: false })}
-      <a class="market-preview-link" href="${pageHref('market', lang)}"><span class="market-teaser-cta">${e(t('market.homeCount', { n: stalls.length }))} · ${e(t('market.homeCta'))} →</span></a>
-    </div>
+    <p class="section-text">${e(t('market.homeText'))} <strong>${e(t('market.homeCount', { n: stalls.length }))}.</strong></p>
+    <a class="market-preview" id="market-preview" href="${pageHref('market', lang)}" aria-label="${e(t('market.homeCta'))}">
+      <span class="market entrance-frame" data-scene="day">
+        <span class="entrance" id="entrance" aria-hidden="true"><span class="entrance-stage" id="entrance-stage"></span></span>
+      </span>
+      <span class="market-walkin">${e(t('market.walkIn'))} <span aria-hidden="true">→</span></span>
+    </a>
   </section>`;
 }

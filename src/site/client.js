@@ -456,15 +456,36 @@ async function startMarket() {
 }
 
 /** Home page: the street is drawn only once its frame comes near the screen. */
+/** Home page: the view down the Grand-Rue, drawn once its frame comes near; lit at nightfall (Morges time). */
 function startMarketPreview() {
   const frame = document.getElementById('market-preview');
   if (!frame) return;
-  const draw = () => mountMarketStreet().catch(() => {});
-  if (!('IntersectionObserver' in window)) return void draw();
+  const draw = async () => {
+    const TH = await loadMarket();
+    const root = document.getElementById('entrance');
+    if (!root) return; // the page changed meanwhile
+    const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Zurich' }).format(new Date()));
+    root.parentElement.dataset.scene = hour >= 17 || hour < 7 ? 'evening' : 'day';
+    TH.TEXT = marketText();
+    const stalls = marketStalls(todayInMorges());
+    const records = stalls.map((b) => stallRecord(b, { type: t(`businesses.categories.${b.category}`), localize: localized }));
+    TH.mountEntrance({ root, stage: document.getElementById('entrance-stage'), businesses: records });
+    frame.addEventListener('click', (event) => {
+      // a few steps down the street before the market page opens
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      event.preventDefault();
+      frame.classList.add('entering');
+      window.addEventListener('pageshow', () => frame.classList.remove('entering'), { once: true });
+      setTimeout(() => { window.location.href = frame.href; }, 700);
+    });
+  };
+  const run = () => draw().catch(() => {});
+  if (!('IntersectionObserver' in window)) return void run();
   const seen = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     seen.disconnect();
-    draw();
+    run();
   }, { rootMargin: '300px' });
   seen.observe(frame);
 }

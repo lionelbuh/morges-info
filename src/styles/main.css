@@ -4065,44 +4065,46 @@ a.mini-day.is-featured::after {
   font-size: 0.9rem;
 }
 
-/* home page: the street in a frame, its crowd walking; the whole frame leads into the market */
+/* home page: a look down the Grand-Rue towards the Temple; the whole frame leads into the market */
 .market-preview {
   position: relative;
+  display: block;
+  height: 380px;
   overflow: hidden;
   border: 1px solid var(--ink);
   border-radius: var(--radius);
-}
-.market-preview .market {
-  --street-h: 340px;
-  pointer-events: none;
-}
-.market-preview-link {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 14px;
+  color: inherit;
   text-decoration: none;
 }
-.market-teaser-cta {
-  padding: 8px 18px;
+.market-preview:focus-visible {
+  outline: 3px solid var(--lake);
+  outline-offset: 3px;
+}
+.market-walkin {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  padding: 7px 14px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--surface);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.88rem;
   font-weight: 700;
   box-shadow: var(--shadow-sm);
-  text-align: center;
 }
-.market-preview-link:hover .market-teaser-cta,
-.market-preview-link:focus-visible .market-teaser-cta {
-  background: var(--lake);
+.market-preview:hover .market-walkin,
+.market-preview:focus-visible .market-walkin {
+  background: var(--ink);
+  color: var(--surface);
 }
 @media (max-width: 760px) {
-  .market-preview .market {
-    --street-h: 260px;
+  .market-preview {
+    height: 300px;
   }
-  .market-teaser-cta {
-    font-size: 0.9rem;
+  .market-walkin {
+    right: 8px;
+    bottom: 8px;
+    font-size: 0.82rem;
   }
 }

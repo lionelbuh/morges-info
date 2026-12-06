@@ -274,6 +274,7 @@ export default {
     homeText: 'La Grand-Rue di Morges disegnata, dal Tempio al Castello, dove ogni attività ha il suo chalet e i passanti passeggiano. Entrate e andate da uno chalet all’altro.',
     homeCta: 'Entrare nel mercato',
     homeCount: '{n} chalet vi aspettano',
+    walkIn: 'Entrare',
     fromProfile: 'Il suo chalet al mercato',
     now: 'State passando davanti a',
     help: 'Scorrete, trascinate o fate scorrere la via. Con la tastiera, le frecce passano da uno chalet all’altro, oppure Tab per percorrerli.',

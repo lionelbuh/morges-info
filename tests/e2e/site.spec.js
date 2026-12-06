@@ -670,10 +670,13 @@ test('market: the home street leads to the Grand-Rue; a chalet opens inside, lin
   await page.goto('/');
   await expect(page.locator('.site-nav a', { hasText: fr.nav.market })).toHaveAttribute('href', '/marche/');
   await expect(page.locator('.site-nav a', { hasText: fr.nav.businesses })).toHaveCount(0);
-  await page.locator('#market-preview').scrollIntoViewIfNeeded(); // the street is drawn once its frame comes near
-  await page.locator('#market-preview #layer-stalls .stall').first().waitFor({ state: 'attached' });
-  await expect(page.locator('#market-preview #layer-crowd .walker').first()).toBeAttached();
-  await page.locator('.market-preview-link').click();
+  // the view down the Grand-Rue is drawn once its frame comes near: chalets, strollers, the Temple at the end
+  await page.locator('#market-preview').scrollIntoViewIfNeeded();
+  await expect(page.locator('#market-preview .ent-chalet')).toHaveCount(14);
+  await expect(page.locator('#market-preview .ent-person').first()).toBeAttached();
+  await expect(page.locator('#market-preview .ent-end')).toContainText(fr.market.temple);
+  await expect(page.locator('#market-preview .market-walkin')).toHaveText(`${fr.market.walkIn} →`);
+  await page.locator('#market-preview .market-walkin').click();
   await expect(page).toHaveURL(/\/marche\/$/);
   await expect(page.locator('main h1')).toHaveText(fr.market.title);
   await expect(page.locator('.site-nav a[aria-current="page"]')).toHaveText(fr.nav.market);

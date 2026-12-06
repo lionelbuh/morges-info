@@ -274,6 +274,7 @@ export default {
     homeText: 'Die gezeichnete Grand-Rue von Morges, vom Temple bis zum Schloss, wo jedes Geschäft sein Chalet hat und Passanten flanieren. Treten Sie ein und bummeln Sie von Chalet zu Chalet.',
     homeCta: 'Zum Markt',
     homeCount: '{n} Chalets erwarten Sie',
+    walkIn: 'Eintreten',
     fromProfile: 'Sein Chalet am Markt',
     now: 'Sie sind bei',
     help: 'Scrollen, ziehen oder wischen Sie seitwärts. Mit der Tastatur springen die Pfeiltasten von Chalet zu Chalet, oder Tab geht sie durch.',
