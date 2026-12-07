@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { setLang, LANGUAGES } from '../../src/i18n/index.js';
-import { ADVENT_DOORS, ADVENT_GRID, adventTarget, adventDate, isOpenable } from '../../src/data/advent.js';
+import { ADVENT_DOORS, ADVENT_LATE_ARRIVALS, ADVENT_GRID, adventTarget, adventDate, isOpenable } from '../../src/data/advent.js';
 import { renderAdvent, adventDoorContent, adventHomeBanner, adventDefaultDay } from '../../src/site/advent.js';
 import { renderMain } from '../../src/site/pages.js';
 import { escapeHtml } from '../../src/ui/dom.js';
@@ -21,10 +21,12 @@ describe('Advent calendar', () => {
     }
   });
 
-  it('every business of the site has its own door', () => {
+  it('every business of the site has its own door, except those that joined once the doors were taken', () => {
     const refs = ADVENT_DOORS.filter((d) => d.kind === 'business').map((d) => d.ref);
     expect(new Set(refs).size).toBe(refs.length);
-    expect(editorialSelection().map((b) => b.id).filter((id) => !refs.includes(id))).toEqual([]);
+    const ids = editorialSelection().map((b) => b.id);
+    expect(ADVENT_LATE_ARRIVALS.filter((id) => !ids.includes(id) || refs.includes(id))).toEqual([]);
+    expect(ids.filter((id) => !refs.includes(id) && !ADVENT_LATE_ARRIVALS.includes(id))).toEqual([]);
   });
 
   it('a door opens from its own day, in Morges', () => {

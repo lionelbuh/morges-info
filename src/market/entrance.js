@@ -16,7 +16,7 @@
 
   // the stage is drawn at 2600 x 1000 and scaled to cover the frame
   const SW = 2600, SH = 1000;
-  const LANE = 380, WALL = 760, FAR = 4300, SP = 500, NEAR = 1100;
+  const LANE = 380, WALL = 760, FAR = 4300, SP = 450, NEAR = 1100;
   const CW = 300, CH = 375;
 
   TH.mountEntrance = function mountEntrance({ root, stage, businesses = [] } = {}) {

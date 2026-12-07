@@ -20,6 +20,9 @@ export const ADVENT_YEAR = 2026;
 export const ADVENT_TEASER_FROM = `${ADVENT_YEAR}-11-25`;
 export const ADVENT_LAST = `${ADVENT_YEAR}-12-24`;
 
+/** Businesses that joined the site once every door was taken: they wait for next year's calendar. */
+export const ADVENT_LATE_ARRIVALS = ['matignon-morges'];
+
 export const ADVENT_DOORS = [
   {
     day: 1,

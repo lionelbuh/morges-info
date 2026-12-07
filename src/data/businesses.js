@@ -2034,6 +2034,121 @@ export const BUSINESSES = [
       sign: { fr: 'MASSAGES', en: 'MASSAGES', de: 'MASSAGEN', it: 'MASSAGGI' },
     },
   },
+  {
+    id: 'matignon-morges',
+    name: 'Matignon Morges',
+    category: 'health',
+    address: 'Promenade de la Castellane 7, 1110 Morges',
+    phone: '+41 21 900 04 69',
+    email: 'info@cliniquematignon-suisse.ch',
+    coordinates: null,
+    description: {
+      fr: 'La clinique de médecine esthétique Matignon, dans le nouveau quartier de la gare, à quelques pas du centre-ville. Une équipe de médecins y reçoit sur rendez-vous, après une première consultation pour définir ensemble les besoins, les traitements possibles et le budget.',
+      en: 'Matignon’s aesthetic medicine clinic, in the new station district, a few steps from the town centre. A team of doctors sees clients by appointment, after a first consultation to agree together on needs, possible treatments and budget.',
+      de: 'Die Klinik für ästhetische Medizin von Matignon im neuen Bahnhofsquartier, wenige Schritte vom Stadtzentrum. Ein Ärzteteam empfängt nach Vereinbarung, nach einer ersten Konsultation, in der Bedürfnisse, mögliche Behandlungen und Budget gemeinsam festgelegt werden.',
+      it: 'La clinica di medicina estetica Matignon, nel nuovo quartiere della stazione, a pochi passi dal centro. Un’équipe di medici riceve su appuntamento, dopo una prima consultazione per definire insieme le esigenze, i trattamenti possibili e il budget.',
+    },
+    services: [
+      {
+        title: { fr: 'Première consultation médicale', en: 'First medical consultation', de: 'Erste ärztliche Konsultation', it: 'Prima consultazione medica' },
+        text: {
+          fr: 'Indispensable avant tout traitement : le médecin écoute vos attentes, présente les traitements possibles et établit un budget.',
+          en: 'Required before any treatment: the doctor listens to what you hope for, presents the possible treatments and draws up a budget.',
+          de: 'Vor jeder Behandlung nötig: Die Ärztin oder der Arzt hört sich Ihre Wünsche an, stellt die möglichen Behandlungen vor und erstellt ein Budget.',
+          it: 'Indispensabile prima di ogni trattamento: il medico ascolta le vostre attese, presenta i trattamenti possibili e stabilisce un budget.',
+        },
+      },
+      {
+        title: { fr: 'Médecine esthétique', en: 'Aesthetic medicine', de: 'Ästhetische Medizin', it: 'Medicina estetica' },
+        text: {
+          fr: 'Des traitements esthétiques réalisés par des médecins, personnalisés après la consultation.',
+          en: 'Aesthetic treatments carried out by doctors, tailored after the consultation.',
+          de: 'Ästhetische Behandlungen durch Ärztinnen und Ärzte, nach der Konsultation individuell angepasst.',
+          it: 'Trattamenti estetici eseguiti da medici, personalizzati dopo la consultazione.',
+        },
+      },
+      {
+        title: { fr: 'Traitement de la pilosité', en: 'Hair removal treatments', de: 'Behandlung der Körperbehaarung', it: 'Trattamento dei peli' },
+        text: {
+          fr: 'Les paramètres sont adaptés à chacun : avant la consultation, ne plus épiler la zone à traiter pendant deux semaines et ne plus la raser pendant cinq jours.',
+          en: 'The settings are tailored to each person: before the consultation, stop waxing or plucking the area for two weeks and stop shaving it for five days.',
+          de: 'Die Einstellungen werden individuell angepasst: Vor der Konsultation die zu behandelnde Zone zwei Wochen lang nicht epilieren und fünf Tage lang nicht rasieren.',
+          it: 'I parametri sono adattati a ciascuno: prima della consultazione, non depilare la zona da trattare per due settimane e non raderla per cinque giorni.',
+        },
+      },
+    ],
+    about: {
+      fr: 'Matignon compte plusieurs cliniques de médecine esthétique en Suisse romande ; celle de Morges est la sixième. Elle a choisi la Promenade de la Castellane, au cœur du nouveau quartier de la gare, pour rapprocher ses soins des habitants de La Côte. Rendez-vous par téléphone, par e-mail ou en ligne sur agenda.ch.',
+      en: 'Matignon runs several aesthetic medicine clinics in French-speaking Switzerland; the Morges one is the sixth. It chose the Promenade de la Castellane, at the heart of the new station district, to bring its care closer to the people of La Côte. Appointments by phone, e-mail or online on agenda.ch.',
+      de: 'Matignon betreibt mehrere Kliniken für ästhetische Medizin in der Westschweiz; jene in Morges ist die sechste. Sie liegt an der Promenade de la Castellane, mitten im neuen Bahnhofsquartier, um näher bei den Menschen der La Côte zu sein. Termine per Telefon, E-Mail oder online über agenda.ch.',
+      it: 'Matignon gestisce diverse cliniche di medicina estetica nella Svizzera romanda; quella di Morges è la sesta. Ha scelto la Promenade de la Castellane, nel cuore del nuovo quartiere della stazione, per avvicinare le sue cure agli abitanti della La Côte. Appuntamenti per telefono, e-mail oppure online su agenda.ch.',
+    },
+    website: 'https://book.agenda.ch/?companyId=8197',
+    openingHours: {
+      text: {
+        fr: ['Lundi, mardi et jeudi : 8 h 30 – 18 h', 'Mercredi : fermé', 'Vendredi : 8 h 30 – 17 h'],
+        en: ['Monday, Tuesday and Thursday: 8:30–18:00', 'Wednesday: closed', 'Friday: 8:30–17:00'],
+        de: ['Montag, Dienstag und Donnerstag: 8.30–18 Uhr', 'Mittwoch: geschlossen', 'Freitag: 8.30–17 Uhr'],
+        it: ['Lunedì, martedì e giovedì: 8.30–18', 'Mercoledì: chiuso', 'Venerdì: 8.30–17'],
+      },
+      sources: [{ label: 'Matignon Morges — prise de rendez-vous (agenda.ch)', url: 'https://book.agenda.ch/?companyId=8197' }],
+      lastVerified: '2026-12-07',
+    },
+    photos: [
+      {
+        src: '/images/businesses/matignon-accueil.webp',
+        width: 1200,
+        height: 1200,
+        alt: {
+          fr: 'L’accueil de la clinique : un comptoir blanc devant un mur gris où brille un grand M en néon turquoise',
+          en: 'The clinic’s reception: a white counter in front of a grey wall with a large turquoise neon M',
+          de: 'Der Empfang der Klinik: eine weisse Theke vor einer grauen Wand mit einem grossen türkisfarbenen Neon-M',
+          it: 'La reception della clinica: un bancone bianco davanti a una parete grigia con una grande M al neon turchese',
+        },
+        credit: 'Matignon',
+        licence: 'Tous droits réservés, publié avec l’accord de Matignon (07.12.2026)',
+      },
+      {
+        src: '/images/businesses/matignon-equipe.webp',
+        width: 880,
+        height: 590,
+        alt: {
+          fr: 'Trois médecins de Matignon en blouse blanche, souriants, qui discutent ensemble',
+          en: 'Three Matignon doctors in white coats, smiling and chatting together',
+          de: 'Drei Ärztinnen und Ärzte von Matignon in weissen Kitteln, die lächelnd miteinander sprechen',
+          it: 'Tre medici di Matignon in camice bianco, sorridenti, che chiacchierano insieme',
+        },
+        credit: 'Matignon',
+        licence: 'Tous droits réservés, publié avec l’accord de Matignon (07.12.2026)',
+      },
+      {
+        src: '/images/businesses/matignon-regard.webp',
+        width: 1200,
+        height: 1145,
+        alt: {
+          fr: 'Gros plan sur un œil vert, ses cils et son sourcil',
+          en: 'Close-up of a green eye, its lashes and eyebrow',
+          de: 'Nahaufnahme eines grünen Auges mit Wimpern und Augenbraue',
+          it: 'Primo piano di un occhio verde, con ciglia e sopracciglio',
+        },
+        credit: 'Matignon',
+        licence: 'Tous droits réservés, publié avec l’accord de Matignon (07.12.2026)',
+      },
+    ],
+    sources: [
+      { label: 'Matignon Morges — prise de rendez-vous (agenda.ch)', url: 'https://book.agenda.ch/?companyId=8197' },
+      { label: 'Morges.info — informations et photos transmises pour Matignon (07.12.2026)' },
+    ],
+    lastVerified: '2026-12-07',
+    editorial: { selected: true },
+    commercial: { status: 'none' },
+    market: {
+      display: 'soap',
+      roof: 'gable',
+      colors: ['#2fb3c4', '#f3f5f6', '#33404a'],
+      sign: { fr: 'ESTHÉTIQUE', en: 'AESTHETICS', de: 'ÄSTHETIK', it: 'ESTETICA' },
+    },
+  },
 ];
 
 /** Bounding box of the commune (generous): businesses must be inside Morges. */
