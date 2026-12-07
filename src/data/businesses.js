@@ -2149,6 +2149,134 @@ export const BUSINESSES = [
       sign: { fr: 'ESTHÉTIQUE', en: 'AESTHETICS', de: 'ÄSTHETIK', it: 'ESTETICA' },
     },
   },
+  {
+    id: 'jouets-au-petit-bois',
+    name: 'Jouets au petit bois',
+    category: 'shops',
+    address: 'Grand-Rue 26, 1110 Morges',
+    phone: '+41 21 888 94 43',
+    email: 'info@jouetsaupetitbois.ch',
+    coordinates: null,
+    description: {
+      fr: 'Une boutique de jouets, de jeux et de loisirs créatifs pour les bébés et les enfants, à la Grand-Rue : jouets en bois, jeux de société, puzzles, peluches, marionnettes, boîtes à musique et les petites souris Maileg.',
+      en: 'A shop for toys, games and creative activities for babies and children on the Grand-Rue: wooden toys, board games, puzzles, soft toys, puppets, music boxes and the little Maileg mice.',
+      de: 'Ein Laden für Spielzeug, Spiele und kreatives Gestalten für Babys und Kinder an der Grand-Rue: Holzspielzeug, Gesellschaftsspiele, Puzzles, Plüschtiere, Handpuppen, Spieldosen und die kleinen Mäuse von Maileg.',
+      it: 'Un negozio di giocattoli, giochi e attività creative per neonati e bambini sulla Grand-Rue: giocattoli in legno, giochi di società, puzzle, peluche, marionette, carillon e i topolini Maileg.',
+    },
+    services: [
+      {
+        title: { fr: 'Jouets pour bébés et cadeaux de naissance', en: 'Baby toys and birth gifts', de: 'Babyspielzeug und Geburtsgeschenke', it: 'Giocattoli per neonati e regali di nascita' },
+        text: {
+          fr: 'Jouets du 1er âge, peluches, boîtes à musique et jolies idées pour accueillir un bébé.',
+          en: 'First toys, soft toys, music boxes and pretty ideas to welcome a baby.',
+          de: 'Erstes Spielzeug, Plüschtiere, Spieldosen und schöne Ideen, um ein Baby willkommen zu heissen.',
+          it: 'Giocattoli per la prima infanzia, peluche, carillon e belle idee per accogliere un neonato.',
+        },
+      },
+      {
+        title: { fr: 'Jouets en bois et jeux d’imitation', en: 'Wooden toys and pretend play', de: 'Holzspielzeug und Rollenspiele', it: 'Giocattoli in legno e giochi d’imitazione' },
+        text: {
+          fr: 'Camions, trains, garages, fermes, poupées et marionnettes pour inventer des histoires.',
+          en: 'Lorries, trains, garages, farms, dolls and puppets to make up stories.',
+          de: 'Lastwagen, Züge, Garagen, Bauernhöfe, Puppen und Handpuppen, um Geschichten zu erfinden.',
+          it: 'Camion, trenini, garage, fattorie, bambole e marionette per inventare storie.',
+        },
+      },
+      {
+        title: { fr: 'Jeux, puzzles et loisirs créatifs', en: 'Games, puzzles and crafts', de: 'Spiele, Puzzles und Basteln', it: 'Giochi, puzzle e attività creative' },
+        text: {
+          fr: 'Jeux éducatifs et de société, puzzles et coffrets de bricolage, pour chaque anniversaire et chaque fête.',
+          en: 'Educational and board games, puzzles and craft kits, for every birthday and celebration.',
+          de: 'Lern- und Gesellschaftsspiele, Puzzles und Bastelsets für jeden Geburtstag und jedes Fest.',
+          it: 'Giochi educativi e di società, puzzle e kit creativi, per ogni compleanno e ogni festa.',
+        },
+      },
+    ],
+    about: {
+      fr: 'Dans une boutique aux murs de pierre de la Grand-Rue, un univers dédié aux bébés et aux enfants : jouets, jeux, activités créatives et les adorables petites souris de la marque Maileg. Une bonne adresse pour les idées cadeaux de Noël, d’anniversaire et de naissance.',
+      en: 'In a stone-walled shop on the Grand-Rue, a world devoted to babies and children: toys, games, creative activities and the adorable little Maileg mice. A good address for Christmas, birthday and birth gift ideas.',
+      de: 'In einem Laden mit Steinmauern an der Grand-Rue eine Welt für Babys und Kinder: Spielzeug, Spiele, kreative Beschäftigungen und die bezaubernden kleinen Mäuse von Maileg. Eine gute Adresse für Geschenkideen zu Weihnachten, zum Geburtstag und zur Geburt.',
+      it: 'In un negozio dai muri di pietra sulla Grand-Rue, un mondo dedicato ai neonati e ai bambini: giocattoli, giochi, attività creative e gli adorabili topolini Maileg. Un buon indirizzo per idee regalo di Natale, di compleanno e di nascita.',
+    },
+    website: 'https://jouetsaupetitbois.ch/',
+    openingHours: {
+      text: {
+        fr: ['Lundi : 14 h – 18 h', 'Mardi à vendredi : 9 h 30 – 12 h, 14 h – 18 h', 'Samedi : 9 h 30 – 17 h', 'Dimanche : 10 h – 17 h'],
+        en: ['Monday: 14:00–18:00', 'Tuesday to Friday: 9:30–12:00, 14:00–18:00', 'Saturday: 9:30–17:00', 'Sunday: 10:00–17:00'],
+        de: ['Montag: 14–18 Uhr', 'Dienstag bis Freitag: 9.30–12 Uhr, 14–18 Uhr', 'Samstag: 9.30–17 Uhr', 'Sonntag: 10–17 Uhr'],
+        it: ['Lunedì: 14–18', 'Da martedì a venerdì: 9.30–12, 14–18', 'Sabato: 9.30–17', 'Domenica: 10–17'],
+      },
+      sources: [{ label: 'Jouets au petit bois — site web', url: 'https://jouetsaupetitbois.ch/' }],
+      lastVerified: '2026-12-07',
+    },
+    photos: [
+      {
+        src: '/images/businesses/jouets-au-petit-bois-devanture.webp',
+        width: 421,
+        height: 368,
+        alt: {
+          fr: 'La devanture de Jouets au petit bois à la Grand-Rue, son store blanc et sa vitrine illuminée pour Noël',
+          en: 'The front of Jouets au petit bois on the Grand-Rue, with its white awning and its window lit up for Christmas',
+          de: 'Die Fassade von Jouets au petit bois an der Grand-Rue mit weisser Markise und weihnachtlich beleuchtetem Schaufenster',
+          it: 'La facciata di Jouets au petit bois sulla Grand-Rue, con la tenda bianca e la vetrina illuminata per Natale',
+        },
+        credit: 'Jouets au petit bois',
+        licence: 'Tous droits réservés, publié avec l’accord de Jouets au petit bois (07.12.2026)',
+      },
+      {
+        src: '/images/businesses/jouets-au-petit-bois-vitrine.webp',
+        width: 391,
+        height: 525,
+        alt: {
+          fr: 'La vitrine de Noël : jeux, livres et jouets sur des étagères, entourés de guirlandes lumineuses et d’un père Noël dessiné',
+          en: 'The Christmas window: games, books and toys on shelves, framed by fairy lights and a drawn Father Christmas',
+          de: 'Das Weihnachtsschaufenster: Spiele, Bücher und Spielzeug auf Regalen, umrahmt von Lichterketten und einem gezeichneten Weihnachtsmann',
+          it: 'La vetrina di Natale: giochi, libri e giocattoli sugli scaffali, circondati da luci e da un Babbo Natale disegnato',
+        },
+        credit: 'Jouets au petit bois',
+        licence: 'Tous droits réservés, publié avec l’accord de Jouets au petit bois (07.12.2026)',
+      },
+      {
+        src: '/images/businesses/jouets-au-petit-bois-boites-a-musique.webp',
+        width: 412,
+        height: 550,
+        alt: {
+          fr: 'Trois boîtes à musique ouvertes sur une table en bois, avec une danseuse, une fée et un oiseau, devant un mur en pierre',
+          en: 'Three open music boxes on a wooden table, with a dancer, a fairy and a bird, in front of a stone wall',
+          de: 'Drei offene Spieldosen auf einem Holztisch, mit einer Tänzerin, einer Fee und einem Vogel, vor einer Steinmauer',
+          it: 'Tre carillon aperti su un tavolo di legno, con una ballerina, una fata e un uccellino, davanti a un muro di pietra',
+        },
+        credit: 'Jouets au petit bois',
+        licence: 'Tous droits réservés, publié avec l’accord de Jouets au petit bois (07.12.2026)',
+      },
+      {
+        src: '/images/businesses/jouets-au-petit-bois-puzzle-chat.webp',
+        width: 418,
+        height: 549,
+        alt: {
+          fr: 'Une boîte de puzzle en forme de chat bleu avec un nœud jaune, posée sur une table de la boutique',
+          en: 'A puzzle box shaped like a blue cat with a yellow bow, on a table in the shop',
+          de: 'Eine Puzzleschachtel in Form einer blauen Katze mit gelber Schleife auf einem Tisch im Laden',
+          it: 'Una scatola di puzzle a forma di gatto blu con un fiocco giallo, su un tavolo del negozio',
+        },
+        credit: 'Jouets au petit bois',
+        licence: 'Tous droits réservés, publié avec l’accord de Jouets au petit bois (07.12.2026)',
+      },
+    ],
+    sources: [
+      { label: 'Jouets au petit bois — site web', url: 'https://jouetsaupetitbois.ch/' },
+      { label: 'Morges.info — informations et photos transmises pour Jouets au petit bois (07.12.2026)' },
+    ],
+    lastVerified: '2026-12-07',
+    editorial: { selected: true },
+    commercial: { status: 'none' },
+    market: {
+      display: 'art',
+      roof: 'awning',
+      colors: ['#c9302c', '#f7f3ea', '#2f2a26'],
+      sign: { fr: 'JOUETS', en: 'TOYS', de: 'SPIELZEUG', it: 'GIOCATTOLI' },
+    },
+  },
 ];
 
 /** Bounding box of the commune (generous): businesses must be inside Morges. */
