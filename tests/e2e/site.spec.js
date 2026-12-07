@@ -190,7 +190,7 @@ test('structured data: site, events and stories are described for search engines
 test('sitemap lists the place pages with their verification date; robots allow everything', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('<loc>https://morges.info/lieux/chateau/</loc>\n    <lastmod>');
-  expect(sitemap.match(/<loc>/g)).toHaveLength(63); // 16 listed pages + 20 places + 12 photo pages + 15 businesses
+  expect(sitemap.match(/<loc>/g)).toHaveLength(65); // 16 listed pages + 20 places + 12 photo pages + 17 businesses
   expect(sitemap).toContain('<loc>https://morges.info/commerces/lykke/</loc>\n    <lastmod>');
   // photos listed for image search
   expect(sitemap).toContain('<image:loc>https://morges.info/images/photos/debarcadere-1909.webp</image:loc>');
@@ -393,7 +393,7 @@ test('each business has its own page: title, share photo, breadcrumb, the others
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/images\/share\/chez-loubna-vitrine\.jpg$/);
   await expect(page.locator('.site-header [aria-current="page"], header nav [aria-current="page"]').first()).toHaveText(fr.nav.market);
   await expect(page.locator('.breadcrumb a[href="/commerces/"]')).toBeVisible();
-  await expect(page.locator('section[aria-labelledby="business-others"] .business-card')).toHaveCount(14);
+  await expect(page.locator('section[aria-labelledby="business-others"] .business-card')).toHaveCount(16);
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join();
   expect(ld).toContain('"mainEntityOfPage":"https://morges.info/commerces/chez-loubna/"');
   // in German
@@ -672,7 +672,7 @@ test('market: the home street leads to the Grand-Rue; a chalet opens inside, lin
   await expect(page.locator('.site-nav a', { hasText: fr.nav.businesses })).toHaveCount(0);
   // the view down the Grand-Rue is drawn once its frame comes near: chalets, strollers, the Temple at the end
   await page.locator('#market-preview').scrollIntoViewIfNeeded();
-  await expect(page.locator('#market-preview .ent-chalet')).toHaveCount(16);
+  await expect(page.locator('#market-preview .ent-chalet')).toHaveCount(18);
   await expect(page.locator('#market-preview .ent-person').first()).toBeAttached();
   await expect(page.locator('#market-preview .ent-end')).toContainText(fr.market.temple);
   await expect(page.locator('#market-preview .market-walkin')).toHaveText(`${fr.market.walkIn} →`);
