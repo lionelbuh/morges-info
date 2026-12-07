@@ -408,15 +408,15 @@
   position: absolute; inset: 0; display: block; overflow: hidden; pointer-events: none;
   background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 22%, var(--sky-3) 38%, var(--sky-4) 48%);
 }
-.entrance-stage { position: absolute; left: 0; top: 0; display: block; width: 2600px; height: 1000px; transform-origin: 0 0; perspective: 1300px; perspective-origin: 1300px 500px; }
-.ent-world { position: absolute; left: 1300px; top: 720px; width: 0; height: 0; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.55,0,.25,1); }
+.entrance-stage { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; } /* sized by entrance.js */
+.ent-world { position: absolute; width: 0; height: 0; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.55,0,.25,1); }
 .ent-world > * { position: absolute; }
 .ent-world svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ent-world svg svg { overflow: hidden; }
 .ent-floor {
   background-color: var(--promenade);
-  background-image: linear-gradient(90deg, rgba(70,50,35,.16) 3px, transparent 3px), linear-gradient(rgba(70,50,35,.18) 3px, transparent 3px), linear-gradient(90deg, transparent 49.7%, rgba(70,50,35,.22) 49.7% 50.3%, transparent 50.3%);
-  background-size: 60px 36px, 60px 36px, 100% 100%;
+  background-image: linear-gradient(90deg, rgba(70,50,35,.16) calc(3px * var(--u, 1)), transparent 0), linear-gradient(rgba(70,50,35,.18) calc(3px * var(--u, 1)), transparent 0), linear-gradient(90deg, transparent 49.7%, rgba(70,50,35,.22) 49.7% 50.3%, transparent 50.3%);
+  background-size: calc(60px * var(--u, 1)) calc(36px * var(--u, 1)), calc(60px * var(--u, 1)) calc(36px * var(--u, 1)), 100% 100%;
 }
 .ent-plane { filter: var(--fg-filter); }
 .ent-chalet { transform-origin: 50% 100%; filter: var(--stall-filter); }
@@ -424,6 +424,6 @@
 .ent-person { transform-origin: 50% 100%; }
 .ent-wave { transform-box: fill-box; transform-origin: 0 0; animation: ent-wave 5s ease-in-out infinite alternate; }
 @keyframes ent-wave { from { transform: skewY(-1.5deg); } to { transform: skewY(1.5deg); } }
-.market-preview.entering .ent-world { transform: translateZ(900px); }
+.market-preview.entering .ent-world { transform: translateZ(calc(900px * var(--u, 1))); }
 .market-preview.entering .entrance { transition: opacity .4s .35s; opacity: .2; }
 @media (prefers-reduced-motion: reduce) { .ent-wave { animation: none; } .ent-world { transition: none; } }
