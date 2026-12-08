@@ -190,7 +190,7 @@ test('structured data: site, events and stories are described for search engines
 test('sitemap lists the place pages with their verification date; robots allow everything', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('<loc>https://morges.info/lieux/chateau/</loc>\n    <lastmod>');
-  expect(sitemap.match(/<loc>/g)).toHaveLength(66); // 16 listed pages + 20 places + 12 photo pages + 18 businesses
+  expect(sitemap.match(/<loc>/g)).toHaveLength(67); // 16 listed pages + 20 places + 12 photo pages + 19 businesses
   expect(sitemap).toContain('<loc>https://morges.info/commerces/lykke/</loc>\n    <lastmod>');
   // photos listed for image search
   expect(sitemap).toContain('<image:loc>https://morges.info/images/photos/debarcadere-1909.webp</image:loc>');
@@ -347,7 +347,7 @@ test('businesses: free directory with a type filter, a photo gallery and contact
   await expect(filters.locator('[data-biz-filter="animals"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(lucky).toBeVisible();
   await expect(profile).toBeHidden();
-  await expect(page.locator('.biz-count')).toHaveText(fr.businesses.countOne.replace('{n}', '1'));
+  await expect(page.locator('.biz-count')).toHaveText(fr.businesses.countOther.replace('{n}', '2'));
   // described for search engines
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((s) => JSON.parse(s));
   expect(ld.find((d) => d.name === 'Amandine Réflexologie')).toMatchObject({ '@type': 'HealthAndBeautyBusiness', telephone: '+41 78 606 20 81' });
@@ -393,7 +393,7 @@ test('each business has its own page: title, share photo, breadcrumb, the others
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/images\/share\/chez-loubna-vitrine\.jpg$/);
   await expect(page.locator('.site-header [aria-current="page"], header nav [aria-current="page"]').first()).toHaveText(fr.nav.market);
   await expect(page.locator('.breadcrumb a[href="/commerces/"]')).toBeVisible();
-  await expect(page.locator('section[aria-labelledby="business-others"] .business-card')).toHaveCount(17);
+  await expect(page.locator('section[aria-labelledby="business-others"] .business-card')).toHaveCount(18);
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join();
   expect(ld).toContain('"mainEntityOfPage":"https://morges.info/commerces/chez-loubna/"');
   // in German
@@ -685,7 +685,7 @@ test('market: the home street leads to the Grand-Rue; a chalet opens inside, lin
   expect(await chalets.count()).toBeGreaterThan(10);
   // each chalet shows the business's own photo in its window
   await expect(page.locator('#layer-stalls .stall[data-id="lykke"] .cs-item img').first()).toHaveAttribute('src', /\/images\/businesses\//);
-  await expect(page.locator('#layer-stalls .stall--open')).toHaveCount(2); // free chalets at the end
+  await expect(page.locator('#layer-stalls .stall--open')).toHaveCount(1); // a free chalet at the end
   await expect(page.locator('#layer-architecture')).toContainText('GRAND-RUE');
   await expect(page.locator('#layer-architecture')).not.toContainText('CHARPENTIERS');
   const chalet = page.locator('#layer-stalls .stall[data-id="lykke"]');
