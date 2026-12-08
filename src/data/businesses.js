@@ -2491,7 +2491,7 @@ export const BUSINESSES = [
       de: 'Justine hat Flair & Co in der Überzeugung gegründet, dass jedes Tier hochwertige Pflege und passende Produkte verdient. Ihr Concept Store verbindet Modernes mit Boho-Chic-Akzenten, damit sich jedes «Flair Pet» wie zu Hause fühlt.',
       it: 'Justine ha ideato Flair & Co con la convinzione che ogni animale meriti cure di qualità e prodotti adatti alle sue esigenze. Il suo concept store unisce modernità e tocchi bohémien chic, perché ogni «Flair pet» si senta come a casa.',
     },
-    website: null,
+    website: 'https://www.flairandco.ch/',
     instagram: 'https://www.instagram.com/flairandco_/',
     facebook: 'https://www.facebook.com/Flairandc/',
     openingHours: {
@@ -2585,6 +2585,7 @@ export const BUSINESSES = [
       },
     ],
     sources: [
+      { label: 'Flair & Co — site web', url: 'https://www.flairandco.ch/' },
       { label: 'Flair & Co — Instagram', url: 'https://www.instagram.com/flairandco_/' },
       { label: 'Flair & Co — Facebook', url: 'https://www.facebook.com/Flairandc/' },
       { label: 'Flair & Co — TikTok', url: 'https://www.tiktok.com/@flairandco' },
