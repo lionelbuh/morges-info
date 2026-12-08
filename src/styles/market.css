@@ -92,7 +92,7 @@
 .track {
   position: relative;
   height: 100%;
-  width: calc(var(--street-h) * 5140 / 820);
+  width: calc(var(--street-h) * var(--street-w, 7060) / 820); /* --street-w: the scene's width, set by street.js */
   overflow: hidden; /* the parallax layers slide inside it, never past the end of the street */
   background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 32%, var(--sky-3) 50%, var(--sky-4) 62%, var(--sky-4) 100%);
 }
@@ -252,7 +252,7 @@
 
 /* ---------- Morges: on phones, a shorter street and stacked controls ---------- */
 @media (max-width: 640px) {
-  .market { --street-h: clamp(360px, 62vh, 520px); }
+  .market { --street-h: clamp(400px, 68vh, 580px); }
   .market .controls { grid-template-columns: auto minmax(0, 1fr) auto; }
   .market .street-map { display: none; }
 }

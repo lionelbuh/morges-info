@@ -25,6 +25,7 @@
     const track = $('#track');
     if (!street || !track) return null;
     const { W, H, slots } = TH.STREET;
+    track.style.setProperty('--street-w', String(W)); // the track keeps the scene's proportions as the street grows
 
     TH.renderMountains($('#layer-mountains'));
     TH.renderHills($('#layer-hills'));
