@@ -718,6 +718,18 @@
     return s;
   }
 
+  // A name of more than three words is split over two lines, as evenly as possible.
+  function nameLines(name) {
+    const w = name.trim().split(/\s+/);
+    if (w.length <= 3) return [name];
+    let best = 1, bestLen = Infinity;
+    for (let i = 1; i < w.length; i++) {
+      const len = Math.max(w.slice(0, i).join(' ').length, w.slice(i).join(' ').length);
+      if (len < bestLen) { best = i; bestLen = len; }
+    }
+    return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
+  }
+
   // The chalet is 240 x 300; its drawing box adds room on the left for the chalkboard
   // and on the right for the hanging sign (Safari clips anything outside the box).
   const CHALET_BOX = '-50 0 340 300';
@@ -762,8 +774,16 @@
       s += `<path d="M-2,121 L120,16 L242,121 L236,124 q-6,8 -10,0 q-5,7 -10,-2 L120,30 L22,113 q-4,9 -10,2 q-5,7 -10,-1 Z" fill="#f7f5f0"/>`;
     }
     // carved name board in the gable
-    s += rect(46, 76, 148, 30, 'rx="4" fill="#efe3c8" stroke="#5a4130" stroke-width="3"');
-    s += `<text x="120" y="${n(91 + fs * 0.35)}" text-anchor="middle" font-size="${n(fs)}" class="stall-name">${esc(name)}</text>`;
+    const lines = nameLines(name);
+    if (lines.length > 1) {
+      // long names (more than three words) get a wider, two-line board so they stay readable
+      const lfs = Math.min(19, 290 / Math.max(8, ...lines.map((l) => l.length)));
+      s += rect(26, 58, 188, 52, 'rx="5" fill="#efe3c8" stroke="#5a4130" stroke-width="3"');
+      lines.forEach((l, i) => (s += `<text x="120" y="${n(73 + i * 22 + lfs * 0.35)}" text-anchor="middle" font-size="${n(lfs)}" class="stall-name">${esc(l)}</text>`));
+    } else {
+      s += rect(46, 76, 148, 30, 'rx="4" fill="#efe3c8" stroke="#5a4130" stroke-width="3"');
+      s += `<text x="120" y="${n(91 + fs * 0.35)}" text-anchor="middle" font-size="${n(fs)}" class="stall-name">${esc(name)}</text>`;
+    }
     // fir garland with red bows and bulbs along the eaves
     let gar = 'M22,118', bul = '', bulG = '';
     for (let i = 0; i < 4; i++) gar += ` q24.5,16 49,0`;
