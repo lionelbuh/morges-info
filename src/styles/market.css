@@ -92,7 +92,7 @@
 .track {
   position: relative;
   height: 100%;
-  width: calc(var(--street-h) * var(--street-w, 7060) / 820); /* --street-w: the scene's width, set by street.js */
+  width: calc(var(--street-h) * var(--street-w, 7700) / 820); /* --street-w: the scene's width, set by street.js */
   overflow: hidden; /* the parallax layers slide inside it, never past the end of the street */
   background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 32%, var(--sky-3) 50%, var(--sky-4) 62%, var(--sky-4) 100%);
 }

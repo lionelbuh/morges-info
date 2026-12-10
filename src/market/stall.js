@@ -816,7 +816,8 @@
     s += poly([[36, 114], [120, 44], [204, 114]], 'fill="#a77b52" opacity=".6"');
     s += `<path d="M-2,121 L120,16 L242,121 L236,124 q-6,8 -10,0 q-5,7 -10,-2 L120,30 L22,113 q-4,9 -10,2 q-5,7 -10,-1 Z" fill="#f7f5f0"/>`;
     s += `<rect x="40" y="150" width="160" height="84" rx="6" fill="#efe3c8" stroke="${WOOD_DK}" stroke-width="4"/>`;
-    s += `<text x="120" y="184" text-anchor="middle" class="stall-name" font-size="19">${esc((TH.TEXT || {}).openTitle || 'Votre commerce ici')}</text>`;
+    const openTitle = (TH.TEXT || {}).openTitle || 'Votre commerce ici';
+    s += `<text x="120" y="184" text-anchor="middle" class="stall-name" font-size="${n(Math.min(19, 290 / openTitle.length))}">${esc(openTitle)}</text>`; // sized to stay on its board in every language
     s += `<text x="120" y="210" text-anchor="middle" class="stall-small" font-size="9" fill="#6b4a32" letter-spacing="1.2">${esc((TH.TEXT || {}).openSub || 'CE CHALET EST LIBRE')}</text>`;
     s += rect(28, 236, 184, 10, 'fill="#b38a60" opacity=".8"') + rect(32, 246, 176, 44, 'fill="#7a5638" opacity=".75"');
     s += `<text x="120" y="274" text-anchor="middle" class="stall-small" font-size="14" fill="#f4ecd2" letter-spacing="1.6">${esc((TH.TEXT || {}).openBadge || 'GRATUIT')}</text>`;
