@@ -20,18 +20,18 @@
   const H = 820; // 720 for the street + a 100-unit promenade in front of the stalls
   const BASE = 470; // bottom of building facades / top of boardwalk
   const WALK_H = 18;
-  // Two rows of chalets, ten columns: the front row stands on the promenade,
+  // Two rows of chalets, eleven columns: the front row stands on the promenade,
   // the back row a little further away, offset half a column and never quite
   // aligned (a small fixed jitter), like a real market square.
-  const COLS = 10;
+  const COLS = 11;
   const COL_START = 380;
   const COL_GAP = 640;
   const STALL_W = 328; // front-row chalet
   const STALL_H = 410;
   const STALL_BOTTOM = 706;
   const BACK_W = 260, BACK_H = 325, BACK_BOTTOM = 598;
-  const W = COL_START + 320 + (COLS - 1) * COL_GAP + 600; // 7060
-  const JIT = [[-18, 4], [22, -6], [-10, 8], [26, 0], [-24, -4], [12, 6], [-6, -8], [20, 3], [-22, 7], [8, -3], [16, 5], [-14, -7], [24, 2], [-8, 6], [-16, 3], [18, -5], [-20, 5], [14, -4], [-12, 6], [20, -2]];
+  const W = COL_START + 320 + (COLS - 1) * COL_GAP + 600; // 7700
+  const JIT = [[-18, 4], [22, -6], [-10, 8], [26, 0], [-24, -4], [12, 6], [-6, -8], [20, 3], [-22, 7], [8, -3], [16, 5], [-14, -7], [24, 2], [-8, 6], [-16, 3], [18, -5], [-20, 5], [14, -4], [-12, 6], [20, -2], [-16, 4], [10, -5]];
   const slotsList = [];
   for (let c = 0; c < COLS; c++) {
     [['front', 0, STALL_W, STALL_H, STALL_BOTTOM], ['back', 320, BACK_W, BACK_H, BACK_BOTTOM]].forEach(([row, dx, w, h, bottom]) => {
@@ -666,7 +666,9 @@
       ['house', 320, { color: '#f0e3c4', floors: 4, shutter: SHUTTERS[4], arches: 3, blade: 'grapes' }],
       ['house', 300, { color: '#cfd6c3', floors: 3, shutter: SHUTTERS[0], awning: ['#5c7f48', '#f2efe4'] }],
       ['house', 310, { color: '#e2b79a', floors: 4, shutter: SHUTTERS[3], arches: 2, blade: 'key' }],
-      ['house', 320, { color: '#dfe3df', floors: 3, shutter: SHUTTERS[2], awning: ['#7c2d2a', '#efe3c8'] }]
+      ['house', 320, { color: '#dfe3df', floors: 3, shutter: SHUTTERS[2], awning: ['#7c2d2a', '#efe3c8'] }],
+      ['house', 300, { color: '#ecd59c', floors: 4, shutter: SHUTTERS[1], arches: 2, blade: 'cup' }],
+      ['house', 300, { color: '#cdd8de', floors: 3, shutter: SHUTTERS[4], awning: ['#3f8f5a', '#f4efe4'] }]
     ];
     let x = 0;
     seq.forEach(([type, w, o]) => {

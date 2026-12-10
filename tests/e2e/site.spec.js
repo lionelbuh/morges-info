@@ -190,7 +190,7 @@ test('structured data: site, events and stories are described for search engines
 test('sitemap lists the place pages with their verification date; robots allow everything', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('<loc>https://morges.info/lieux/chateau/</loc>\n    <lastmod>');
-  expect(sitemap.match(/<loc>/g)).toHaveLength(67); // 16 listed pages + 20 places + 12 photo pages + 19 businesses
+  expect(sitemap.match(/<loc>/g)).toHaveLength(68); // 16 listed pages + 20 places + 12 photo pages + 20 businesses
   expect(sitemap).toContain('<loc>https://morges.info/commerces/lykke/</loc>\n    <lastmod>');
   // photos listed for image search
   expect(sitemap).toContain('<image:loc>https://morges.info/images/photos/debarcadere-1909.webp</image:loc>');
@@ -393,7 +393,7 @@ test('each business has its own page: title, share photo, breadcrumb, the others
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/images\/share\/chez-loubna-vitrine\.jpg$/);
   await expect(page.locator('.site-header [aria-current="page"], header nav [aria-current="page"]').first()).toHaveText(fr.nav.market);
   await expect(page.locator('.breadcrumb a[href="/commerces/"]')).toBeVisible();
-  await expect(page.locator('section[aria-labelledby="business-others"] .business-card')).toHaveCount(18);
+  await expect(page.locator('section[aria-labelledby="business-others"] .business-card')).toHaveCount(19);
   const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join();
   expect(ld).toContain('"mainEntityOfPage":"https://morges.info/commerces/chez-loubna/"');
   // in German
@@ -672,7 +672,7 @@ test('market: the home street leads to the Grand-Rue; a chalet opens inside, lin
   await expect(page.locator('.site-nav a', { hasText: fr.nav.businesses })).toHaveCount(0);
   // the view down the Grand-Rue is drawn once its frame comes near: chalets, strollers, the Temple at the end
   await page.locator('#market-preview').scrollIntoViewIfNeeded();
-  await expect(page.locator('#market-preview .ent-chalet')).toHaveCount(20);
+  await expect(page.locator('#market-preview .ent-chalet')).toHaveCount(22);
   await expect(page.locator('#market-preview .ent-person').first()).toBeAttached();
   await expect(page.locator('#market-preview .ent-end')).toContainText(fr.market.temple);
   await expect(page.locator('#market-preview .market-walkin')).toHaveText(`${fr.market.walkIn} →`);
@@ -685,7 +685,7 @@ test('market: the home street leads to the Grand-Rue; a chalet opens inside, lin
   expect(await chalets.count()).toBeGreaterThan(10);
   // each chalet shows the business's own photo in its window
   await expect(page.locator('#layer-stalls .stall[data-id="lykke"] .cs-item img').first()).toHaveAttribute('src', /\/images\/businesses\//);
-  await expect(page.locator('#layer-stalls .stall--open')).toHaveCount(1); // a free chalet at the end
+  await expect(page.locator('#layer-stalls .stall--open')).toHaveCount(2); // free chalets at the end
   await expect(page.locator('#layer-architecture')).toContainText('GRAND-RUE');
   await expect(page.locator('#layer-architecture')).not.toContainText('CHARPENTIERS');
   const chalet = page.locator('#layer-stalls .stall[data-id="lykke"]');
@@ -732,7 +732,7 @@ test('market in German, on a phone width: the street scrolls, evening falls, the
   const profiles = page.locator('.market-today .biz-profile');
   expect(await profiles.count()).toBeGreaterThan(10);
   await page.locator('.market-today [data-biz-filter="food"]').click();
-  await expect(page.locator('.market-today .biz-profile:visible')).toHaveCount(4);
+  await expect(page.locator('.market-today .biz-profile:visible')).toHaveCount(5);
   // a profile's chalet link opens the chalet on this page
   await page.locator('.market-today [data-biz-filter=""]').click();
   await page.locator('#business-lykke .biz-action', { hasText: de.market.fromProfile }).click();
