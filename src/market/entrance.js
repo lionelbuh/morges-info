@@ -154,10 +154,11 @@
         const d = (side < 0 ? 0 : 280) + i * SP;
         const k = CW / TH.CHALET.width, BW = TH.CHALET.box * k, BL = TH.CHALET.left * k;
         world.appendChild(el('ent-chalet', {
+          // the side wall drawn is the one nearer the viewer
           // the chalets are small: drawn at full size and scaled, their signs stay sharp
           left: side * 540 * U - CW / 2 - BL + 'px', top: -CH + 'px', width: BW + 'px', height: CH + 'px',
           transformOrigin: `${((BL + CW / 2) / BW) * 100}% 100%`, transform: `translateZ(${u(-d)}) rotateY(${-side * 62}deg) scale(${U})`,
-        }, b ? TH.renderChalet(b) : TH.renderEmptyChalet()));
+        }, b ? TH.renderChalet(b, { left: side < 0 }) : TH.renderEmptyChalet({ left: side < 0 })));
         const ld = d + SP / 2;
         if (ld > FAR - 400 || (i + (side > 0 ? 1 : 0)) % 2) return;
         K.resetLights();
