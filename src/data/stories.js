@@ -11,6 +11,60 @@ import { validateText, validateSources, isIsoDate } from './schema.js';
  */
 export const STORIES = [
   {
+    id: 'paderewski-decembre-1918',
+    title: {
+      fr: 'Décembre 1918 : le pianiste de Riond-Bosson rentre en Pologne',
+      en: 'December 1918: the pianist of Riond-Bosson goes home to Poland',
+      de: 'Dezember 1918: Der Pianist von Riond-Bosson kehrt nach Polen zurück',
+      it: 'Dicembre 1918: il pianista di Riond-Bosson torna in Polonia',
+    },
+    summary: {
+      fr: 'Ignacy Jan Paderewski, l’un des pianistes les plus célèbres de son temps, vit à Riond-Bosson, aux portes de Morges. Le 27 décembre 1918, il est à Poznań ; quelques semaines plus tard, il dirige le gouvernement polonais.',
+      en: 'Ignacy Jan Paderewski, one of the most famous pianists of his time, lived at Riond-Bosson, on the edge of Morges. On 27 December 1918 he was in Poznań; a few weeks later he was leading the Polish government.',
+      de: 'Ignacy Jan Paderewski, einer der berühmtesten Pianisten seiner Zeit, lebte in Riond-Bosson, am Rand von Morges. Am 27. Dezember 1918 war er in Posen; wenige Wochen später führte er die polnische Regierung.',
+      it: 'Ignacy Jan Paderewski, uno dei pianisti più celebri del suo tempo, viveva a Riond-Bosson, alle porte di Morges. Il 27 dicembre 1918 era a Poznań; poche settimane dopo guidava il governo polacco.',
+    },
+    body: {
+      fr: [
+        'À la fin des années 1890, le pianiste polonais Ignacy Jan Paderewski, né en 1860, s’installe en Suisse : il achète la propriété de Riond-Bosson, juste à côté de Morges, où il revient entre ses tournées de concerts. Il y vit avec Helena Górska, qu’il épouse en 1899, et s’y consacre surtout à la composition.',
+        'Riond-Bosson devient une maison ouverte. On y croise les frères Morax, Ernest Ansermet, Émile Jaques-Dalcroze, l’écrivain polonais Henryk Sienkiewicz ou Igor Stravinsky. Helena, elle, crée une école d’aviculture pour jeunes filles polonaises.',
+        'Pendant la Première Guerre mondiale, Paderewski met sa célébrité au service de la Pologne, alors partagée entre trois empires. Aux États-Unis, il donne 300 concerts pour mobiliser l’opinion et remet au président Wilson un mémoire sur la nécessité de rétablir l’État polonais.',
+        'La guerre finie, il se rend en Pologne. Le 27 décembre 1918, à Poznań, ville encore tenue par l’armée allemande, il parle à la foule ; le jour même commence le soulèvement de Grande-Pologne. Le 16 janvier 1919, le maréchal Piłsudski le nomme à la tête du gouvernement : Premier ministre et ministre des Affaires étrangères, il signe pour la Pologne le traité de Versailles, le 28 juin 1919.',
+        'Fin 1919, il quitte le pouvoir et retrouve Riond-Bosson, qui devient dans les années 1930 un lieu de rencontre de l’opposition polonaise, le « Front de Morges ». Bourgeois d’honneur de Morges, il part pour les États-Unis en 1940 et meurt à New York le 29 juin 1941. Depuis 1992, il repose à Varsovie. À Morges, le Musée Paderewski, au château depuis 2016, raconte sa vie.',
+      ],
+      en: [
+        'At the end of the 1890s the Polish pianist Ignacy Jan Paderewski, born in 1860, settled in Switzerland: he bought the Riond-Bosson estate, right next to Morges, where he returned between concert tours. He lived there with Helena Górska, whom he married in 1899, and devoted himself mainly to composing.',
+        'Riond-Bosson became an open house. Guests included the Morax brothers, Ernest Ansermet, Émile Jaques-Dalcroze, the Polish writer Henryk Sienkiewicz and Igor Stravinsky. Helena founded a poultry-farming school for young Polish women.',
+        'During the First World War, Paderewski put his fame at the service of Poland, then divided between three empires. In the United States he gave 300 concerts to win over public opinion and handed President Wilson a memorandum on the need to restore the Polish state.',
+        'When the war ended, he travelled to Poland. On 27 December 1918, in Poznań, a city still held by the German army, he spoke to the crowd; that same day the Greater Poland Uprising began. On 16 January 1919 Marshal Piłsudski appointed him head of government: as Prime Minister and Minister of Foreign Affairs, he signed the Treaty of Versailles for Poland on 28 June 1919.',
+        'At the end of 1919 he left office and returned to Riond-Bosson, which in the 1930s became a meeting place for the Polish opposition, the “Front de Morges”. An honorary citizen of Morges, he left for the United States in 1940 and died in New York on 29 June 1941. Since 1992 he has been buried in Warsaw. In Morges, the Paderewski Museum, in the castle since 2016, tells his story.',
+      ],
+      de: [
+        'Ende der 1890er-Jahre liess sich der polnische Pianist Ignacy Jan Paderewski, geboren 1860, in der Schweiz nieder: Er kaufte das Gut Riond-Bosson, gleich neben Morges, wohin er zwischen seinen Konzertreisen zurückkehrte. Dort lebte er mit Helena Górska, die er 1899 heiratete, und widmete sich vor allem dem Komponieren.',
+        'Riond-Bosson wurde ein offenes Haus. Zu Gast waren unter anderen die Brüder Morax, Ernest Ansermet, Émile Jaques-Dalcroze, der polnische Schriftsteller Henryk Sienkiewicz und Igor Strawinsky. Helena gründete eine Geflügelzuchtschule für junge Polinnen.',
+        'Im Ersten Weltkrieg stellte Paderewski seine Berühmtheit in den Dienst Polens, das damals zwischen drei Kaiserreichen aufgeteilt war. In den Vereinigten Staaten gab er 300 Konzerte, um die öffentliche Meinung zu gewinnen, und überreichte Präsident Wilson eine Denkschrift über die Notwendigkeit, den polnischen Staat wiederherzustellen.',
+        'Nach Kriegsende reiste er nach Polen. Am 27. Dezember 1918 sprach er in Posen, das noch von der deutschen Armee gehalten wurde, zur Menge; am selben Tag begann der Grosspolnische Aufstand. Am 16. Januar 1919 ernannte ihn Marschall Piłsudski zum Regierungschef: Als Ministerpräsident und Aussenminister unterzeichnete er am 28. Juni 1919 für Polen den Vertrag von Versailles.',
+        'Ende 1919 trat er zurück und kehrte nach Riond-Bosson zurück, das in den 1930er-Jahren zu einem Treffpunkt der polnischen Opposition wurde, der «Front de Morges». Der Ehrenbürger von Morges reiste 1940 in die Vereinigten Staaten und starb am 29. Juni 1941 in New York. Seit 1992 ruht er in Warschau. In Morges erzählt das Paderewski-Museum, seit 2016 im Schloss, sein Leben.',
+      ],
+      it: [
+        'Alla fine degli anni Novanta dell’Ottocento il pianista polacco Ignacy Jan Paderewski, nato nel 1860, si stabilì in Svizzera: acquistò la tenuta di Riond-Bosson, accanto a Morges, dove tornava tra una tournée e l’altra. Vi abitò con Helena Górska, che sposò nel 1899, e vi si dedicò soprattutto alla composizione.',
+        'Riond-Bosson divenne una casa aperta. Vi passarono tra gli altri i fratelli Morax, Ernest Ansermet, Émile Jaques-Dalcroze, lo scrittore polacco Henryk Sienkiewicz e Igor Stravinskij. Helena fondò una scuola di avicoltura per giovani polacche.',
+        'Durante la Prima guerra mondiale Paderewski mise la sua fama al servizio della Polonia, allora divisa fra tre imperi. Negli Stati Uniti tenne 300 concerti per conquistare l’opinione pubblica e consegnò al presidente Wilson un memorandum sulla necessità di ricostituire lo Stato polacco.',
+        'Finita la guerra, partì per la Polonia. Il 27 dicembre 1918 a Poznań, città ancora tenuta dall’esercito tedesco, parlò alla folla; quello stesso giorno cominciò l’insurrezione della Grande Polonia. Il 16 gennaio 1919 il maresciallo Piłsudski lo nominò capo del governo: primo ministro e ministro degli Esteri, firmò per la Polonia il trattato di Versailles il 28 giugno 1919.',
+        'Alla fine del 1919 lasciò il governo e tornò a Riond-Bosson, che negli anni Trenta divenne un luogo d’incontro dell’opposizione polacca, il «Front de Morges». Cittadino onorario di Morges, partì per gli Stati Uniti nel 1940 e morì a New York il 29 giugno 1941. Dal 1992 riposa a Varsavia. A Morges il Museo Paderewski, nel castello dal 2016, ne racconta la vita.',
+      ],
+    },
+    placeIds: ['musee-paderewski', 'chateau'],
+    sources: [
+      { label: 'Dictionnaire historique de la Suisse (DHS), article « Paderewski, Ignacy Jan »', url: 'https://hls-dhs-dss.ch/fr/articles/028488/2010-12-21/' },
+      { label: 'Wikipédia — Ignacy Paderewski', url: 'https://fr.wikipedia.org/wiki/Ignacy_Jan_Paderewski' },
+      { label: 'État de Vaud — Le château de Morges s’enrichit d’un cinquième musée (Paderewski)', url: 'https://www.vd.ch/actualites/communiques-de-presse-de-letat-de-vaud/detail/communique/le-chateau-de-morges-senrichit-dun-cinquieme-musee-1381336713' },
+      { label: 'museums.ch — Musée Paderewski', url: 'https://www.museums.ch/fr/visite-au-musee/musees/musees/musee-paderewski-2165.html' },
+    ],
+    published: '2026-12-13',
+    featured: true,
+  },
+  {
     id: 'stravinsky-morges',
     title: {
       fr: 'Stravinsky à Morges : cinq ans au bord du Léman',
@@ -64,7 +118,6 @@ export const STORIES = [
       { label: 'BCU Lausanne — Stravinsky and his “Waldensian” ballets', url: 'https://www.bcu-lausanne.ch/en/selections-en/tour-de-danse-2-5-stravinsky-and-his-waldensian-ballets/' },
     ],
     published: '2026-11-01',
-    featured: true,
   },
   {
     id: 'port-bernois',

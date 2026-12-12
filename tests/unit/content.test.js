@@ -199,7 +199,7 @@ describe('content model', () => {
   });
 
   it('has a featured story and no unverified "then and now" pairs', () => {
-    expect(featuredStory().id).toBe('stravinsky-morges');
+    expect(featuredStory().id).toBe('paderewski-decembre-1918');
     expect(STORIES.find((s) => s.id === 'port-bernois').archived).toBe(true);
     expect(THEN_AND_NOW).toEqual([]);
   });
