@@ -312,6 +312,7 @@ export default {
     todayText: 'Tous les commerces qui tiennent un chalet dans la Grand-Rue aujourd’hui, avec leur présentation complète, leurs prestations et leurs coordonnées.',
   },
   promenade: {
+    board: 'Tout l’agenda de Morges',
     title: 'Promenez-vous dans la Grand-Rue',
     intro: 'Découvrez les commerces de Morges autrement. Parcourez notre rue virtuelle, entrez dans les boutiques et partez à la rencontre des commerçants qui font vivre le centre-ville.',
     enter: 'Entrer dans la Grand-Rue',

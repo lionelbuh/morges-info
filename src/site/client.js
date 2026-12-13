@@ -518,7 +518,7 @@ async function startPromenade() {
     root,
     stage: document.getElementById('prom-stage'),
     shops,
-    text: { temple: t('market.temple'), townHall: t('market.townHall') },
+    text: { temple: t('market.temple'), townHall: t('market.townHall'), board: t('promenade.board') },
     onFocus: show,
     onOpen: (shop) => { window.location.href = shop.href; },
   });

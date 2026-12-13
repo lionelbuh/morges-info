@@ -765,6 +765,10 @@ test('Grand-Rue walk: the businesses page invites in; walk from shop to shop and
   await expect(page.locator('#promenade .ent-end')).toContainText(fr.market.temple);
   await page.locator('#prom-enter').click();
   await expect(page.locator('#promenade')).toHaveClass(/is-open/);
+  // the first shops show their own photos in their display windows; passers-by and the street's performers
+  await expect(page.locator('#promenade .vit image[href^="/images/businesses/"]').first()).toBeAttached();
+  await expect(page.locator('#promenade .prom-walker').first()).toBeAttached();
+  await expect(page.locator('#promenade .prom-walker', { hasText: fr.promenade.board })).toHaveCount(1);
   const card = page.locator('#prom-card');
   const first = (await list.first().locator('strong').textContent()).trim();
   await expect(card.locator('.prom-card-name')).toHaveText(first);

@@ -8,6 +8,7 @@ import './stall.js';
 import './street.js';
 import './crowd.js';
 import './entrance.js';
+import './walkers.js';
 import './promenade.js';
 
 export default window.TH;

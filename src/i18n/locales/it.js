@@ -312,6 +312,7 @@ export default {
     todayText: 'Tutte le attività che oggi hanno uno chalet nella Grand-Rue, con la loro presentazione completa, le prestazioni e i contatti.',
   },
   promenade: {
+    board: 'Tutti gli eventi di Morges',
     title: 'Passeggiate nella Grand-Rue',
     intro: 'Scoprite i negozi di Morges in un modo nuovo. Percorrete la nostra via virtuale, entrate nelle botteghe e incontrate i commercianti che animano il centro città.',
     enter: 'Entrare nella Grand-Rue',
