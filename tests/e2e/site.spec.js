@@ -421,6 +421,11 @@ test('home: map preview with markers, practical info, businesses and featured st
   // "Explorer la carte": the photo map, with an old photo beside it, highlighted on the map
   await expect(page.locator('.hero-actions .btn').first()).toHaveAttribute('href', '/carte/#photos');
   await expect(page.locator('.hero-actions .btn')).toHaveCount(1);
+  // and the two ways into the site: the map (places, history, old photos), the market (shops, chalets)
+  await expect(page.locator('.hero-paths a')).toHaveCount(2);
+  await expect(page.locator('.hero-paths a').nth(0)).toHaveAttribute('href', '/carte/');
+  await expect(page.locator('.hero-paths a').nth(1)).toHaveAttribute('href', '/marche/');
+  await expect(page.locator('.hero-paths')).toContainText('Explorer Morges');
   // that afternoon: Découvrir Morges first (its six themes), then the photo map, the calendar, the story
   await expect(page.locator('main .section:not(.market-teaser) h2').nth(0)).toHaveAttribute('id', 'home-discover');
   await expect(page.locator('.home-discover a')).toHaveCount(6);
