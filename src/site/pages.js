@@ -126,6 +126,10 @@ function renderHome({ today, heroId, now = new Date() } = {}) {
     <p class="hero-actions">
       <a class="btn" href="${photosMap}">${e(t('home.mapCta'))}</a>
     </p>
+    <ul class="hero-paths" aria-label="${e(t('home.pathsLabel'))}">
+      <li><a href="${pageHref('map', lang)}"><strong>${e(t('home.exploreTitle'))}</strong><span>${e(t('home.exploreText'))}</span></a></li>
+      <li><a href="${pageHref('market', lang)}"><strong>${e(t('home.marketTitle'))}</strong><span>${e(t('home.marketText'))}</span></a></li>
+    </ul>
   </section>
   </div>
   ${adventHomeBanner(day)}

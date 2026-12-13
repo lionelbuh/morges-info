@@ -1449,6 +1449,32 @@ body.page-map {
   gap: 10px;
   margin: 22px 0 0;
 }
+/* the two ways into the site: the map and its history, the market and its shops */
+.hero-paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-paths a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--stone);
+  border-left: 4px solid var(--red);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.hero-paths a:hover { border-color: var(--ink); border-left-color: var(--red); }
+.hero-paths strong { font-family: var(--serif); font-size: 1.05rem; }
+.hero-paths strong::after { content: " →"; color: var(--red); }
+.hero-paths span { font-size: 0.86rem; color: var(--ink-soft); }
 /* home hero photograph (contained, like the map preview) */
 .hero-photo {
   position: relative;
