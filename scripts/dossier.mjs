@@ -19,7 +19,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync
 import path from 'node:path';
 import { todayInMorges } from '../src/data/events.js';
 import { ADVENT_DOORS, ADVENT_YEAR } from '../src/data/advent.js';
-import { addDays, frDate, frPeriod, ROOT, SERIES, short, weekdayOf } from './insta/common.mjs';
+import { addDays, esc, frDate, frPeriod, reelCover, ROOT, SERIES, short, weekdayOf } from './insta/common.mjs';
 import { agendaReel, agendaStory, selectEvents } from './insta/agenda.mjs';
 import { businessOfWeek, businessReel, businessStory, categoryLabel, dm, ficheUrl, instagramOf, ROTATION } from './insta/business.mjs';
 import { heritageOfWeek, heritageStory, mapUrl, whenOf } from './insta/heritage.mjs';
@@ -81,6 +81,10 @@ async function tuesday() {
   const reel = path.join(OUT, `reel-morges-aujourdhui-${day}.mp4`);
   const { scenes, total } = await agendaReel({ from: day, to, events, out: reel });
   files.push(reel);
+  const cover = path.join(OUT, `couverture-morges-aujourdhui-${day}.png`);
+  const items = events.slice(0, 4).map((e) => `<div style="background:var(--card);color:var(--card-ink);border-radius:10px;padding:10px 14px;text-align:left"><div style="font:800 11px/1.2 Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#b3121a">${esc(e.whenShort)}${e.time ? ` · ${esc(e.time)}` : ''}</div><div style="font:600 18px/1.2 Fraunces,Georgia,serif;margin-top:3px">${esc(e.title)}</div></div>`).join('');
+  await reelCover({ style: 'aujourdhui', title: 'Que faire à Morges<br><i>cette semaine ?</i>', sub: esc(frPeriod(day, to)), extra: items, out: cover });
+  files.push(cover);
   const story = path.join(OUT, `story-calendrier-${day}.png`);
   await agendaStory({ kicker: 'Morges aujourd’hui', title: 'Cette semaine<br><i>à Morges</i>', events, out: story });
   files.push(story);
@@ -119,6 +123,9 @@ async function thursday() {
   const reel = path.join(OUT, `reel-commerce-${b.id}-${day}.mp4`);
   const { scenes, total, photos, lines } = await businessReel(b, reel);
   files.push(reel);
+  const cover = path.join(OUT, `couverture-commerce-${b.id}-${day}.png`);
+  await reelCover({ style: 'commerces', title: `<i>${esc(b.name)}</i>`, sub: esc(categoryLabel(b)), photo: b.photos[0].src, out: cover });
+  files.push(cover);
   add('## Concept', '', `Un commerce de Morges par semaine, à tour de rôle (${ROTATION.indexOf(b) + 1}/${ROTATION.length}). Ses vraies photos, celles de sa fiche, et ses propres mots : sa boutique, ce qu’il propose, où le trouver.`, '');
   add('## Déroulé scène par scène', '', '| Scène | Durée | À l’écran |', '|---|---|---|');
   add(`| Couverture | ${scenes[0].d.toFixed(1)} s | « Les commerces de Morges » · **${b.name}** · ${categoryLabel(b)} · photo 1 |`);
@@ -167,6 +174,9 @@ async function sunday() {
   const reel = path.join(OUT, `reel-hier-${vp.id}-${day}.mp4`);
   copyFileSync(path.join(src, `morges-info-${day}.mp4`), reel);
   files.push(reel);
+  const cover = path.join(OUT, `couverture-hier-${vp.id}-${day}.png`);
+  await reelCover({ style: 'hier', title: `${esc(vp.title.fr)}<br><i>${esc(whenOf(photo))}</i>`, sub: 'Et aujourd’hui ?', photo: photo.image.src, out: cover });
+  files.push(cover);
   for (const f of readdirSync(src).filter((x) => /^slide-\d+\.png$/.test(x))) copyFileSync(path.join(src, f), path.join(OUT, `reel-hier-${f}`));
   add('## Concept', '', `Une photo ancienne de la carte, ${whenOf(photo)} : ${vp.title.fr}. Raconté en petit film muet (amorce, carton-titre, photo entière, intertitres), puis « Et aujourd’hui ? » qui renvoie vers la carte.`, '');
   add('## Déroulé', '', '| Scène | À l’écran |', '|---|---|', '| Amorce et ouverture à l’iris | compte à rebours, Gaston |', `| Carton-titre | **${vp.title.fr}** · ${whenOf(photo)} |`, `| Photo | la photo entière, lent zoom · Photo : ${photo.rights.credit}, domaine public |`, `| Intertitres | « ${(photo.caption || vp.title).fr} » |`, '| Et aujourd’hui ? | passage à la couleur, invitation à comparer sur la carte |', '| Fin | Morges.info |', '');
@@ -243,6 +253,8 @@ for (let i = 1; i <= 7; i++) {
   if (w === 0) ahead.push(`${label} : Reel « Morges, hier et aujourd’hui » : ${heritageOfWeek(d).vp.title.fr}, ${whenOf(heritageOfWeek(d).photo)}`);
 }
 add('## La semaine qui vient', '', ...ahead.map((a) => `- ${a}`), '');
+const coverFile = files.find((f) => path.basename(f).startsWith('couverture-'));
+if (coverFile) add('## Couverture du Reel', '', `\`${path.basename(coverFile)}\` : au moment de publier, « Modifier la couverture » → « Ajouter depuis la pellicule ». Tout le texte tient dans le cadre 3:4 de la grille du profil.`, '');
 add('---', '', `Fichiers : ${files.map((f) => `\`${path.basename(f)}\``).join(', ')}`);
 
 writeFileSync(path.join(OUT, 'dossier.md'), `${md.join('\n')}\n`);
