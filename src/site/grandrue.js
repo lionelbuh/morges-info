@@ -42,6 +42,10 @@ export function renderGrandRue() {
       </div>
       <div class="prom-ui" id="prom-ui" hidden>
         <button type="button" class="prom-exit" id="prom-exit"><span aria-hidden="true">× </span>${e(t('promenade.exit'))}</button>
+        <select class="prom-jump" id="prom-jump" aria-label="${e(t('promenade.jump'))}">
+          <option value="" disabled selected>${e(t('promenade.jump'))}</option>
+          ${shops.map((s, i) => `<option value="${i}">${e(s.name)}</option>`).join('')}
+        </select>
         <div class="prom-card" id="prom-card" aria-live="polite">
           <p class="prom-card-walk">${e(t('promenade.walking'))}</p>
         </div>

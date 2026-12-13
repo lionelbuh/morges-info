@@ -454,12 +454,10 @@
 .prom-view { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 18%, var(--sky-3) 34%, var(--sky-4) 46%, var(--promenade) 46.2%); }
 .prom-stage { position: absolute; left: 0; top: 0; transform-style: preserve-3d; } /* sized by promenade.js */
 .prom-world { transition: none; will-change: transform; }
-.prom-house, .prom-sign { cursor: pointer; }
-.prom-sign.is-focus .prom-swing { animation-duration: 2.2s; }
+/* the street finds itself what is touched (promenade.js, pick) */
+.prom-world, .prom-world * { pointer-events: none; }
 .prom-sign-name { font-family: var(--serif); font-weight: 650; fill: #2a2420; }
 .prom-sign-type { font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; fill: #6b6157; }
-.prom-swing { transform-box: view-box; transform-origin: 50% 0; animation: prom-swing 4.8s ease-in-out infinite alternate; }
-@keyframes prom-swing { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
 .prom-floor { pointer-events: none; }
 
 /* the invitation, over the street seen from its start */
@@ -470,7 +468,7 @@
 .prom-enter { font-size: 1.08rem; padding: .85em 1.5em; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
 
 /* walking: the street on the whole screen */
-.prom-frame.is-open { position: fixed; inset: 0; z-index: 1000; height: 100vh; height: 100dvh; border: 0; border-radius: 0; touch-action: none; cursor: grab; }
+.prom-frame.is-open { position: fixed; inset: 0; z-index: 1000; height: 100vh; height: 100dvh; border: 0; border-radius: 0; touch-action: none; }
 .prom-frame.is-open .prom-start { display: none; }
 html.prom-locked, html.prom-locked body { overflow: hidden; }
 .prom-ui { position: absolute; inset: 0; pointer-events: none; font-family: var(--sans); }
@@ -480,13 +478,20 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
   position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; border: 0; border-radius: 999px; padding: .55em 1em;
   background: rgba(28, 27, 25, .78); color: #fff; font: 600 .95rem/1 var(--sans); cursor: pointer;
 }
+.prom-jump {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; max-width: min(300px, calc(100% - 190px));
+  border: 0; border-radius: 999px; padding: .55em 2.2em .55em 1em; font: 600 .95rem/1.1 var(--sans); color: #fff; cursor: pointer;
+  background: rgba(28, 27, 25, .78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 1em center;
+  appearance: none; -webkit-appearance: none;
+}
+.prom-jump option { color: #1c1b19; background: #fff; }
 .prom-help {
-  position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; left: auto; max-width: min(380px, 52vw); margin: 0;
+  position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 50px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(460px, calc(100% - 24px)); margin: 0; text-align: center;
   padding: .55em .9em; border-radius: 10px; background: rgba(255, 255, 255, .86); color: var(--ink); font-size: .82rem; line-height: 1.35;
 }
 .prom-card {
   position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-  width: min(440px, calc(100% - 132px)); padding: .8em 1em; border-radius: 14px; text-align: center;
+  width: min(440px, calc(100% - 168px)); padding: .8em 1em; border-radius: 14px; text-align: center;
   background: rgba(251, 248, 242, .95); color: var(--ink); box-shadow: 0 12px 34px rgba(0, 0, 0, .28);
 }
 .prom-card p { margin: 0; }
@@ -496,7 +501,7 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 .prom-card-go { font-size: .98rem; }
 .prom-nav { position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; padding: 0 12px; pointer-events: none; }
 .prom-step {
-  pointer-events: auto; width: 52px; height: 52px; border: 0; border-radius: 50%; background: rgba(28, 27, 25, .78); color: #fff;
+  pointer-events: auto; width: 60px; height: 60px; border: 0; border-radius: 50%; background: rgba(28, 27, 25, .78); color: #fff;
   font: 400 2rem/1 var(--sans); cursor: pointer; display: grid; place-items: center; padding-bottom: 4px;
 }
 .prom-step:hover, .prom-exit:hover { background: rgba(28, 27, 25, .92); }
@@ -504,12 +509,12 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 .prom-help.is-gone { opacity: 0; pointer-events: none; }
 .prom-note { font-size: .85rem; color: var(--ink-soft); margin-top: .7rem; }
 @media (max-width: 560px) {
-  .prom-help { top: calc(max(12px, env(safe-area-inset-top)) + 46px); left: 12px; right: 12px; max-width: none; text-align: center; }
-  .prom-card { width: calc(100% - 128px); padding: .7em .6em; }
+  .prom-card { width: calc(100% - 136px); padding: .7em .6em; }
+  .prom-step { width: 54px; height: 54px; }
+  .prom-nav { padding: 0 8px; }
   .prom-card-name { font-size: 1.1rem; }
   .prom-card-go { font-size: .86rem; padding: .55em .8em; }
 }
-@media (prefers-reduced-motion: reduce) { .prom-swing { animation: none; } }
 
 /* the list of the same shops, and the invitation on the businesses page */
 .prom-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .5rem; counter-reset: shop; }
@@ -551,6 +556,6 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 .prom-performer svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* the photos in the display windows come and go */
-.vit-img { opacity: 0; transition: opacity 1.8s ease; }
+.vit-img { opacity: 0; transition: opacity .6s ease; }
 .vit-img.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .prom-walker .figure, .prom-walker g, .pw-board, .pw-balloon, .pw-balls circle, .fb-tail { animation: none !important; } }

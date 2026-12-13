@@ -15,7 +15,8 @@
  *   TH.mountPromenade({ root, stage, shops, text, onFocus, onOpen })
  *     shops     [{ id, name, type, href, color }] in their order along the street
  *     onFocus   (shop | null, index) called when the shop in front of the walker changes
- *     onOpen    (shop) called when a shop already in front of the walker is chosen again
+ *     onOpen    (shop) called when a shop (its window, door or sign) is touched or clicked
+ *     onLink    (href) called when the Morges.info board or balloon is touched (text.links.board / .balloon)
  *   returns { next(), prev(), goTo(i), destroy(), get index() }
  */
 (function () {
@@ -25,7 +26,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // street units: the eye 220 above the pavement, the facades 760 left and right of the walker
-  const P = 1300, EYE = 220, WALL = 760, VIEW = 7600, BEHIND = 1250; // the eye stands P before the picture plane
+  const P = 1300, EYE = 220, WALL = 760, VIEW = 6200, BEHIND = 1250; // the eye stands P before the picture plane
   const VB_TOP = -140, VB_H = 630; // a house drawing: its roof above, the pavement at K.BASE
   const SIGN_W = 300, SIGN_H = 190;
   const STOP_BACK = 1050; // how far before a shop the walker stops, looking at it
@@ -44,7 +45,7 @@
   const COLORS = ['#e9d8b0', '#e2b79a', '#cfd6c3', '#f0e3c4', '#e8c9bf', '#ecd59c', '#d9c3a5', '#dfe3df', '#f2e6cf', '#cdd8de'];
   const hash = (str) => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 
-  TH.mountPromenade = function mountPromenade({ root, stage, shops = [], text = {}, onFocus = () => {}, onOpen = () => {} } = {}) {
+  TH.mountPromenade = function mountPromenade({ root, stage, shops = [], text = {}, onFocus = () => {}, onOpen = () => {}, onLink = () => {} } = {}) {
     if (!root || !stage || !TH.SCENE_KIT) return null;
     const K = TH.SCENE_KIT;
     const { n, rect, line, ell, circ } = K;
@@ -153,7 +154,7 @@
       sign += `<g transform="translate(${SIGN_W / 2},${n(82)})" style="color:${b.color}">${ICONS[b.category] || ICONS.shops}</g>`;
       sign += `<text x="${SIGN_W / 2}" y="${n(126 + fs * 0.1)}" text-anchor="middle" class="prom-sign-name" font-size="${n(fs)}">${esc(b.name)}</text>`;
       sign += `<text x="${SIGN_W / 2}" y="160" text-anchor="middle" class="prom-sign-type">${esc(b.type)}</text>`;
-      const sp = piece('ent-plane prom-sign', svg(`0 0 ${SIGN_W} ${SIGN_H}`, `<g class="prom-swing">${sign}</g>`), {
+      const sp = piece('ent-plane prom-sign', svg(`0 0 ${SIGN_W} ${SIGN_H}`, sign), {
         x: left ? -WALL : WALL - SIGN_W * 1.25, y: -(K.BASE - (K.BASE - 118 - 10)) * 2 - 60 - SIGN_H * 1.25, w: SIGN_W * 1.25, h: SIGN_H * 1.25, z: sz,
       }, { s0: sz, s1: sz + 10, shop: i });
       stops.push({ shop: b, index: i, side: left ? -1 : 1, mid: (s0 + s1) / 2, at: Math.max(-200, (s0 + s1) / 2 - STOP_BACK), house: row.list[row.list.length - 1], sign: sp });
@@ -182,7 +183,7 @@
           ? line(0, 30, 120, 0, 'stroke="#2a2a2a" stroke-width="4"') + `<g transform="translate(96,6) scale(2.1)">${K.flag(kind)}</g>`
           : line(160, 30, 40, 0, 'stroke="#2a2a2a" stroke-width="4"') + `<g transform="translate(-6,6) scale(2.1)">${K.flag(kind)}</g>`;
         const z = d + 380;
-        piece('ent-plane ent-flag', svg('0 0 160 110', `<g class="ent-wave">${pole}</g>`), { x: sd < 0 ? -WALL : WALL - 160, y: -(700 + (i % 2) * 60), w: 160, h: 110, z }, { s0: z, s1: z + 10 });
+        piece('ent-plane ent-flag', svg('0 0 160 110', pole), { x: sd < 0 ? -WALL : WALL - 160, y: -(700 + (i % 2) * 60), w: 160, h: 110, z }, { s0: z, s1: z + 10 });
       });
     }
     for (let d = -2000; d < streetEnd - 200; d += 820) {
@@ -211,7 +212,7 @@
     const EVB_TOP = -360, EVB_H = 860, EW = 2 * WALL + 200, ek = EW / ex;
     const end = piece('ent-plane ent-end', svg(`0 ${EVB_TOP} ${ex} ${EVB_H}`, eb), { x: -EW / 2, y: -(K.BASE - EVB_TOP) * ek, w: EW, h: EVB_H * ek, z: streetEnd }, { s0: -1e9, s1: 1e9 });
 
-    let cam = stops.length ? stops[0].at - 900 : -400, target = cam, yaw = 0, yawTarget = 0;
+    let cam = stops.length ? stops[0].at - 900 : -400, yaw = 0;
 
     /* ---------- street performers, standing on the pavement ---------- */
     if (TH.crowdKit && stops.length > 3) {
@@ -246,6 +247,9 @@
       g.p.box = { x: -w / 2, y: -h, w, h, z: 0, person: true };
       g.p.node.innerHTML = `<svg viewBox="${shape.minX} ${shape.top} ${shape.maxX - shape.minX} ${shape.bottom - shape.top}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g class="figure">${shape.svg}</g></svg>`;
       Object.assign(g.p.node.style, { left: u(g.p.box.x), top: u(g.p.box.y), width: u(w), height: u(h) });
+      // the Morges.info board and balloon lead to the site's own pages
+      const link = (text.links || {})[g.type];
+      if (link) g.p.node.dataset.link = link;
     }
     // a calm pace; people come from the far end towards the walker, or overtake them and walk ahead
     function respawn(g, r, first) {
@@ -260,8 +264,7 @@
     const walkRng = TH.crowdKit ? TH.crowdKit.rng(4242) : Math.random;
 
     /* ---------- the camera ---------- */
-    let focus = -1, lastMove = 0, W = 0, H = 0, horizon = 0;
-    const camMin = -600, camMax = stops.length ? stops[stops.length - 1].at + 300 : 0;
+    let focus = -1, W = 0, H = 0, horizon = 0, glide = null, drawn = '';
 
     function fit() {
       W = root.clientWidth; H = root.clientHeight;
@@ -282,12 +285,14 @@
         } else if (!p.box.person) place(p);
         else Object.assign(p.node.style, { left: u(p.box.x), top: u(p.box.y), width: u(p.box.w), height: u(p.box.h) });
       });
+      drawn = '';
       return true;
     }
 
     /* The display windows: the business's own photos (those of its page, published with its agreement),
-       framed and standing in the window. Filled only when the walker comes near; one frame changes
-       every few seconds, gently. */
+       framed and standing in the window. Filled only when the walker comes near; while the walker stands
+       before a shop, one of its frames changes every few seconds, gently (only that one: any change in a
+       house drawing has it painted again). */
     function fillWindow(st) {
       st.filled = true;
       const g = st.house.node.querySelector('.vit');
@@ -308,16 +313,14 @@
     }
     let turn = 0;
     const carousel = reduceMotion.matches ? 0 : setInterval(() => {
-      if (document.hidden) return;
-      turn++;
-      stops.forEach((st) => {
-        if (!st.frames || !st.frames.length || Math.abs(st.mid - cam) > 4500) return;
-        const fr = st.frames[turn % st.frames.length];
-        fr.imgs[fr.at].classList.remove('on');
-        fr.at = (fr.at + 1) % fr.imgs.length;
-        fr.imgs[fr.at].classList.add('on');
-      });
-    }, 1900);
+      if (document.hidden || glide || focus < 0) return;
+      const st = stops[focus];
+      if (!st.frames || !st.frames.length) return;
+      const fr = st.frames[turn++ % st.frames.length];
+      fr.imgs[fr.at].classList.remove('on');
+      fr.at = (fr.at + 1) % fr.imgs.length;
+      fr.imgs[fr.at].classList.add('on');
+    }, 3200);
 
     function cull() {
       stops.forEach((st) => { if (!st.filled && st.mid > cam - 1500 && st.mid < cam + 4200) fillWindow(st); });
@@ -333,20 +336,15 @@
       end.node.style.transform = `translateZ(${u(-ez)})`;
     }
 
+    // the street is moved only when the walker moves or turns
     function render() {
-      world.style.transform = `translateZ(${u(P)}) rotateY(${yaw.toFixed(3)}deg) translateZ(${u(-P)}) translateZ(${u(cam)})`;
+      const tf = `translateZ(${u(P)}) rotateY(${yaw.toFixed(2)}deg) translateZ(${u(-P)}) translateZ(${u(cam)})`;
+      if (tf === drawn) return;
+      drawn = tf;
+      world.style.transform = tf;
       cull();
     }
 
-    function nearest() {
-      // the shop just ahead of the walker
-      let best = -1, bd = Infinity;
-      stops.forEach((st, i) => {
-        const d = Math.abs(st.at - cam);
-        if (d < bd) { bd = d; best = i; }
-      });
-      return bd < 900 ? best : -1;
-    }
     function setFocus(i) {
       if (i === focus) return;
       if (focus >= 0) stops[focus].house.node.classList.remove('is-focus'), stops[focus].sign.node.classList.remove('is-focus');
@@ -355,68 +353,103 @@
       onFocus(focus >= 0 ? stops[focus].shop : null, focus);
     }
 
+    /* One step = from one shop to the next: a short glide of fixed length, then the walker turns
+       towards the window. Nothing to steer, nothing to stop. */
+    const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     function goTo(i) {
       if (!stops.length) return;
       i = Math.max(0, Math.min(stops.length - 1, i));
-      target = stops[i].at;
-      lastMove = 0;
       setFocus(i);
-      if (reduceMotion.matches) { cam = target; yaw = yawTarget = stops[i].side * 24; render(); }
+      const to = stops[i].at, y1 = stops[i].side * 24;
+      if (reduceMotion.matches) { glide = null; cam = to; yaw = y1; render(); return; }
+      glide = { from: cam, to, y0: yaw, y1, t0: performance.now(), dur: Math.min(1400, 700 + Math.abs(to - cam) * 0.08) };
     }
-    const current = () => (focus >= 0 ? focus : stops.findIndex((st) => st.at > cam - 50));
-    const next = () => goTo(focus >= 0 ? focus + 1 : Math.max(0, stops.findIndex((st) => st.at > cam + 50)));
-    const prev = () => goTo(focus >= 0 ? focus - 1 : Math.max(0, stops.findLastIndex ? stops.findLastIndex((st) => st.at < cam - 50) : 0));
+    const next = () => goTo(focus + 1);
+    const prev = () => goTo(Math.max(0, focus - 1));
 
-    /* ---------- walking: wheel, drag, swipe, keys ---------- */
-    function walk(delta) {
-      target = Math.max(camMin, Math.min(camMax, target + delta));
-      lastMove = performance.now();
-      setFocus(-1);
-    }
+    /* ---------- the controls: wheel, swipe, tap, keys ---------- */
+    // a wheel or trackpad gesture is one step, however long it goes on
+    let gesture = { acc: 0, last: 0, done: false };
     function onWheel(ev) {
       ev.preventDefault();
-      walk((Math.abs(ev.deltaY) > Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX) * (ev.deltaMode === 1 ? 40 : 1.6));
+      const now = performance.now();
+      if (now - gesture.last > 240) gesture = { acc: 0, last: now, done: false };
+      gesture.last = now;
+      if (gesture.done) return;
+      gesture.acc += (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX) * (ev.deltaMode === 1 ? 40 : 1);
+      if (Math.abs(gesture.acc) >= 24) { gesture.done = true; if (gesture.acc > 0) next(); else prev(); }
     }
-    let drag = null;
+    // a swipe to the left or upwards goes on to the next shop; a tap on a shop (its window, its door, its
+    // sign) goes in; a tap on the Morges.info board or balloon goes to the site's page
+    let press = null;
     function onDown(ev) {
       if (ev.button > 0) return;
-      drag = { x: ev.clientX, y: ev.clientY, moved: 0, id: ev.pointerId };
+      press = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, swiped: false };
+    }
+    // with a mouse, the hand shows what can be opened
+    let hover = 0;
+    function onHover(ev) {
+      if (press || ev.pointerType !== 'mouse' || hover) return;
+      const { clientX, clientY } = ev;
+      hover = requestAnimationFrame(() => { hover = 0; root.style.cursor = pick(clientX, clientY) ? 'pointer' : ''; });
     }
     function onMove(ev) {
-      if (!drag || ev.pointerId !== drag.id) return;
-      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
-      drag.x = ev.clientX; drag.y = ev.clientY;
-      drag.moved += Math.abs(dx) + Math.abs(dy);
-      if (drag.moved > 8) {
-        if (!drag.captured) { try { root.setPointerCapture(ev.pointerId); } catch { /* not supported */ } drag.captured = true; }
-        // pushing the street away (up or left) walks forward
-        walk((-dy - dx) * (3.2 / Math.max(0.3, U)) * 0.5);
-      }
+      onHover(ev);
+      if (!press || ev.pointerId !== press.id || press.swiped) return;
+      const dx = ev.clientX - press.x, dy = ev.clientY - press.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 44) return;
+      press.swiped = true;
+      const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (d < 0) next(); else prev();
     }
     function onUp(ev) {
-      if (!drag || ev.pointerId !== drag.id) return;
-      const wasDrag = drag.moved > 8;
-      drag = null;
-      if (wasDrag) return;
-      const hit = ev.target.closest && ev.target.closest('[data-shop]');
-      if (!hit) return;
-      const i = Number(hit.dataset.shop);
-      if (i === focus && Math.abs(cam - stops[i].at) < 120) onOpen(stops[i].shop);
-      else goTo(i);
+      if (!press || ev.pointerId !== press.id) return;
+      const tap = !press.swiped && Math.hypot(ev.clientX - press.x, ev.clientY - press.y) < 12;
+      press = null;
+      if (!tap) return;
+      const hit = pick(ev.clientX, ev.clientY);
+      if (hit && hit.link) onLink(hit.link);
+      else if (hit) onOpen(stops[hit.shop].shop);
+    }
+    /* What is under the finger. Browsers find planes in depth unreliably, so the street does it itself:
+       the board, the balloon and the hanging signs face the walker (their boxes on screen are enough);
+       for the houses, a ray from the eye through the point meets the left or the right row of facades. */
+    function pick(cx, cy) {
+      const inBox = (node) => { const b = node.getBoundingClientRect(); return cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom; };
+      for (const g of people) if (g.p.node.dataset.link && g.d > cam && inBox(g.p.node)) return { link: g.p.node.dataset.link };
+      for (const st of stops) if (st.sign.shown && st.sign.box.z > cam && inBox(st.sign.node)) return { shop: st.index };
+      const rb = root.getBoundingClientRect();
+      const a = (yaw * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
+      // from the camera's space back to the street's (the inverse of render()'s transform)
+      const back = (x, y, z) => ({ x: c * x - sn * (z - P), y, z: sn * x + c * (z - P) + P - cam });
+      const E = back(0, -EYE, P), Q = back((cx - rb.left - W / 2) / U, (cy - rb.top - horizon) / U - EYE, 0);
+      let best = null;
+      [-WALL, WALL].forEach((xw, si) => {
+        const t = (xw - E.x) / (Q.x - E.x);
+        if (!(t > 0) || (best && t > best.t)) return;
+        const y = E.y + t * (Q.y - E.y), sAt = -(E.z + t * (Q.z - E.z));
+        if (y > 0) return; // the pavement
+        const p = side[si].list.find((h) => h.shown && h.box.z <= sAt && h.s1 >= sAt && y >= -h.box.h);
+        best = { t, p };
+      });
+      return best && best.p && best.p.node.dataset.shop ? { shop: Number(best.p.node.dataset.shop) } : null;
     }
     function onKey(ev) {
       if (ev.target.closest('input,textarea,select')) return;
       const k = ev.key;
-      if (k === 'ArrowRight' || k === 'ArrowUp' || k === 'PageDown') { ev.preventDefault(); next(); }
+      if ((k === ' ' || k === 'Enter') && ev.target.closest('a,button')) return; // their own action
+      if (k === 'ArrowRight' || k === 'ArrowUp' || k === 'PageDown' || k === ' ') { ev.preventDefault(); next(); }
       else if (k === 'ArrowLeft' || k === 'ArrowDown' || k === 'PageUp') { ev.preventDefault(); prev(); }
       else if (k === 'Home') { ev.preventDefault(); goTo(0); }
       else if (k === 'End') { ev.preventDefault(); goTo(stops.length - 1); }
+      else if (k === 'Enter' && focus >= 0) { ev.preventDefault(); onOpen(stops[focus].shop); }
     }
+    const cancel = () => { press = null; };
     root.addEventListener('wheel', onWheel, { passive: false });
     root.addEventListener('pointerdown', onDown);
     root.addEventListener('pointermove', onMove);
     root.addEventListener('pointerup', onUp);
-    root.addEventListener('pointercancel', () => { drag = null; });
+    root.addEventListener('pointercancel', cancel);
     root.addEventListener('keydown', onKey);
 
     /* ---------- the walk itself ---------- */
@@ -428,24 +461,20 @@
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (visible && !document.hidden) {
-        // stopped walking: step to the nearest shop and turn towards it
-        if (focus < 0 && lastMove && now - lastMove > 650) {
-          lastMove = 0;
-          const i = nearest();
-          if (i >= 0) goTo(i);
+        if (glide) {
+          const x = Math.min(1, (now - glide.t0) / glide.dur), k = ease(x);
+          cam = glide.from + (glide.to - glide.from) * k;
+          yaw = glide.y0 + (glide.y1 - glide.y0) * k;
+          if (x >= 1) glide = null;
+          render();
         }
-        yawTarget = focus >= 0 && Math.abs(cam - stops[focus].at) < 400 ? stops[focus].side * 24 : 0;
-        const k = reduceMotion.matches ? 1 : 1 - Math.exp(-dt * 3.2);
-        cam += (target - cam) * k;
-        yaw += (yawTarget - yaw) * (reduceMotion.matches ? 1 : 1 - Math.exp(-dt * 2.6));
         if (!reduceMotion.matches) {
           people.forEach((g) => {
             g.d += g.v * dt;
-            if (g.d < cam - 1150 || g.d > cam + 6600) respawn(g, walkRng, false);
+            if (g.d < cam - 1150 || g.d > cam + VIEW) respawn(g, walkRng, false);
             g.p.node.style.transform = `translate3d(${u(g.x)},0,${u(-g.d)})`;
           });
         }
-        render();
       }
       requestAnimationFrame(tick);
     }
@@ -460,12 +489,17 @@
 
     function destroy() {
       alive = false;
+      cancelAnimationFrame(hover);
       clearInterval(carousel);
       if (resize) resize.disconnect();
       if (seen) seen.disconnect();
       root.removeEventListener('wheel', onWheel);
+      root.removeEventListener('pointerdown', onDown);
+      root.removeEventListener('pointermove', onMove);
+      root.removeEventListener('pointerup', onUp);
+      root.removeEventListener('pointercancel', cancel);
       root.removeEventListener('keydown', onKey);
     }
-    return { next, prev, goTo, destroy, get index() { return current(); }, count: stops.length };
+    return { next, prev, goTo, destroy, get index() { return focus; }, count: stops.length };
   };
 })();

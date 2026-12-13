@@ -508,25 +508,32 @@ async function startPromenade() {
   const help = root.querySelector('.prom-help');
   const ui = document.getElementById('prom-ui');
   const walkText = card.innerHTML;
+  const jump = document.getElementById('prom-jump');
+  const lang = getLang();
   const show = (shop, i) => {
     card.innerHTML = shop
       ? `<p class="prom-card-type">${escapeHtml(t('promenade.count', { n: i + 1, total: shops.length }))} · ${escapeHtml(shop.type)}</p><p class="prom-card-name">${escapeHtml(shop.name)}</p><a class="btn prom-card-go" href="${escapeHtml(shop.href)}">${escapeHtml(t('promenade.discover'))}<span aria-hidden="true"> →</span></a>`
       : walkText;
     card.classList.toggle('is-shop', Boolean(shop));
+    if (shop) jump.value = String(i);
   };
   promenade = TH.mountPromenade({
     root,
     stage: document.getElementById('prom-stage'),
     shops,
-    text: { temple: t('market.temple'), townHall: t('market.townHall'), board: t('promenade.board') },
+    text: { temple: t('market.temple'), townHall: t('market.townHall'), board: t('promenade.board'),
+      // the Morges.info board announces the agenda; the balloon, the site itself
+      links: { board: `${pageHref('life', lang)}#life-agenda`, balloon: pageHref('home', lang) } },
     onFocus: show,
     onOpen: (shop) => { window.location.href = shop.href; },
+    onLink: (href) => { window.location.href = href; },
   });
   if (!promenade) return;
   // the help goes away once the visitor has walked a little
   let helpTimer = 0;
   const hideHelp = () => { clearTimeout(helpTimer); helpTimer = setTimeout(() => help.classList.add('is-gone'), 2500); };
   ['wheel', 'pointerdown', 'keydown'].forEach((type) => root.addEventListener(type, hideHelp, { once: true, passive: true }));
+  setTimeout(() => help.classList.add('is-gone'), 9000);
   const open = (on) => {
     root.classList.toggle('is-open', on);
     document.documentElement.classList.toggle('prom-locked', on);
@@ -540,6 +547,10 @@ async function startPromenade() {
   document.getElementById('prom-exit').addEventListener('click', () => open(false));
   document.getElementById('prom-prev').addEventListener('click', () => promenade.prev());
   document.getElementById('prom-next').addEventListener('click', () => promenade.next());
+  jump.addEventListener('change', () => {
+    promenade.goTo(Number(jump.value));
+    root.focus({ preventScroll: true });
+  });
   root.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && root.classList.contains('is-open')) open(false); });
   // the controls sit above the street: touching them must not walk
   ui.addEventListener('pointerdown', (ev) => ev.stopPropagation());

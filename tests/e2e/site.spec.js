@@ -778,6 +778,16 @@ test('Grand-Rue walk: the businesses page invites in; walk from shop to shop and
   await expect(card.locator('.prom-card-name')).toHaveText(second);
   await page.keyboard.press('ArrowLeft');
   await expect(card.locator('.prom-card-name')).toHaveText(first);
+  // one wheel gesture is one step; the list at the top goes straight to any shop
+  await page.mouse.move(640, 300);
+  await page.mouse.wheel(0, 120);
+  await expect(card.locator('.prom-card-name')).toHaveText(second);
+  const fifth = (await list.nth(4).locator('strong').textContent()).trim();
+  await page.locator('#prom-jump').selectOption('4');
+  await expect(card.locator('.prom-card-name')).toHaveText(fifth);
+  // the Morges.info board leads to the agenda, the balloon to the site
+  await expect(page.locator('#promenade .prom-walker[data-link$="#life-agenda"]')).toHaveCount(1);
+  await expect(page.locator('#promenade .prom-walker[data-link="/"]')).toHaveCount(1);
   // Escape leaves the street, Enter comes back
   await page.keyboard.press('Escape');
   await expect(page.locator('#promenade')).not.toHaveClass(/is-open/);
@@ -798,6 +808,21 @@ test('Grand-Rue walk in Italian, on a phone width', async ({ page }) => {
   await expect(page.locator('#prom-exit')).toContainText(it.promenade.exit);
   const box = await page.locator('#promenade').boundingBox();
   expect(box.width).toBe(390);
+  // a swipe to the left goes on to the next shop
+  const card = page.locator('#prom-card .prom-card-name');
+  const second = (await page.locator('.prom-list a').nth(1).locator('strong').textContent()).trim();
+  await page.mouse.move(300, 380);
+  await page.mouse.down();
+  await page.mouse.move(200, 385, { steps: 4 });
+  await page.mouse.up();
+  await expect(card).toHaveText(second);
+  // touching its hanging sign goes into the shop
+  const href = await page.locator('.prom-list a').nth(1).getAttribute('href');
+  await page.waitForTimeout(1600);
+  await page.locator('#promenade .prom-sign.is-focus').click();
+  await expect(page).toHaveURL(new RegExp(`${href.replace('?', '\\?')}$`));
+  await page.goBack();
+  await page.locator('#prom-enter').click();
   await page.locator('#prom-exit').click();
   await expect(page.locator('#promenade')).not.toHaveClass(/is-open/);
 });
