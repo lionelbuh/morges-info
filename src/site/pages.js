@@ -23,6 +23,7 @@ import { publishedViewpoints, getViewpoint } from '../data/viewpoints.js';
 import { DISCOVER_THEMES } from '../data/discover.js';
 import { renderAdvent, adventHomeBanner } from './advent.js';
 import { renderMarket, marketTeaser } from './market.js';
+import { renderGrandRue, grandRueTeaser } from './grandrue.js';
 import { marketStalls } from '../data/market.js';
 import { viewpointBody, viewpointCard, viewpointKind, placePhotosBlock, homePhotoCard } from './photos.js';
 import {
@@ -230,6 +231,7 @@ function renderBusinesses({ today } = {}) {
   const criteria = ['local', 'independent', 'verified', 'free'].map((k) => `<li>${e(t(`businesses.criteria.${k}`))}</li>`).join('');
   return `${selection.map((b) => jsonLd(businessSchema(b))).join('')}
   ${pageIntro(t('home.businessesTitle'), t('businesses.intro'))}
+  ${selection.length ? grandRueTeaser() : ''}
   ${
     selection.length
       ? `<section class="section">
@@ -670,6 +672,7 @@ function renderNotFound() {
 const RENDERERS = {
   home: renderHome,
   businesses: renderBusinesses,
+  grandrue: renderGrandRue,
   history: renderHistory,
   life: renderLife,
   stories: renderStories,

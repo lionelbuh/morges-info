@@ -14,6 +14,8 @@ import { ADVENT_DOORS, isOpenable } from '../data/advent.js';
 import { todayInMorges } from '../data/events.js';
 import { adventDoorContent, adventLockedMessage } from './advent.js';
 import { chaletInside } from './market.js';
+import { streetShops } from './grandrue.js';
+import { escapeHtml } from '../ui/dom.js';
 import { marketStalls, stallRecord } from '../data/market.js';
 
 const pageId = document.body.dataset.page;
@@ -490,10 +492,68 @@ function startMarketPreview() {
   seen.observe(frame);
 }
 
+/**
+ * "Promenez-vous dans la Grand-Rue": the street is drawn behind the invitation; "Entrer" opens it on the
+ * whole screen, where the walker moves along and stops in front of the shops. A shop leads to its page.
+ */
+let promenade = null;
+async function startPromenade() {
+  const root = document.getElementById('promenade');
+  if (!root) return;
+  const TH = await loadMarket();
+  if (!root.isConnected) return; // the page changed meanwhile
+  TH.TEXT = marketText();
+  const shops = streetShops();
+  const card = document.getElementById('prom-card');
+  const help = root.querySelector('.prom-help');
+  const ui = document.getElementById('prom-ui');
+  const walkText = card.innerHTML;
+  const show = (shop, i) => {
+    card.innerHTML = shop
+      ? `<p class="prom-card-type">${escapeHtml(t('promenade.count', { n: i + 1, total: shops.length }))} · ${escapeHtml(shop.type)}</p><p class="prom-card-name">${escapeHtml(shop.name)}</p><a class="btn prom-card-go" href="${escapeHtml(shop.href)}">${escapeHtml(t('promenade.discover'))}<span aria-hidden="true"> →</span></a>`
+      : walkText;
+    card.classList.toggle('is-shop', Boolean(shop));
+  };
+  promenade = TH.mountPromenade({
+    root,
+    stage: document.getElementById('prom-stage'),
+    shops,
+    text: { temple: t('market.temple'), townHall: t('market.townHall') },
+    onFocus: show,
+    onOpen: (shop) => { window.location.href = shop.href; },
+  });
+  if (!promenade) return;
+  // the help goes away once the visitor has walked a little
+  let helpTimer = 0;
+  const hideHelp = () => { clearTimeout(helpTimer); helpTimer = setTimeout(() => help.classList.add('is-gone'), 2500); };
+  ['wheel', 'pointerdown', 'keydown'].forEach((type) => root.addEventListener(type, hideHelp, { once: true, passive: true }));
+  const open = (on) => {
+    root.classList.toggle('is-open', on);
+    document.documentElement.classList.toggle('prom-locked', on);
+    ui.hidden = !on;
+    if (on) {
+      root.focus({ preventScroll: true });
+      if (promenade.index < 0 || !card.classList.contains('is-shop')) promenade.goTo(0);
+    } else document.getElementById('prom-enter').focus({ preventScroll: true });
+  };
+  document.getElementById('prom-enter').addEventListener('click', () => open(true));
+  document.getElementById('prom-exit').addEventListener('click', () => open(false));
+  document.getElementById('prom-prev').addEventListener('click', () => promenade.prev());
+  document.getElementById('prom-next').addEventListener('click', () => promenade.next());
+  root.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && root.classList.contains('is-open')) open(false); });
+  // the controls sit above the street: touching them must not walk
+  ui.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+}
+
 function render() {
   if (previewObserver) previewObserver.disconnect();
   clearInterval(photoTimer);
   clearInterval(pairTimer);
+  if (promenade) {
+    promenade.destroy();
+    promenade = null;
+    document.documentElement.classList.remove('prom-locked');
+  }
   if (preview) {
     preview.destroy();
     preview = null;
@@ -508,6 +568,7 @@ function render() {
   if (pageId === 'photos') startPhotoPairs();
   if (pageId === 'advent') startAdvent();
   if (pageId === 'market') startMarket();
+  if (pageId === 'grandrue') startPromenade().catch(() => {});
   if (pageId === 'home') startMarketPreview();
   if (pageId === 'legal') syncAnalyticsControl();
   const filters = document.querySelector('.biz-filters');

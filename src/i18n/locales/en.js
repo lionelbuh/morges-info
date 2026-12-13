@@ -80,6 +80,7 @@ export default {
     home: 'Morges.info home',
   },
   nav: {
+    grandrue: 'The Grand-Rue',
     market: 'The market',
     advent: 'Advent calendar',
     discover: 'Discover Morges',
@@ -98,6 +99,10 @@ export default {
     us: 'About us',
   },
   pages: {
+    grandrue: {
+      title: 'Take a stroll down the Grand-Rue of Morges: a virtual walk past its shops — Morges.info',
+      description: 'A virtual walk down the illustrated Grand-Rue of Morges: stroll between the houses of the old town, stop in front of the shop windows and meet the businesses of Morges.',
+    },
     market: {
       title: 'The Grand-Rue market of Morges: wander from chalet to chalet — Morges.info',
       description: 'The Grand-Rue of Morges, illustrated from the Temple to the Castle, where each business featured on Morges.info has its chalet: photos, description, hours and a link to its profile.',
@@ -305,6 +310,24 @@ export default {
     photoNext: 'Next photo',
     todayTitle: 'On the street today',
     todayText: 'Every business with a chalet on the Grand-Rue today, with its full profile, what it offers and how to reach it.',
+  },
+  promenade: {
+    title: 'Take a stroll down the Grand-Rue',
+    intro: 'Discover the shops of Morges in a new way. Wander down our virtual street, step into the shops and meet the shopkeepers who bring the town centre to life.',
+    enter: 'Enter the Grand-Rue',
+    label: 'The Grand-Rue of Morges, illustrated',
+    exit: 'Leave the street',
+    discover: 'Discover this business',
+    prev: 'Previous business',
+    next: 'Next business',
+    count: '{n} of {total}',
+    help: 'Walk with the mouse wheel, the arrow keys or by swiping. Stop in front of a shop window and tap it to discover the business.',
+    walking: 'Walk down the street and stop in front of a shop window.',
+    listTitle: 'The shops of the Grand-Rue',
+    listText: 'The same street as a list: each name leads to the business’s page.',
+    allLink: 'All businesses, as a list',
+    noscript: 'The illustrated street needs JavaScript; all the businesses are listed below.',
+    note: 'An illustrated street inspired by the old town of Morges: the facades and signs are original drawings, not the businesses’ real shop fronts.',
   },
   advent: {
     title: 'Advent calendar',

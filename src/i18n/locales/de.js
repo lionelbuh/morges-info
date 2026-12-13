@@ -80,6 +80,7 @@ export default {
     home: 'Morges.info Startseite',
   },
   nav: {
+    grandrue: 'Die Grand-Rue',
     market: 'Der Markt',
     advent: 'Adventskalender',
     discover: 'Morges entdecken',
@@ -98,6 +99,10 @@ export default {
     us: 'Über uns',
   },
   pages: {
+    grandrue: {
+      title: 'Bummeln Sie durch die Grand-Rue von Morges: ein virtueller Spaziergang an den Geschäften vorbei — Morges.info',
+      description: 'Ein virtueller Spaziergang durch die gezeichnete Grand-Rue von Morges: zwischen den Häusern der Altstadt flanieren, vor den Schaufenstern stehen bleiben und die Geschäfte von Morges entdecken.',
+    },
     market: {
       title: 'Der Markt in der Grand-Rue von Morges: von Chalet zu Chalet bummeln — Morges.info',
       description: 'Die gezeichnete Grand-Rue von Morges, vom Temple bis zum Schloss, wo jedes auf Morges.info vorgestellte Geschäft sein Chalet hat: Fotos, Beschreibung, Öffnungszeiten und Link zum Profil.',
@@ -305,6 +310,24 @@ export default {
     photoNext: 'Nächstes Foto',
     todayTitle: 'Heute in der Strasse',
     todayText: 'Alle Geschäfte, die heute ein Chalet in der Grand-Rue haben, mit ihrer vollständigen Vorstellung, ihren Angeboten und Kontaktdaten.',
+  },
+  promenade: {
+    title: 'Bummeln Sie durch die Grand-Rue',
+    intro: 'Entdecken Sie die Geschäfte von Morges einmal anders. Spazieren Sie durch unsere virtuelle Strasse, treten Sie in die Läden ein und lernen Sie die Geschäftsleute kennen, die die Innenstadt beleben.',
+    enter: 'Die Grand-Rue betreten',
+    label: 'Die Grand-Rue von Morges, gezeichnet',
+    exit: 'Strasse verlassen',
+    discover: 'Dieses Geschäft entdecken',
+    prev: 'Vorheriges Geschäft',
+    next: 'Nächstes Geschäft',
+    count: '{n} von {total}',
+    help: 'Gehen Sie mit dem Mausrad, den Pfeiltasten oder durch Wischen. Bleiben Sie vor einem Schaufenster stehen und tippen Sie es an, um das Geschäft zu entdecken.',
+    walking: 'Gehen Sie die Strasse entlang und bleiben Sie vor einem Schaufenster stehen.',
+    listTitle: 'Die Geschäfte der Grand-Rue',
+    listText: 'Dieselbe Strasse als Liste: Jeder Name führt zur Seite des Geschäfts.',
+    allLink: 'Alle Geschäfte als Liste',
+    noscript: 'Die gezeichnete Strasse benötigt JavaScript; alle Geschäfte sind unten aufgeführt.',
+    note: 'Eine gezeichnete Strasse nach dem Vorbild der Altstadt von Morges: Fassaden und Schilder sind eigene Illustrationen, nicht die echten Ladenfronten der Geschäfte.',
   },
   advent: {
     title: 'Adventskalender',

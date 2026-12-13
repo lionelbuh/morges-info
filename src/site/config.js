@@ -46,6 +46,7 @@ export const PAGES = [
   { id: 'map', path: '/carte/', nav: true },
   { id: 'market', path: '/marche/', nav: true },
   { id: 'businesses', path: '/commerces/', nav: false },
+  { id: 'grandrue', path: '/grand-rue/', nav: false },
   { id: 'history', path: '/histoire/', nav: true },
   { id: 'life', path: '/vie-locale/', nav: true },
   { id: 'stories', path: '/recits/', nav: true },
