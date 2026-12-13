@@ -47,7 +47,7 @@
   TH.mountPromenade = function mountPromenade({ root, stage, shops = [], text = {}, onFocus = () => {}, onOpen = () => {} } = {}) {
     if (!root || !stage || !TH.SCENE_KIT) return null;
     const K = TH.SCENE_KIT;
-    const { n, rect, line, ell } = K;
+    const { n, rect, line, ell, circ } = K;
     const S = K.SHUTTERS;
     let U = 0.5; // CSS px per street unit, set by fit()
     const u = (v) => Math.round(v * U * 100) / 100 + 'px';
@@ -88,7 +88,7 @@
     function house(sideIndex, w, o, shopIndex = -1) {
       const row = side[sideIndex];
       K.resetLights();
-      const body = (o.kind === 'hall' ? K.hotelDeVille(0, w, { name: text.townHall }) : K.grandRueHouse(0, w, o)) + rect(0, K.BASE, w, 20, 'class="promenade"');
+      const body = (o.kind === 'hall' ? K.hotelDeVille(0, w, { name: text.townHall }) : K.grandRueHouse(0, w, o)) + (o.shop ? shopFront(w, o) : '') + rect(0, K.BASE, w, 20, 'class="promenade"');
       const len = w * 2, h = VB_H * 2, s0 = row.s;
       const left = sideIndex === 0;
       const box = left
@@ -98,6 +98,27 @@
       row.s += len;
       row.list.push(p);
       return { s0, s1: s0 + len };
+    }
+    /* A shop on the ground floor: a large display window (the business's own photos come and go in it,
+       see fillWindow), a door, an awning in its colour and its name painted above. */
+    const SHOP_H = 118, WIN_TOP = 30, WIN_BOTTOM = 20;
+    function shopFront(w, o) {
+      const top = K.BASE - SHOP_H, b = o.shop;
+      const wx = 16, ww = w - 100, wy = top + WIN_TOP, wh = SHOP_H - WIN_TOP - WIN_BOTTOM;
+      let f = rect(0, top - 10, w, SHOP_H + 10, `fill="${K.shade(o.color, -0.1)}"`);
+      f += rect(0, top - 10, w, 10, `fill="${K.MOLASSE}"`);
+      f += rect(wx - 6, wy - 6, ww + 12, wh + 12, `fill="${K.MOLASSE}"`);
+      f += rect(wx, wy, ww, wh, 'fill="#3a4448"');
+      f += `<g class="vit" data-x="${wx}" data-y="${wy}" data-w="${ww}" data-h="${wh}"></g>`;
+      f += `<path d="M${wx + 10},${wy + wh} L${n(wx + ww * 0.42)},${wy} H${n(wx + ww * 0.52)} L${wx + 34},${wy + wh} Z" fill="#fff" opacity=".1"/>`;
+      f += rect(wx - 6, K.BASE - WIN_BOTTOM, ww + 12, WIN_BOTTOM, `fill="${K.shade(o.color, -0.28)}"`);
+      const dx = w - 72;
+      f += rect(dx - 6, top + 18, 60, SHOP_H - 18, `fill="${K.MOLASSE}"`);
+      f += rect(dx, top + 24, 48, SHOP_H - 24, `fill="${K.shade(b.color, -0.35)}"`);
+      f += rect(dx + 8, top + 32, 32, 40, 'fill="#3a4448"') + circ(dx + 40, top + 84, 2.6, 'fill="#e9c46a"');
+      f += K.canvasAwning(8, top + 2, w - 16, [b.color, '#f4efe4']);
+      f += K.signBand(n(w * 0.1), top - 50, n(w * 0.8), 30, esc(b.name.toUpperCase()), '#efe3c8', '#3b2f25');
+      return f;
     }
     const filler = (sideIndex, i) => {
       const hsh = hash(`${sideIndex}-${i}`);
@@ -119,7 +140,7 @@
       const w = 330 + (hsh % 3) * 16;
       const { s0, s1 } = house(si, w, {
         color: COLORS[hsh % COLORS.length], floors: 3 + (hsh % 2), shutter: S[hsh % S.length],
-        awning: [b.color, '#f4efe4'], trade: esc(b.name.toUpperCase()),
+        shop: b,
       }, i);
       // the hanging sign, square to the street, near the shop's door
       const sz = s0 + 90, left = si === 0;
@@ -190,23 +211,55 @@
     const EVB_TOP = -360, EVB_H = 860, EW = 2 * WALL + 200, ek = EW / ex;
     const end = piece('ent-plane ent-end', svg(`0 ${EVB_TOP} ${ex} ${EVB_H}`, eb), { x: -EW / 2, y: -(K.BASE - EVB_TOP) * ek, w: EW, h: EVB_H * ek, z: streetEnd }, { s0: -1e9, s1: 1e9 });
 
-    /* ---------- strollers ---------- */
-    const people = [];
-    if (TH.crowdKit) {
-      const C = TH.crowdKit, r = C.rng(1291);
-      ['couple', 'single', 'family', 'single', 'couple', 'grand', 'dog', 'single'].forEach((type) => {
-        const shape = C.makeGroup(type, r), PS = 1.6;
+    let cam = stops.length ? stops[0].at - 900 : -400, target = cam, yaw = 0, yawTarget = 0;
+
+    /* ---------- street performers, standing on the pavement ---------- */
+    if (TH.crowdKit && stops.length > 3) {
+      const C = TH.crowdKit, r = C.rng(77);
+      [['band', 3, -1], ['juggler', 7, 1], ['bubbles', 11, -1]].forEach(([kind, at, sd]) => {
+        if (!stops[at]) return;
+        const shape = C.performerShape(kind, r), PS = 1.6;
         const w = (shape.maxX - shape.minX) * PS, h = (shape.bottom - shape.top) * PS;
-        const p = piece('ent-person walker walking', `<svg viewBox="${shape.minX} ${shape.top} ${shape.maxX - shape.minX} ${shape.bottom - shape.top}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g class="figure">${shape.svg}</g></svg>`,
-          { x: -w / 2, y: -h, w, h, z: 0, person: true }, { s0: -1e9, s1: 1e9 });
-        const g = { p, d: 400 + r() * 5000, x: -300 + r() * 600, vd: (r() < 0.5 ? 1 : -1) * (100 + r() * 60), vx: (r() < 0.5 ? -1 : 1) * (10 + r() * 14) };
-        p.node.classList.toggle('walker--left', g.vx < 0);
-        people.push(g);
+        const z = stops[at].mid - 380;
+        piece('ent-person prom-performer', `<svg viewBox="${shape.minX} ${shape.top} ${shape.maxX - shape.minX} ${shape.bottom - shape.top}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${shape.svg}</svg>`,
+          { x: sd * (WALL - 230) - w / 2, y: -h, w, h, z }, { s0: z, s1: z + 10 });
       });
     }
 
+    /* ---------- passers-by, seen from the front when they come towards you, from behind when they walk ahead ---------- */
+    const people = [];
+    const WK = TH.walkerKit;
+    if (TH.crowdKit && WK) {
+      const C = TH.crowdKit, r = C.rng(1291);
+      const types = ['couple', 'single', 'family', 'grand', 'dog', 'single', 'board', 'balloon'];
+      types.forEach((type, i) => {
+        const p = piece('ent-person walker prom-walker', '', { x: 0, y: 0, w: 1, h: 1, z: 0, person: true }, { s0: -1e9, s1: 1e9 });
+        const g = { p, type, seed: 100 + i * 37, d: 0, x: 0, v: 0, facing: '' };
+        respawn(g, r, true);
+        people.push(g);
+      });
+    }
+    function build(g) {
+      const r = TH.crowdKit.rng(g.seed);
+      const shape = g.type === 'board' ? WK.boardCarrier(text.board || '', r, g.facing) : g.type === 'balloon' ? WK.balloonKid(r, g.facing) : WK.group(g.type, r, g.facing);
+      const PS = 1.45, w = (shape.maxX - shape.minX) * PS, h = (shape.bottom - shape.top) * PS;
+      g.p.box = { x: -w / 2, y: -h, w, h, z: 0, person: true };
+      g.p.node.innerHTML = `<svg viewBox="${shape.minX} ${shape.top} ${shape.maxX - shape.minX} ${shape.bottom - shape.top}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g class="figure">${shape.svg}</g></svg>`;
+      Object.assign(g.p.node.style, { left: u(g.p.box.x), top: u(g.p.box.y), width: u(w), height: u(h) });
+    }
+    // a calm pace; people come from the far end towards the walker, or overtake them and walk ahead
+    function respawn(g, r, first) {
+      const towards = r() < 0.7;
+      const speed = (g.type === 'board' || g.type === 'balloon' ? 42 : 50) + r() * 22;
+      g.v = towards ? -speed : speed;
+      g.d = first ? cam - 300 + r() * 6000 : towards ? cam + 4200 + r() * 1800 : cam - 1250;
+      g.x = (r() < 0.5 ? -1 : 1) * (190 + r() * 260);
+      const facing = towards ? 'front' : 'back';
+      if (facing !== g.facing) { g.facing = facing; build(g); }
+    }
+    const walkRng = TH.crowdKit ? TH.crowdKit.rng(4242) : Math.random;
+
     /* ---------- the camera ---------- */
-    let cam = stops.length ? stops[0].at - 900 : -400, target = cam, yaw = 0, yawTarget = 0;
     let focus = -1, lastMove = 0, W = 0, H = 0, horizon = 0;
     const camMin = -600, camMax = stops.length ? stops[stops.length - 1].at + 300 : 0;
 
@@ -232,7 +285,42 @@
       return true;
     }
 
+    /* The display windows: the business's own photos (those of its page, published with its agreement),
+       framed and standing in the window. Filled only when the walker comes near; one frame changes
+       every few seconds, gently. */
+    function fillWindow(st) {
+      st.filled = true;
+      const g = st.house.node.querySelector('.vit');
+      const photos = st.shop.photos || [];
+      if (!g || !photos.length) return;
+      const X = +g.dataset.x, Y = +g.dataset.y, Wd = +g.dataset.w, Hd = +g.dataset.h;
+      const F = Math.min(3, photos.length), gap = 8, fw = (Wd - gap * (F + 1)) / F, fh = Hd - 10;
+      let out = `<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" fill="#f2c879" opacity=".18"/>`;
+      st.frames = [];
+      for (let j = 0; j < F; j++) {
+        const fx = X + gap + j * (fw + gap), fy = Y + 6;
+        out += rect(n(fx), fy, n(fw), fh, 'fill="#fbf6ea" stroke="#5e4430" stroke-width="1.4"');
+        const list = photos.length > F ? photos.map((_, m) => photos[(j + m) % photos.length]) : [photos[j]];
+        out += `<g class="vit-frame">${list.map((src, m) => `<image class="vit-img${m === 0 ? ' on' : ''}" href="${esc(src)}" x="${n(fx + 3.5)}" y="${fy + 3.5}" width="${n(fw - 7)}" height="${fh - 7}" preserveAspectRatio="xMidYMid slice"/>`).join('')}</g>`;
+      }
+      g.innerHTML = out;
+      if (photos.length > F) st.frames = [...g.querySelectorAll('.vit-frame')].map((el) => ({ imgs: el.querySelectorAll('.vit-img'), at: 0 }));
+    }
+    let turn = 0;
+    const carousel = reduceMotion.matches ? 0 : setInterval(() => {
+      if (document.hidden) return;
+      turn++;
+      stops.forEach((st) => {
+        if (!st.frames || !st.frames.length || Math.abs(st.mid - cam) > 4500) return;
+        const fr = st.frames[turn % st.frames.length];
+        fr.imgs[fr.at].classList.remove('on');
+        fr.at = (fr.at + 1) % fr.imgs.length;
+        fr.imgs[fr.at].classList.add('on');
+      });
+    }, 1900);
+
     function cull() {
+      stops.forEach((st) => { if (!st.filled && st.mid > cam - 1500 && st.mid < cam + 4200) fillWindow(st); });
       pieces.forEach((p) => {
         const show = p.s1 > cam - BEHIND && p.s0 < cam + VIEW;
         if (show !== p.shown) {
@@ -352,11 +440,8 @@
         yaw += (yawTarget - yaw) * (reduceMotion.matches ? 1 : 1 - Math.exp(-dt * 2.6));
         if (!reduceMotion.matches) {
           people.forEach((g) => {
-            g.d += g.vd * dt;
-            g.x += g.vx * dt;
-            if (Math.abs(g.x) > WALL - 260) { g.vx = -g.vx; g.x = Math.sign(g.x) * (WALL - 260); g.p.node.classList.toggle('walker--left', g.vx < 0); }
-            if (g.d > cam + 6000) g.d = cam + 300;
-            if (g.d < cam + 200) g.d = cam + 5800;
+            g.d += g.v * dt;
+            if (g.d < cam - 1150 || g.d > cam + 6600) respawn(g, walkRng, false);
             g.p.node.style.transform = `translate3d(${u(g.x)},0,${u(-g.d)})`;
           });
         }
@@ -368,13 +453,14 @@
     const resize = window.ResizeObserver ? new ResizeObserver(() => { if (fit()) render(); }) : null;
     if (resize) resize.observe(root);
     fit();
-    people.forEach((g) => { g.p.node.style.transform = `translate3d(${u(g.x)},0,${u(-(cam + 300 + g.d))})`; g.d += cam + 300; });
-    if (reduceMotion.matches) people.forEach((g) => g.p.node.classList.remove('walking'));
+    people.forEach((g) => { g.p.node.style.transform = `translate3d(${u(g.x)},0,${u(-g.d)})`; });
+    if (!reduceMotion.matches) people.forEach((g) => g.p.node.classList.add('walking'));
     render();
     requestAnimationFrame(tick);
 
     function destroy() {
       alive = false;
+      clearInterval(carousel);
       if (resize) resize.disconnect();
       if (seen) seen.disconnect();
       root.removeEventListener('wheel', onWheel);

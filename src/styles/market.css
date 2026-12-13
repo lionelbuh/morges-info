@@ -523,3 +523,34 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 }
 .prom-teaser h2 { margin: 0 0 .3em; }
 .prom-teaser p { margin: 0; max-width: 62ch; }
+
+/* the walk's passers-by (walkers.js): a calm step seen from the front or from behind */
+.prom-walker .fb-l1, .prom-walker .fb-l2, .prom-walker .fb-a1, .prom-walker .fb-a2 { transform-box: fill-box; transform-origin: 50% 0; }
+.prom-walker.walking .fb-l1 { animation: fb-step 1.15s ease-in-out infinite alternate; }
+.prom-walker.walking .fb-l2 { animation: fb-step 1.15s ease-in-out infinite alternate-reverse; }
+.prom-walker.walking .fb-a1 { animation: fb-arm 1.15s ease-in-out infinite alternate; }
+.prom-walker.walking .fb-a2 { animation: fb-arm 1.15s ease-in-out infinite alternate-reverse; }
+.prom-walker.walking .figure { animation: fb-bob .575s ease-in-out infinite alternate; }
+@keyframes fb-step { from { transform: translateY(0) scaleY(1); } to { transform: translateY(-3px) scaleY(.9); } }
+@keyframes fb-arm { from { transform: scaleY(1); } to { transform: scaleY(.86); } }
+@keyframes fb-bob { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
+.fb-tail { transform-box: fill-box; transform-origin: 0 100%; animation: fb-tail .5s ease-in-out infinite alternate; }
+@keyframes fb-tail { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.pw-board { transform-box: fill-box; transform-origin: 50% 100%; animation: pw-sway 2.6s ease-in-out infinite alternate; }
+@keyframes pw-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+.pw-mark { font-family: var(--serif); font-weight: 650; font-size: 30px; fill: #1c1b19; }
+.pw-info { fill: #b3121a; font-style: italic; }
+.pw-text { font-family: var(--sans); font-weight: 700; font-size: 15px; fill: #3b2f25; }
+.pw-balloon { transform-box: fill-box; transform-origin: 50% 100%; animation: pw-float 3.4s ease-in-out infinite alternate; }
+@keyframes pw-float { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-8px) rotate(3deg); } }
+.pw-balls circle, .prom-performer .ad-balls circle { transform-box: view-box; animation: pw-juggle 1.2s linear infinite; }
+.pw-b2, .prom-performer .ad-balls .b2 { animation-delay: -.4s !important; }
+.pw-b3, .prom-performer .ad-balls .b3 { animation-delay: -.8s !important; }
+@keyframes pw-juggle { 0% { transform: translate(0, 0); } 25% { transform: translate(8px, -26px); } 50% { transform: translate(16px, 0); } 75% { transform: translate(8px, 14px); } 100% { transform: translate(0, 0); } }
+.prom-performer { filter: var(--crowd-filter); }
+.prom-performer svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* the photos in the display windows come and go */
+.vit-img { opacity: 0; transition: opacity 1.8s ease; }
+.vit-img.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .prom-walker .figure, .prom-walker g, .pw-board, .pw-balloon, .pw-balls circle, .fb-tail { animation: none !important; } }

@@ -21,6 +21,8 @@ export function streetShops(list = editorialSelection()) {
     type: t(`businesses.categories.${b.category}`),
     href: businessPageHref(b.id, lang),
     color: STALL_COLOURS[b.category] || '#2f5d6e',
+    // its own photos (published on its page with its agreement), shown in its display window
+    photos: (b.photos || []).slice(0, 6).map((photo) => photo.src),
   }));
 }
 

@@ -312,6 +312,7 @@ export default {
     todayText: 'Every business with a chalet on the Grand-Rue today, with its full profile, what it offers and how to reach it.',
   },
   promenade: {
+    board: 'What’s on in Morges',
     title: 'Take a stroll down the Grand-Rue',
     intro: 'Discover the shops of Morges in a new way. Wander down our virtual street, step into the shops and meet the shopkeepers who bring the town centre to life.',
     enter: 'Enter the Grand-Rue',

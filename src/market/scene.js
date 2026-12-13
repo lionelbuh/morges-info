@@ -723,7 +723,7 @@
   /* the pieces the entrance view (src/market/entrance.js) builds its Grand-Rue from */
   TH.SCENE_KIT = {
     BASE, SHUTTERS, n, rect, circ, ell, line, poly,
-    grandRueHouse, temple, hotelDeVille, twinLamp, flag, plaque, fountain, shade,
+    grandRueHouse, temple, hotelDeVille, twinLamp, flag, plaque, fountain, shade, canvasAwning, signBand, MOLASSE,
     resetLights: () => { LIGHTS = []; },
     lights: () => LIGHTS.join('')
   };
