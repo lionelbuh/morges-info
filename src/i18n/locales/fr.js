@@ -80,6 +80,7 @@ export default {
     home: 'Accueil Morges.info',
   },
   nav: {
+    grandrue: 'La Grand-Rue',
     market: 'Le marché',
     advent: 'Calendrier de l’Avent',
     discover: 'Découvrir Morges',
@@ -98,6 +99,10 @@ export default {
     us: 'Qui sommes-nous',
   },
   pages: {
+    grandrue: {
+      title: 'Promenez-vous dans la Grand-Rue de Morges : les commerces en promenade virtuelle — Morges.info',
+      description: 'Une promenade virtuelle dans la Grand-Rue de Morges dessinée : avancez entre les maisons du centre historique, arrêtez-vous devant les vitrines et découvrez les commerçants de Morges.',
+    },
     market: {
       title: 'Le marché de la Grand-Rue de Morges : flânez de chalet en chalet — Morges.info',
       description: 'La Grand-Rue de Morges dessinée, du Temple au Château, où chaque commerce présenté sur Morges.info tient son chalet : photos, présentation, horaires et lien vers sa fiche.',
@@ -305,6 +310,24 @@ export default {
     photoNext: 'Photo suivante',
     todayTitle: 'Dans la rue aujourd’hui',
     todayText: 'Tous les commerces qui tiennent un chalet dans la Grand-Rue aujourd’hui, avec leur présentation complète, leurs prestations et leurs coordonnées.',
+  },
+  promenade: {
+    title: 'Promenez-vous dans la Grand-Rue',
+    intro: 'Découvrez les commerces de Morges autrement. Parcourez notre rue virtuelle, entrez dans les boutiques et partez à la rencontre des commerçants qui font vivre le centre-ville.',
+    enter: 'Entrer dans la Grand-Rue',
+    label: 'La Grand-Rue de Morges, dessinée',
+    exit: 'Quitter la rue',
+    discover: 'Découvrir ce commerce',
+    prev: 'Commerce précédent',
+    next: 'Commerce suivant',
+    count: '{n} sur {total}',
+    help: 'Avancez avec la molette, les flèches ou en glissant le doigt. Arrêtez-vous devant une vitrine : touchez-la pour découvrir le commerce.',
+    walking: 'Avancez dans la rue et arrêtez-vous devant une vitrine.',
+    listTitle: 'Les commerces de la Grand-Rue',
+    listText: 'La même rue, sous forme de liste : chaque nom mène à la fiche du commerce.',
+    allLink: 'Tous les commerces, en liste',
+    noscript: 'La rue dessinée a besoin de JavaScript ; tous les commerces sont listés ci-dessous.',
+    note: 'Une rue dessinée, inspirée du centre historique de Morges : les façades et les enseignes sont des illustrations originales, pas les vraies devantures des commerces.',
   },
   advent: {
     title: 'Calendrier de l’Avent',

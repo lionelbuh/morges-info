@@ -80,6 +80,7 @@ export default {
     home: 'Pagina iniziale di Morges.info',
   },
   nav: {
+    grandrue: 'La Grand-Rue',
     market: 'Il mercato',
     advent: 'Calendario dell’Avvento',
     discover: 'Scoprire Morges',
@@ -98,6 +99,10 @@ export default {
     us: 'Chi siamo',
   },
   pages: {
+    grandrue: {
+      title: 'Passeggiate nella Grand-Rue di Morges: una visita virtuale ai suoi negozi — Morges.info',
+      description: 'Una passeggiata virtuale nella Grand-Rue di Morges illustrata: camminate tra le case del centro storico, fermatevi davanti alle vetrine e scoprite i commercianti di Morges.',
+    },
     market: {
       title: 'Il mercato della Grand-Rue di Morges: da uno chalet all’altro — Morges.info',
       description: 'La Grand-Rue di Morges disegnata, dal Tempio al Castello, dove ogni attività presentata su Morges.info ha il suo chalet: foto, presentazione, orari e link alla scheda.',
@@ -305,6 +310,24 @@ export default {
     photoNext: 'Foto successiva',
     todayTitle: 'Oggi nella via',
     todayText: 'Tutte le attività che oggi hanno uno chalet nella Grand-Rue, con la loro presentazione completa, le prestazioni e i contatti.',
+  },
+  promenade: {
+    title: 'Passeggiate nella Grand-Rue',
+    intro: 'Scoprite i negozi di Morges in un modo nuovo. Percorrete la nostra via virtuale, entrate nelle botteghe e incontrate i commercianti che animano il centro città.',
+    enter: 'Entrare nella Grand-Rue',
+    label: 'La Grand-Rue di Morges, illustrata',
+    exit: 'Lasciare la via',
+    discover: 'Scoprire questo negozio',
+    prev: 'Negozio precedente',
+    next: 'Negozio successivo',
+    count: '{n} di {total}',
+    help: 'Avanzate con la rotellina, le frecce o scorrendo con il dito. Fermatevi davanti a una vetrina e toccatela per scoprire il negozio.',
+    walking: 'Avanzate lungo la via e fermatevi davanti a una vetrina.',
+    listTitle: 'I negozi della Grand-Rue',
+    listText: 'La stessa via sotto forma di elenco: ogni nome porta alla scheda del negozio.',
+    allLink: 'Tutti i negozi, in elenco',
+    noscript: 'La via illustrata richiede JavaScript; tutti i negozi sono elencati qui sotto.',
+    note: 'Una via illustrata ispirata al centro storico di Morges: facciate e insegne sono disegni originali, non le vere vetrine dei negozi.',
   },
   advent: {
     title: 'Calendario dell’Avvento',

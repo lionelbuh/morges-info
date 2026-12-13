@@ -4,6 +4,7 @@ import { PAGES } from '../../src/site/config.js';
 import fr from '../../src/i18n/locales/fr.js';
 import de from '../../src/i18n/locales/de.js';
 import en from '../../src/i18n/locales/en.js';
+import it from '../../src/i18n/locales/it.js';
 import { HERO_PHOTOS } from '../../src/data/photos.js';
 
 let errors;
@@ -191,7 +192,7 @@ test('structured data: site, events and stories are described for search engines
 test('sitemap lists the place pages with their verification date; robots allow everything', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('<loc>https://morges.info/lieux/chateau/</loc>\n    <lastmod>');
-  expect(sitemap.match(/<loc>/g)).toHaveLength(68); // 16 listed pages + 20 places + 12 photo pages + 20 businesses
+  expect(sitemap.match(/<loc>/g)).toHaveLength(69); // 17 listed pages + 20 places + 12 photo pages + 20 businesses
   expect(sitemap).toContain('<loc>https://morges.info/commerces/lykke/</loc>\n    <lastmod>');
   // photos listed for image search
   expect(sitemap).toContain('<image:loc>https://morges.info/images/photos/debarcadere-1909.webp</image:loc>');
@@ -744,4 +745,55 @@ test('market in German, on a phone width: the street scrolls, evening falls, the
   await page.locator('#business-lykke .biz-action', { hasText: de.market.fromProfile }).click();
   await expect(page.locator('#chalet #chalet-title')).toHaveText('lykke');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('Grand-Rue walk: the businesses page invites in; walk from shop to shop and open a business page', async ({ page }) => {
+  await page.goto('/commerces/');
+  const invite = page.locator('.prom-teaser a.btn');
+  await expect(invite).toHaveText(`${fr.promenade.enter} →`);
+  await invite.click();
+  await expect(page).toHaveURL(/\/grand-rue\/$/);
+  await expect(page.locator('main h1')).toHaveText(fr.promenade.title);
+  // the same shops as a plain list, each leading to its page
+  const list = page.locator('.prom-list a');
+  const total = await list.count();
+  expect(total).toBeGreaterThan(10);
+  await expect(list.first()).toHaveAttribute('href', /^\/commerces\/[a-z0-9-]+\/$/);
+  // the street: a house with a shop and a hanging sign for every business, the Temple at the end
+  await expect(page.locator('#promenade .prom-shop')).toHaveCount(total);
+  await expect(page.locator('#promenade .prom-sign')).toHaveCount(total);
+  await expect(page.locator('#promenade .ent-end')).toContainText(fr.market.temple);
+  await page.locator('#prom-enter').click();
+  await expect(page.locator('#promenade')).toHaveClass(/is-open/);
+  const card = page.locator('#prom-card');
+  const first = (await list.first().locator('strong').textContent()).trim();
+  await expect(card.locator('.prom-card-name')).toHaveText(first);
+  await expect(card.locator('.prom-card-type')).toContainText(`1 ${fr.promenade.count.split(' ')[1]} ${total}`);
+  await page.locator('#prom-next').click();
+  const second = (await list.nth(1).locator('strong').textContent()).trim();
+  await expect(card.locator('.prom-card-name')).toHaveText(second);
+  await page.keyboard.press('ArrowLeft');
+  await expect(card.locator('.prom-card-name')).toHaveText(first);
+  // Escape leaves the street, Enter comes back
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#promenade')).not.toHaveClass(/is-open/);
+  await page.locator('#prom-enter').click();
+  const go = card.locator('a.prom-card-go');
+  await expect(go).toHaveText(`${fr.promenade.discover} →`);
+  const href = await go.getAttribute('href');
+  await go.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+});
+
+test('Grand-Rue walk in Italian, on a phone width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('/grand-rue/?lang=it');
+  await expect(page.locator('main h1')).toHaveText(it.promenade.title);
+  await page.locator('#prom-enter').click();
+  await expect(page.locator('#prom-card a.prom-card-go')).toHaveText(`${it.promenade.discover} →`);
+  await expect(page.locator('#prom-exit')).toContainText(it.promenade.exit);
+  const box = await page.locator('#promenade').boundingBox();
+  expect(box.width).toBe(390);
+  await page.locator('#prom-exit').click();
+  await expect(page.locator('#promenade')).not.toHaveClass(/is-open/);
 });
