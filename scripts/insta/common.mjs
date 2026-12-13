@@ -171,3 +171,25 @@ function showScenes(t){
     el.style.setProperty('--in',ease(fin));
   }
 }`;
+
+/**
+ * The Reel's cover (the image chosen as "Couverture" when posting). Everything stays inside the
+ * central 3:4 area the profile grid shows (1080×1440), so nothing is cut there.
+ */
+export async function reelCover({ style, title, sub = '', photo = null, extra = '', out }) {
+  const css = `
+.cv{position:absolute;left:34px;right:34px;top:150px;bottom:150px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cv h1{font:600 44px/1.05 Fraunces,Georgia,serif;margin:16px 0 0}
+.cv h1 i{color:var(--accent);font-weight:500}
+.cv .sub{font:600 17px/1.35 Inter,sans-serif;color:var(--soft);margin-top:10px}
+.cv .ph{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin:18px 0 22px}
+.cv .ph img{max-width:96%;max-height:100%;object-fit:contain;background:#fbf8f2;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.35);transform:rotate(-1.5deg)}
+.cv .x{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;margin:18px 0}
+.cv .mark{font:600 24px/1 Fraunces,Georgia,serif}
+.cv .mark i{color:var(--accent);font-weight:500}
+.sig{display:none}`;
+  const body = `<div class="cv"><span class="kick">${esc(SERIES[style].name)}</span><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}
+    ${photo ? `<div class="ph"><img src="${dataUrl(photo)}" alt=""></div>` : `<div class="x">${extra}</div>`}
+    <div class="mark">Morges<i>.info</i></div></div>`;
+  await renderStill(page(style, body, css), out);
+}
