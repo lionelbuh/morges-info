@@ -38,6 +38,8 @@ const DIR = path.join(ROOT, 'reels', 'out', day);
 rmSync(DIR, { recursive: true, force: true });
 mkdirSync(DIR, { recursive: true });
 const dayNumber = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000);
+// The film comes back on the same weekday next week.
+const NEXT_DAY = ['jeudi', 'vendredi', 'samedi', 'dimanche', 'lundi', 'mardi', 'mercredi'][((dayNumber % 7) + 7) % 7];
 const week = Math.floor((dayNumber + 3) / 7);
 const free = publishedViewpoints().map((vp) => ({ vp, photo: shownPhotos(vp).then })).filter(({ photo }) => photo && photo.rights.status === 'public-domain');
 const { vp, photo } = free[((week % free.length) + free.length) % free.length];
@@ -213,7 +215,7 @@ async function frame(t) {
         <circle cx="860" cy="300" r="120" fill="#f6d27a" opacity="${(0.9 * c).toFixed(3)}"/>
         <text x="540" y="860" text-anchor="middle" font-family="DejaVu Serif" font-size="92" font-weight="bold" fill="${c > 0.5 ? '#fff' : CREAM}">Et aujourd’hui ?</text>
         <text x="540" y="1000" text-anchor="middle" font-family="Inter" font-size="50" font-weight="600" fill="#fff" opacity="${clamp01((st - 1.4) / 0.5)}">Comparez sur la carte photo</text>
-        <text x="540" y="1080" text-anchor="middle" font-family="Inter" font-size="54" font-weight="800" fill="#f6d27a" opacity="${clamp01((st - 1.7) / 0.5)}">morges.info/photos</text>`;
+        <text x="540" y="1080" text-anchor="middle" font-family="Inter" font-size="54" font-weight="800" fill="#f6d27a" opacity="${clamp01((st - 1.7) / 0.5)}">morges.info/carte</text>`;
       break;
     }
     case 'end': {
@@ -223,7 +225,7 @@ async function frame(t) {
         <g transform="translate(540 760) scale(${(0.6 + 0.4 * p).toFixed(3)})"><svg x="-180" y="-180" width="360" height="360" viewBox="0 0 200 200">${emblemShapes('end-emblem')}</svg></g>
         <g transform="translate(470 1000) scale(1.4)" opacity="${p}">${FLAG}<path d="M1 1h98v98H1z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/></g>
         <text x="540" y="1300" text-anchor="middle" font-family="DejaVu Serif" font-size="96" font-weight="bold" fill="#fff" opacity="${p}">Morges<tspan fill="#f6d27a" font-style="italic">.info</tspan></text>
-        <text x="540" y="1400" text-anchor="middle" font-family="Caladea" font-style="italic" font-size="56" fill="#fff" opacity="${clamp01((st - 0.8) / 0.5)}">À lundi prochain,</text>
+        <text x="540" y="1400" text-anchor="middle" font-family="Caladea" font-style="italic" font-size="56" fill="#fff" opacity="${clamp01((st - 0.8) / 0.5)}">À ${NEXT_DAY} prochain,</text>
         <text x="540" y="1470" text-anchor="middle" font-family="Caladea" font-style="italic" font-size="56" fill="#fff" opacity="${clamp01((st - 0.8) / 0.5)}">pour un autre voyage dans le temps</text>`;
       break;
     }
