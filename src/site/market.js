@@ -159,7 +159,8 @@ export function renderMarket() {
   </section>`;
 }
 
-/** Home page: a look down the Grand-Rue towards the Temple, alive (strollers walk), the whole frame a link into the market. */
+/** Home page: a look down the Grand-Rue towards the Temple, alive (strollers walk); a touch anywhere on the
+ *  picture opens the walk along the Grand-Rue's shops at once. */
 export function marketTeaser(today) {
   const lang = getLang();
   const stalls = marketStalls(today);
@@ -170,7 +171,7 @@ export function marketTeaser(today) {
       <a class="section-link" href="${pageHref('market', lang)}">${e(t('market.homeCta'))}<span aria-hidden="true"> →</span></a>
     </div>
     <p class="section-text">${e(t('market.homeText'))} <strong>${e(t('market.homeCount', { n: stalls.length }))}.</strong></p>
-    <a class="market-preview" id="market-preview" href="${pageHref('market', lang)}" aria-label="${e(t('market.homeCta'))}">
+    <a class="market-preview" id="market-preview" href="${pageHref('grandrue', lang)}#promenade" aria-label="${e(t('promenade.enter'))}">
       <span class="market entrance-frame" data-scene="day">
         <span class="entrance" id="entrance" aria-hidden="true"><span class="entrance-stage" id="entrance-stage"></span></span>
       </span>

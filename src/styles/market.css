@@ -442,8 +442,6 @@
 .ent-person { transform-origin: 50% 100%; }
 .ent-wave { transform-box: fill-box; transform-origin: 0 0; animation: ent-wave 5s ease-in-out infinite alternate; }
 @keyframes ent-wave { from { transform: skewY(-1.5deg); } to { transform: skewY(1.5deg); } }
-.market-preview.entering .ent-world { transform: translateZ(calc(900px * var(--u, 1))); }
-.market-preview.entering .entrance { transition: opacity .4s .35s; opacity: .2; }
 @media (prefers-reduced-motion: reduce) { .ent-wave { animation: none; } .ent-world { transition: none; } }
 
 /* ---------- "Promenez-vous dans la Grand-Rue" (/grand-rue/, promenade.js) ---------- */

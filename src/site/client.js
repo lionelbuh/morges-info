@@ -473,15 +473,6 @@ function startMarketPreview() {
     const stalls = marketStalls(todayInMorges());
     const records = stalls.map((b) => stallRecord(b, { type: t(`businesses.categories.${b.category}`), localize: localized }));
     TH.mountEntrance({ root, stage: document.getElementById('entrance-stage'), businesses: records });
-    frame.addEventListener('click', (event) => {
-      // a few steps down the street before the market page opens
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      event.preventDefault();
-      frame.classList.add('entering');
-      window.addEventListener('pageshow', () => frame.classList.remove('entering'), { once: true });
-      setTimeout(() => { window.location.href = frame.href; }, 700);
-    });
   };
   const run = () => draw().catch(() => {});
   if (!('IntersectionObserver' in window)) return void run();
@@ -603,6 +594,11 @@ async function startPromenade() {
   root.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && root.classList.contains('is-open')) open(false); });
   // the controls sit above the street: touching them must not walk
   ui.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+  // from the home page's picture of the street (…/grand-rue/#promenade): straight into the walk
+  if (window.location.hash === '#promenade') {
+    history.replaceState(history.state, '', window.location.pathname + window.location.search);
+    open(true);
+  }
 }
 
 function render() {

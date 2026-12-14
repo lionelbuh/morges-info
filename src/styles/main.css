@@ -4119,10 +4119,20 @@ a.mini-day.is-featured::after {
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
-.market-preview:hover .market-walkin,
 .market-preview:focus-visible .market-walkin {
   background: var(--ink);
   color: var(--surface);
+}
+/* hover only where there is a pointer that hovers: on a touch screen, the first touch follows the link */
+@media (hover: hover) {
+  .market-preview:hover .market-walkin {
+    background: var(--ink);
+    color: var(--surface);
+  }
+}
+.market-preview {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 @media (max-width: 760px) {
   .market-preview {

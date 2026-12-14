@@ -673,7 +673,7 @@ test('Advent calendar: announced on the home page, in German too', async ({ page
   await expect(page.locator('#advent-panel')).toContainText('Strawinsky');
 });
 
-test('market: the home street leads to the Grand-Rue; a chalet opens inside, linked both ways with the profile', async ({ page }) => {
+test('market: the home street’s picture opens the Grand-Rue walk; a chalet opens inside, linked both ways with the profile', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.site-nav a', { hasText: fr.nav.market })).toHaveAttribute('href', '/marche/');
   await expect(page.locator('.site-nav a', { hasText: fr.nav.businesses })).toHaveCount(0);
@@ -683,8 +683,14 @@ test('market: the home street leads to the Grand-Rue; a chalet opens inside, lin
   await expect(page.locator('#market-preview .ent-person').first()).toBeAttached();
   await expect(page.locator('#market-preview .ent-end')).toContainText(fr.market.temple);
   await expect(page.locator('#market-preview .market-walkin')).toHaveText(`${fr.market.walkIn} →`);
-  await page.locator('#market-preview .market-walkin').click();
-  await expect(page).toHaveURL(/\/marche\/$/);
+  // a touch anywhere on the picture goes straight into the walk along the Grand-Rue's shops
+  await expect(page.locator('#market-preview')).toHaveAttribute('href', '/grand-rue/#promenade');
+  const box = await page.locator('#market-preview').boundingBox();
+  await page.mouse.click(box.x + box.width / 3, box.y + box.height / 2);
+  await expect(page).toHaveURL(/\/grand-rue\/$/);
+  await expect(page.locator('#promenade')).toHaveClass(/is-open/);
+  await expect(page.locator('#prom-card .prom-card-name')).not.toBeEmpty();
+  await page.goto('/marche/');
   await expect(page.locator('main h1')).toHaveText(fr.market.title);
   await expect(page.locator('.site-nav a[aria-current="page"]')).toHaveText(fr.nav.market);
   const chalets = page.locator('#layer-stalls .stall[data-id]');
