@@ -569,3 +569,85 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 /* a window on the street, the Temple at its end */
 .room-window { position: absolute; left: 6%; top: 14%; width: 30%; height: auto; max-height: 50%; }
 .room.is-shop .room-left .room-hang { left: 42%; right: 4%; }
+
+/* ---------- furnished shops (src/site/shop-interiors.js): the same room, furnished after the activity ---------- */
+.room.is-furnished { height: clamp(300px, 66vw, 470px); perspective-origin: 50% 54%; }
+.ri-back-l, .ri-back-r { position: absolute; top: 5%; width: 23%; height: 68%; z-index: 0; }
+.ri-back-l { left: 3%; } .ri-back-r { right: 3%; }
+.ri-shelf, .ri-shelf svg { display: block; width: 100%; height: 100%; }
+.ri-main { position: absolute; left: 29%; right: 29%; top: 7%; height: 42%; z-index: 0; }
+.room.is-furnished .ri-main .photo { width: 100%; height: 100%; transform: none; }
+.room.is-furnished .ri-main .photo img { object-position: 50% 15%; }
+.ri-picture-light { position: absolute; left: 22%; right: 22%; top: -9%; height: 6%; border-radius: 0 0 40% 40%; background: linear-gradient(#e3c46e, #8a6a2a); box-shadow: 0 2px 3px rgba(0,0,0,.35); pointer-events: none; }
+.ri-picture-light::after { content: ""; position: absolute; left: -30%; right: -30%; top: 100%; height: 600%; background: radial-gradient(ellipse 50% 60% at 50% 0, rgba(255,224,150,.32), transparent 70%); }
+.room.is-furnished .room-maker { left: 62%; bottom: 23%; width: 14%; height: 34%; }
+.room.is-furnished .ri-counter { height: 27%; z-index: 2; }
+.ri-on-counter { position: absolute; bottom: 99%; left: calc(var(--x) * 100%); width: calc(var(--cw) * 100%); pointer-events: none; }
+.ri-on-counter svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
+.room.is-furnished .room-sign { bottom: 22%; }
+/* photos on the side walls */
+.room.is-furnished .room-left .room-hang { left: 44%; right: 7%; top: 16%; height: 42%; }
+.room.is-furnished .room-right .room-hang { left: 8%; right: 8%; top: 16%; height: 42%; gap: 10%; }
+.room.is-furnished .room-left .photo, .room.is-furnished .room-right .photo { flex-basis: 42%; }
+.room.is-furnished .room-window { top: 12%; width: 32%; }
+/* lamps */
+.ri-lamp { display: flex; flex-direction: column; align-items: center; top: calc(var(--h) / -2); width: calc(var(--w) * .06); left: calc(var(--w) * var(--x) - var(--w) * .03); height: calc(var(--h) * .2); transform: translateZ(calc(var(--d) * var(--z) * -1)); pointer-events: none; }
+.ri-lamp .rl-cord { flex: 1; width: 2px; background: #2b1d14; }
+.ri-lamp svg { width: 100%; height: auto; flex: none; }
+.ri-lamp .rl-glow { position: absolute; bottom: -60%; left: 50%; width: 320%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,214,140,.45), rgba(255,180,80,0) 65%); }
+/* furniture standing on the floor */
+.ri-prop { left: calc(var(--w) * var(--x) - var(--w) * var(--pw) / 2); width: calc(var(--w) * var(--pw)); height: calc(var(--w) * var(--ph)); top: calc(var(--h) / 2 - var(--w) * var(--ph)); transform: translateZ(calc(var(--d) * var(--z) * -1)); pointer-events: none; }
+.ri-prop > svg { display: block; width: 100%; height: 100%; }
+.ri-easel { pointer-events: auto; }
+.ri-easel .ri-easel-legs { position: absolute; inset: 0; }
+.ri-easel-photo { position: absolute; left: 6%; right: 6%; top: 10%; height: 50%; }
+.room.is-furnished .ri-easel-photo .photo { width: 100%; height: 100%; transform: rotate(-2deg); border-width: 4px; padding: 2px; }
+.room.is-furnished .ri-easel-photo .photo::before, .room.is-furnished .ri-easel-photo .photo::after { display: none; }
+.ri-rug { width: calc(var(--w) * .56); height: calc(var(--d) * .42); left: calc(var(--w) * -.28); top: calc(var(--h) / 2 - var(--d) * .42); transform-origin: bottom center; transform: translate3d(0, -1px, calc(var(--d) * -.12)) rotateX(90deg);
+  border-radius: 6px; background: radial-gradient(ellipse at 50% 50%, #7a2e3a 0 40%, transparent 41%), repeating-linear-gradient(90deg, #5a1f2a 0 10px, #6b2733 10px 20px); box-shadow: inset 0 0 0 6px #c9a24a, inset 0 0 0 10px #5a1f2a; opacity: .92; }
+/* warm light from the lamps, shade towards the corners */
+.ri-light { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: radial-gradient(ellipse 60% 45% at 50% 18%, rgba(255,206,130,.16), transparent 70%), radial-gradient(ellipse 80% 70% at 50% 45%, transparent 55%, rgba(30,15,5,.32)); }
+/* the café's chalkboard, with the café's own service titles */
+.ri-menu { position: absolute; inset: 4% 0 10%; padding: 8% 9%; overflow: hidden; background: radial-gradient(ellipse at 40% 30%, #3b423e, #232826); border: calc(var(--w) * .008) solid #6b4a33; border-radius: 3px; box-shadow: 0 3px 6px rgba(0,0,0,.35); color: #eee9dd; font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; font-size: calc(var(--w) * .0145); line-height: 1.25; }
+.ri-menu-name { margin: 0 0 8%; text-align: center; font-size: 1.45em; font-weight: 700; color: #f6dfa0; border-bottom: 1px dashed rgba(238,233,221,.45); padding-bottom: 4%; }
+.ri-menu ul { margin: 0; padding: 0; list-style: none; }
+.ri-menu li { margin: 0 0 7%; padding-left: 1em; position: relative; }
+.ri-menu li::before { content: "~"; position: absolute; left: 0; color: #f6dfa0; }
+
+/* the café: cream plaster over a green panelling, wooden floor, thin black frames */
+.room.is-furnished[data-style="cafe"] .room-wall { background-color: #efe3cc;
+  background-image: linear-gradient(#cdbb9c 0 2.5%, transparent 2.5% 52%, #26392f 52% 53.5%, transparent 53.5%),
+    repeating-linear-gradient(90deg, #355446 0 6%, #2b463a 6% 6.5%, #3d5e4e 6.5% 12%, #2b463a 12% 12.5%);
+  background-size: 100% 100%, 100% 46.5%; background-position: 0 0, 0 100%; background-repeat: no-repeat; }
+.room.is-furnished[data-style="cafe"] .room-floor { background: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,0) 55%), repeating-linear-gradient(90deg, #a26f45 0 34px, #8a5a36 34px 36px, #b07a4c 36px 70px, #8a5a36 70px 72px); }
+.room.is-furnished[data-style="cafe"] .ri-counter { background: linear-gradient(#d9c7a5 0 9%, #5a3e2a 9% 12%, transparent 12%), repeating-linear-gradient(90deg, #8a5a36 0 6%, #6b4228 6% 6.6%); }
+.room.is-furnished[data-style="cafe"] .photo { border: 4px solid #1f1a17; padding: 3px; }
+.room.is-furnished[data-style="cafe"] .photo::before, .room.is-furnished[data-style="cafe"] .photo::after { display: none; }
+
+/* the jeweller: deep blue walls with a gold moulding, lit glass cabinets, a parquet and a rug, gold frames */
+.room.is-furnished[data-style="jewellery"] .room-wall { background-color: #1d3a45;
+  background-image: linear-gradient(#c9a24a 0 1.5%, transparent 1.5% 56%, #c9a24a 56% 57%, #14282f 57%),
+    radial-gradient(circle at 50% 50%, rgba(201,162,74,.18) 0 2px, transparent 3px);
+  background-size: 100% 100%, 28px 28px; }
+.room.is-furnished[data-style="jewellery"] .room-left::before, .room.is-furnished[data-style="jewellery"] .room-right::before { background: linear-gradient(90deg, #d8b866, #8a6a2a); }
+.room.is-furnished[data-style="jewellery"] .room-floor { background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,0) 55%), repeating-linear-gradient(45deg, #8a5e3a 0 18px, #6e4a2e 18px 20px), repeating-linear-gradient(-45deg, transparent 0 18px, rgba(0,0,0,.15) 18px 20px); }
+.room.is-furnished[data-style="jewellery"] .room-ceiling { background: linear-gradient(#f1e7d2, #d9cbb0); }
+.room.is-furnished[data-style="jewellery"] .ri-counter { background: linear-gradient(#e8f2f4 0 8%, #c9a24a 8% 11%, rgba(220,240,245,.32) 11% 62%, #c9a24a 62% 64%, #14282f 64%); box-shadow: 0 -4px 14px rgba(255,214,140,.25), 0 -4px 8px rgba(0,0,0,.25); }
+.room.is-furnished[data-style="jewellery"] .ri-counter::before { content: ""; position: absolute; left: 4%; right: 4%; top: 18%; height: 34%; background: radial-gradient(circle 3px, #e8c66a 60%, transparent 70%) 0 0 / 7% 50%, linear-gradient(#24434e, #1a2f37); opacity: .95; }
+.room.is-furnished[data-style="jewellery"] .room-sign { background: #14282f; color: #e8c66a; border-color: #c9a24a; }
+.room.is-furnished[data-style="jewellery"] .photo { border: 6px solid #c9a24a; padding: 3px; background: #f6efe0; box-shadow: 0 0 0 2px #8a6a2a, 0 4px 10px rgba(0,0,0,.45); }
+.room.is-furnished[data-style="jewellery"] .photo::before, .room.is-furnished[data-style="jewellery"] .photo::after { display: none; }
+
+/* the grocery: plaster over plank panelling, terracotta tiles, photos pinned on a kraft board */
+.room.is-furnished[data-style="grocery"] .room-wall { background-color: #efe6d2;
+  background-image: linear-gradient(#cdbb9c 0 2.5%, transparent 2.5% 58%, #6e4e36 58% 60%, transparent 60%),
+    repeating-linear-gradient(#a57b58 0 9%, #8a6444 9% 10%);
+  background-size: 100% 100%, 100% 40%; background-position: 0 0, 0 100%; background-repeat: no-repeat; }
+.room.is-furnished[data-style="grocery"] .room-floor { background: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,0) 55%), repeating-conic-gradient(#b8643f 0 25%, #a35633 0 50%) 0 0 / 52px 52px; }
+.room.is-furnished[data-style="grocery"] .ri-counter { background: linear-gradient(#d9c7a5 0 9%, #5a3e2a 9% 12%, transparent 12%), repeating-linear-gradient(#a9794e 0 18%, #8a6444 18% 20%); }
+.room.is-furnished[data-style="grocery"] .room-left .room-hang, .room.is-furnished[data-style="grocery"] .room-right .room-hang { padding: 3%; background: #c49a6c; border: 4px solid #7a5638; border-radius: 3px; box-shadow: inset 0 0 12px rgba(0,0,0,.25); }
+.room.is-furnished[data-style="grocery"] .photo { border: 0; padding: 5px 5px 14px; background: #fbf8f2; box-shadow: 0 3px 6px rgba(0,0,0,.35); }
+.room.is-furnished[data-style="grocery"] .photo::before { left: 38%; right: 38%; top: -6px; height: 12px; background: rgba(240,228,190,.85); }
+.room.is-furnished[data-style="grocery"] .photo::after { display: none; }
+@media (max-width: 600px) { .ri-menu { font-size: calc(var(--w) * .02); padding: 6%; } .ri-menu li { margin-bottom: 4%; } }

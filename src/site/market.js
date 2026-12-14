@@ -8,6 +8,7 @@ import { escapeHtml as e } from '../ui/dom.js';
 import { marketStalls, stallProducts } from '../data/market.js';
 import { pageHref, businessPageHref } from './links.js';
 import { businessActions, textBlock } from './components.js';
+import { furnishedStyle, furnishedRoom } from './shop-interiors.js';
 
 /** The frames that hang on the walls of a chalet: back, left, right (as on Front Street Makers). */
 const WALLS_FOR = { 1: 'B', 2: 'BB', 3: 'BLR', 4: 'BBLR', 5: 'BBLLR', 6: 'BBLLRR' };
@@ -62,17 +63,28 @@ export function chaletInside(b, { shop = false } = {}) {
     hours ? `<div><h3 class="board-title">${e(t('common.hours'))}</h3><p>${hours}</p></div>` : '',
     b.address ? `<div><h3 class="board-title">${e(t('common.address'))}</h3><p>${e(b.address)}</p></div>` : '',
   ].join('');
+  const style = shop && photos.length ? furnishedStyle(b) : null;
+  const room = style
+    ? furnishedRoom(b, style, {
+        photos,
+        photo: (i) => framedPhoto(photos[i], i, photos.length),
+        keeper: KEEPER,
+        label: t('businesses.photosOf', { name: b.name }),
+        windowSvg: STREET_WINDOW,
+        lantern: LANTERN,
+      })
+    : '';
   return `<div class="booth" data-booth="${e(b.id)}">
     ${
       photos.length
-        ? `<div class="room${shop ? ' is-shop' : ''}" aria-label="${e(t('businesses.photosOf', { name: b.name }))}" role="group">
+        ? `${room || `<div class="room${shop ? ' is-shop' : ''}" aria-label="${e(t('businesses.photosOf', { name: b.name }))}" role="group">
       <div class="room-box">
         <div class="room-wall room-back">${shop ? SHELVES : ''}<div class="room-hang">${wall.B.join('')}</div>${KEEPER}<div class="room-counter"><span class="room-sign">${e(b.name)}</span>${shop ? TILL : ''}</div>${PLANT('l')}${PLANT('r')}</div>
         <div class="room-wall room-left">${shop ? STREET_WINDOW : ''}<div class="room-hang">${wall.L.join('')}</div></div>
         <div class="room-wall room-right"><div class="room-hang">${wall.R.join('')}</div></div>
         <div class="room-floor"></div><div class="room-ceiling"></div>${LANTERN}${shop ? '' : CRATE}
       </div>
-    </div>
+    </div>`}
     <p class="inside-hint">${e(t('market.photoHint'))}${credits.length ? ` · ${e(t('common.photoCredit', { credit: credits.map((c) => `© ${c}`).join(', ') }))}` : ''}</p>`
         : ''
     }

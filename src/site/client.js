@@ -352,7 +352,7 @@ function fitRoom(room) {
     const w = room.clientWidth;
     room.style.setProperty('--w', `${w}px`);
     room.style.setProperty('--h', `${room.clientHeight}px`);
-    room.style.setProperty('--d', `${Math.round(w * 0.95)}px`);
+    room.style.setProperty('--d', `${Math.round(w * (Number(room.dataset.depth) || 0.95))}px`);
   };
   fit();
   requestAnimationFrame(fit);
