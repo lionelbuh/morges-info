@@ -54,9 +54,19 @@ function startHomePhotos() {
     box.querySelector('.home-photo').outerHTML = homePhotoCard(vp, photoMapHref(vp.id, getLang()));
     if (preview) preview.select(vp.id);
   };
-  photoTimer = setInterval(() => {
-    if (!paused && !hovered && document.visibilityState === 'visible') show(index + 1);
-  }, 6000);
+  // the turns begin once the photos are on screen, so the first one is seen
+  const start = () => {
+    if (photoTimer) return;
+    photoTimer = setInterval(() => {
+      if (!paused && !hovered && document.visibilityState === 'visible') show(index + 1);
+    }, 6000);
+  };
+  if ('IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) { seen.disconnect(); start(); }
+    });
+    seen.observe(box);
+  } else start();
   box.addEventListener('mouseenter', () => (hovered = true));
   box.addEventListener('mouseleave', () => (hovered = false));
   box.addEventListener('focusin', () => (hovered = true));
@@ -606,6 +616,7 @@ async function startPromenade() {
 function render() {
   if (previewObserver) previewObserver.disconnect();
   clearInterval(photoTimer);
+  photoTimer = null;
   clearInterval(pairTimer);
   if (promenade) {
     promenade.destroy();
