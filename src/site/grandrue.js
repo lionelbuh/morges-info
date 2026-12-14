@@ -3,7 +3,8 @@
  * where each business presented on Morges.info has its shop on the ground floor of a town house.
  * The street is drawn in the browser by src/market/promenade.js; here are its frame and its plain list
  * (the same shops, for everyone who prefers a list, for search engines and without JavaScript).
- * The business pages stay the only reference: each shop leads to its page, nothing is repeated here.
+ * A shop opens on this page as a room, like a chalet of the market (chaletInside), drawn from the same
+ * business record; its page stays the full reference.
  */
 import { t, getLang } from '../i18n/index.js';
 import { escapeHtml as e } from '../ui/dom.js';
@@ -56,6 +57,18 @@ export function renderGrandRue() {
         <p class="prom-help">${e(t('promenade.help'))}</p>
       </div>
     </div>
+    <dialog id="shop-room" class="chalet-room shop-room" aria-labelledby="chalet-title">
+      <button type="button" class="chalet-close" data-shop-close>${e(t('market.back'))}</button>
+      <div class="dialog-inner">
+        <div class="inside-awning" aria-hidden="true"></div>
+        <div id="shop-body"></div>
+        <nav class="chalet-nav" aria-label="${e(t('promenade.browse'))}">
+          <button type="button" data-shop-step="-1">← ${e(t('promenade.prev'))}</button>
+          <span id="shop-pos"></span>
+          <button type="button" data-shop-step="1">${e(t('promenade.next'))} →</button>
+        </nav>
+      </div>
+    </dialog>
     <noscript><p>${e(t('promenade.noscript'))}</p></noscript>
     <p class="prom-note">${e(t('promenade.note'))}</p>
   </section>

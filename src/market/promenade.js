@@ -1,26 +1,27 @@
 /*
- * PROMENADE — a stroll down the Grand-Rue of Morges, looking along the street to the Temple at its end.
+ * PROMENADE — a stroll along the Grand-Rue of Morges, with the Temple at its end.
  *
  * The town houses stand on both sides; each business presented on Morges.info has its shop on the ground
- * floor of one of them: a painted sign band with its name, an awning in its colour, a wrought-iron hanging
- * sign, and its own photos in the window. Other houses, the Hôtel de Ville, lamps, flags, benches, planters,
- * a fountain, street performers and passers-by fill the street. The look is an original drawing inspired by
- * the old town of Morges (the houses of scene.js), never a copy of a real shop front, logo or sign.
+ * floor of a house on the right-hand side: a painted sign band with its name, an awning in its colour, a
+ * wrought-iron hanging sign, and its own photos in the window. Other houses, the Hôtel de Ville, lamps,
+ * flags, benches, planters, a fountain, street performers and passers-by fill the street. The look is an
+ * original drawing inspired by the old town of Morges (the houses of scene.js), never a copy of a real shop
+ * front, logo or sign.
  *
  * Light and smooth on any phone: the drawings are turned into pictures once, and the street is painted on
  * a single canvas, column by column for the two rows of facades (as old games did), the rest as flat
- * figures standing in the street. The walk goes down the right-hand side towards the Temple, looking at the
- * shops a little sideways (the Temple stays in sight), and comes back up the left-hand side. A swipe, a turn
- * of the wheel, an arrow key or a button is one shop: the walker glides on to the next window. What is
- * touched is worked out from the same geometry, so a shop, its sign, the Morges.info board and the balloon
- * open with one tap.
+ * figures standing in the street. The visitor arrives looking down the street at the Temple, then turns to
+ * the shop fronts: the street slides sideways under the finger (or the wheel, the arrows, the buttons).
+ * Touching a shop turns the eye down the street once more, to the Temple, and then walks in through its
+ * door (onOpen). What is touched is worked out from the same geometry, so a shop, its sign, the Morges.info
+ * board and the balloon answer one tap.
  *
  *   TH.mountPromenade({ root, stage, shops, text, onFocus, onOpen, onLink })
  *     shops     [{ id, name, category, type, href, color, photos }] in their order along the street
  *     text      { temple, townHall, board, links: { board, balloon } }
- *     onFocus   (shop | null, index) the shop in front of the walker (null at the entrance of the street)
- *     onOpen    (shop) a shop, its window or its sign, was touched;  onLink (href) the board or the balloon
- *   returns { next(), prev(), goTo(i, instant), destroy(), get index(), count }
+ *     onFocus   (shop | null, index) the shop in the middle of the view (null between shops, or at the start)
+ *     onOpen    (shop, index) the walker went into a shop;  onLink (href) the board or the balloon
+ *   returns { next(), prev(), goTo(i, instant), enter(i), leave(), destroy(), get index(), count }
  */
 (function () {
   'use strict';
@@ -33,9 +34,8 @@
   const HK = 2; // a house drawing unit is 2 street units
   const VB_TOP = -140, VB_H = 630; // a house drawing: its roof above, the pavement line at its bottom
   const HOUSE_H = VB_H * HK;
-  const CAM_X = 300; // the walker stops on the other side of the street from the shop
-  const YAW = (46 * Math.PI) / 180; // and turns towards it: almost in front of it
-  const STOP_BACK = (WALL + CAM_X) / Math.tan(YAW); // so that the shop is in the middle of the view
+  const SIDE_D = 1250, SIDE_X = WALL - SIDE_D, SIDE = Math.PI / 2; // the shop fronts, seen from across the street
+  const LOOK = 0.3; // turned this far from the street's axis, the eye sees the Temple at its end
   const SIGN_W = 300, SIGN_H = 190;
   const SKY = [[0, '#5f9fd6'], [0.55, '#a8cbe4'], [1, '#e6eef0']];
   const FOG = '214,226,232';
@@ -143,33 +143,34 @@
     // a few houses before the first shop, so that the street surrounds the walker from the start
     [0, 1].forEach((si) => { let k = 0; while (side[si].s < -250 + si * 330) filler(si, -10 - k++); });
 
-    /* The walk goes down the right-hand side (the first half of the shops, in their order) and comes back up
-       the left-hand side (the second half: met on the way back, so they stand in the reverse order). */
+    /* The shops, in their order, along the right-hand side; a quiet house after every second one. Opposite,
+       houses and the Hôtel de Ville, seen when the eye turns down the street. */
     const stops = [];
-    const half = Math.ceil(shops.length / 2);
-    function placeShop(b, i, si, k) {
-      if (si === 0 && k === 2) { // the Hôtel de Ville, on the left-hand side
-        K.resetLights();
-        house(0, 420, K.hotelDeVille(0, 420, { name: esc(text.townHall || '') }) + rect(0, K.BASE, 420, 20, 'class="promenade"'), { color: '#cfc6ad' });
-      }
+    shops.forEach((b, i) => {
       const w = 330 + (hash(b.id) % 3) * 16;
       const o = houseLook(b.id, { floors: 3 + (hash(b.id) % 2) });
       K.resetLights();
       const front = shopFront(w, o.color, b);
-      const h = house(si, w, K.grandRueHouse(0, w, o) + front.svg + rect(0, K.BASE, w, 20, 'class="promenade"'), { color: o.color, shop: i, frames: front.frames, photos: b.photos || [], turn: front.frames.map(() => 0) });
-      // the hanging sign, near the shop's corner, above the passers-by
-      const sd = si === 0 ? -1 : 1;
-      const sign = sprite({ x: sd * (WALL - 200), z: si ? h.z0 + 120 : h.z1 - 120, y: 330, w: SIGN_W * 1.2, h: SIGN_H * 1.2, svg: [`0 0 ${SIGN_W} ${SIGN_H}`, hangingSign(b)], shop: i });
-      const mid = (h.z0 + h.z1) / 2;
-      // where the walker stops: before the shop on the way down, after it (looking back) on the way up
-      const pose = si ? { z: mid - STOP_BACK, x: -CAM_X, yaw: YAW } : { z: mid + STOP_BACK, x: CAM_X, yaw: Math.PI + YAW };
-      stops[i] = { shop: b, index: i, side: sd, house: h, sign, mid, pose };
-      if (k % 2 === 1) filler(si, `${si}-${k}`); // a quiet house after every second shop, so that the shops breathe
+      const h = house(1, w, K.grandRueHouse(0, w, o) + front.svg + rect(0, K.BASE, w, 20, 'class="promenade"'), { color: o.color, shop: i, frames: front.frames, photos: b.photos || [], turn: front.frames.map(() => 0) });
+      // the hanging sign, at the shop's corner, above the passers-by
+      const sign = sprite({ x: WALL - 200, z: h.z0 + 120, y: 330, w: SIGN_W * 1.2, h: SIGN_H * 1.2, svg: [`0 0 ${SIGN_W} ${SIGN_H}`, hangingSign(b)], shop: i });
+      stops[i] = { shop: b, index: i, side: 1, house: h, sign, mid: (h.z0 + h.z1) / 2 };
+      if (i % 2 === 1) filler(1, `1-${i}`);
+    });
+    const streetEnd = side[1].s + 300;
+    {
+      let k = 0, townHall = false;
+      const at = stops.length > 2 ? stops[2].mid - 300 : 0;
+      while (side[0].s < streetEnd) {
+        if (!townHall && side[0].s > at) {
+          townHall = true;
+          K.resetLights();
+          house(0, 420, K.hotelDeVille(0, 420, { name: esc(text.townHall || '') }) + rect(0, K.BASE, 420, 20, 'class="promenade"'), { color: '#cfc6ad' });
+        } else filler(0, 100 + k++);
+      }
+      k = 0;
+      while (side[1].s < streetEnd) filler(1, 200 + k++);
     }
-    shops.slice(0, half).forEach((b, k) => placeShop(b, k, 1, k));
-    for (let i = shops.length - 1, k = 0; i >= half; i--, k++) placeShop(shops[i], i, 0, k);
-    const streetEnd = Math.max(side[0].s, side[1].s) + 300;
-    [0, 1].forEach((si) => { let k = 0; while (side[si].s < streetEnd) filler(si, 100 + k++); });
 
     // the Temple closes the street, between two houses, larger than the street is wide
     K.resetLights();
@@ -180,20 +181,12 @@
     eb += rect(0, K.BASE, ex, 30, 'class="promenade"');
     const EVB_TOP = -420, EVB_H = K.BASE + 30 - EVB_TOP, EK = 3.3;
     const endPlane = { z: streetEnd + 400, w: ex * EK, h: EVB_H * EK, svg: [`0 ${EVB_TOP} ${ex} ${EVB_H}`, eb], tex: null, px: 900 };
-    // on the way back, the other end of the street: a row of houses
-    K.resetLights();
-    let sxw = 0, sb = '';
-    [300, 340, 280, 320, 300].forEach((w, i) => { sb += K.grandRueHouse(sxw, w, houseLook(`start-${i}`)); sxw += w; });
-    sb += rect(0, K.BASE, sxw, 30, 'class="promenade"');
-    const startPlane = { z: -3700, w: sxw * HK, h: (K.BASE + 30 - VB_TOP) * HK, svg: [`0 ${VB_TOP} ${sxw} ${K.BASE + 30 - VB_TOP}`, sb], tex: null, flip: true };
-    const planes = [endPlane, startPlane];
+    const planes = [endPlane];
 
     /* ---------- street furniture ---------- */
-    for (let d = -2600, i = 0; d < streetEnd; d += 900, i++) {
-      const sd = i % 2 ? 1 : -1;
-      K.resetLights();
-      sprite({ x: sd * 430, z: d + (sd > 0 ? 450 : 0), w: 150, h: 540, svg: ['0 0 120 430', K.twinLamp(60, 430, 60)] });
-    }
+    const lamp = (x, z) => { K.resetLights(); sprite({ x, z, w: 150, h: 540, svg: ['0 0 120 430', K.twinLamp(60, 430, 60)] }); };
+    for (let d = -2600; d < streetEnd; d += 900) lamp(-430, d);
+    stops.forEach((st, i) => { if (i % 2 === 0) lamp(WALL - 90, st.house.z0 - 6); });
     for (let d = -2400, i = 0; d < streetEnd - 300; d += 760, i++) {
       [-1, 1].forEach((sd) => {
         const kind = ['swiss', 'morges', 'vaud'][(i + (sd > 0 ? 1 : 0)) % 3];
@@ -213,8 +206,8 @@
         .map(([cx, cy, c]) => circ(cx, cy, 16, `fill="${c}"`)).join('')];
     const tree = () => ['0 0 260 420', rect(118, 230, 24, 190, 'fill="#6b4a32"') + circ(130, 150, 110, 'fill="#5d8f4a"') + circ(80, 190, 70, 'fill="#6aa052"') + circ(185, 185, 72, 'fill="#4f8040"') + circ(120, 90, 66, 'fill="#74ab5a"')];
     stops.forEach((st, i) => {
-      if (i % 3 === 0) sprite({ x: st.side * (WALL - 170), z: st.house.z1 + 60, w: 300, h: 125, svg: bench() });
-      if (i % 3 === 1) sprite({ x: st.side * (WALL - 100), z: st.house.z0 - 30, w: 150, h: 150, svg: planter(['#b85c38', '#6b7c86', '#8a6d52'][i % 3]) });
+      if (i % 3 === 0) sprite({ x: WALL - 170, z: st.house.z1 + 60, w: 300, h: 125, svg: bench() });
+      if (i % 3 === 1) sprite({ x: WALL - 100, z: st.house.z0 - 30, w: 150, h: 150, svg: planter(['#b85c38', '#6b7c86', '#8a6d52'][i % 3]) });
     });
     if (stops.length > 2) sprite({ x: -WALL + 300, z: (stops[1].mid + stops[2].mid) / 2, w: 470, h: 450, svg: [`-110 ${K.BASE - 190} 220 210`, K.fountain(0)] });
     [streetEnd - 1300, streetEnd - 600].forEach((z, i) => sprite({ x: (i ? -1 : 1) * (WALL - 160), z, w: 420, h: 680, svg: tree() }));
@@ -223,10 +216,11 @@
     const figureSvg = (shape) => [`${shape.minX} ${shape.top} ${shape.maxX - shape.minX} ${shape.bottom - shape.top}`, shape.svg];
     const PS = 1.45;
     if (C && stops.length > 3) {
-      [['band', 3, -1], ['juggler', 7, 1], ['bubbles', 11, -1]].forEach(([kind, at, sd]) => {
+      // in front of the quiet houses, so that they do not hide a window
+      [['band', 3], ['juggler', 7], ['bubbles', 11]].forEach(([kind, at]) => {
         if (!stops[at]) return;
         const shape = C.performerShape(kind, C.rng(77 + at));
-        sprite({ x: sd * (WALL - 250), z: stops[at].mid - 380, w: (shape.maxX - shape.minX) * 1.6, h: (shape.bottom - shape.top) * 1.6, svg: figureSvg(shape) });
+        sprite({ x: WALL - 330, z: stops[at].house.z1 + 290, w: (shape.maxX - shape.minX) * 1.6, h: (shape.bottom - shape.top) * 1.6, svg: figureSvg(shape) });
       });
     }
 
@@ -235,15 +229,15 @@
     // two steps for each, the legs lifted in turn
     const step = (svg, leg) => svg.replace(`class="fb-l${leg}"`, `class="fb-l${leg}" transform="translate(0,-5)"`).replace(`class="fb-a${leg}"`, `class="fb-a${leg}" transform="translate(0,-2)"`);
     const people = [];
-    const entrance = { z: stops.length ? stops[0].pose.z - 700 : -1400, x: 0, yaw: 0 };
-    let cam = entrance.z, yaw = 0, camX = 0;
-    const ahead = () => (Math.cos(yaw) >= 0 ? 1 : -1); // which way along the street the walker looks
+    // the eye: at the start, in the middle of the street looking down it to the Temple
+    let view = { z: (stops.length ? stops[0].house.z0 : 0) - 2200, x: 0, yaw: 0 };
+    let cam = view.z, yaw = 0, camX = 0;
+    // the passers-by walk both ways in front of the shops
     function respawn(g, r, first) {
-      const towards = r() < 0.65, fwd = ahead();
-      const speed = (g.type === 'board' || g.type === 'balloon' ? 42 : 52) + r() * 22;
-      g.v = (towards ? -speed : speed) * fwd;
-      g.sp.z = cam + fwd * (first ? 300 + r() * 6500 : towards ? 5200 + r() * 2200 : -900);
-      g.sp.x = (r() < 0.5 ? -1 : 1) * (170 + r() * 300);
+      const dir = r() < 0.5 ? -1 : 1;
+      g.v = dir * ((g.type === 'board' || g.type === 'balloon' ? 42 : 52) + r() * 22);
+      g.sp.z = first ? cam - 2500 + r() * 6500 : cam - dir * (1800 + r() * 2000);
+      g.sp.x = 230 + r() * 330;
     }
     if (C && WK) {
       const types = ['couple', 'single', 'family', 'grand', 'dog', 'single', 'couple', 'board', 'balloon'];
@@ -346,14 +340,6 @@
     }
     // small pictures first, for the whole street; sharper ones then come around the walker
     queue(() => picture(endPlane.svg, Math.round((endPlane.px * ex) / EVB_H), endPlane.px).then((c) => { endPlane.tex = c; }));
-    queue(() => picture(startPlane.svg, Math.round((600 * startPlane.w) / startPlane.h), 600).then((c) => {
-      // seen from the other side of the street: mirrored once, so that it reads the right way round
-      const m = document.createElement('canvas');
-      m.width = c.width; m.height = c.height;
-      const mc = m.getContext('2d');
-      mc.translate(c.width, 0); mc.scale(-1, 1); mc.drawImage(c, 0, 0);
-      startPlane.tex = m;
-    }));
     [0, 1].forEach((si) => side[si].list.forEach((h) => queue(() => picture(svgOf(h), Math.round((170 * h.w) / VB_H), 170).then((c) => { h.lo = c; }))));
     sprites.forEach((sp) => {
       if (sp.person) return;
@@ -365,9 +351,9 @@
       queue(() => picture(fr.svg, pxW, pxH).then((c) => { fr.tex = c; }));
     })));
 
-    /* ---------- the camera: the walk is a line of stops, the entrance (0) then each shop (i + 1) ---------- */
+    /* ---------- the camera: looking down the street (yaw 0) or at the shop fronts (yaw 90°) ---------- */
     let W = 0, H = 0, dpr = 1, f = 400, horizon = 0, focus = -1;
-    let pos = 0, aim = 0, glide = null; // where the walker is along that line, where they go
+    let fDown = 400, fSide = 400, hDown = 0, hSide = 0;
     function fit() {
       W = root.clientWidth; H = root.clientHeight;
       if (!W || !H) return false;
@@ -375,26 +361,32 @@
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
       layer.width = canvas.width; layer.height = canvas.height;
-      // a wide eye: about 1500 units (portrait) to 1800 (landscape) across, 1300 ahead
-      f = (W / (W / H < 1 ? 1500 : 1800)) * 1300;
-      horizon = H * (W / H < 1 ? 0.52 : 0.47);
+      // down the street, a wide eye: about 1500 units (portrait) to 1800 (landscape) across, 1300 ahead
+      fDown = (W / (W / H < 1 ? 1500 : 1800)) * 1300;
+      hDown = H * (W / H < 1 ? 0.52 : 0.47);
+      // at the shop fronts: a whole house from its roof to the pavement fills the height
+      fSide = (H * SIDE_D) / 1700;
+      hSide = H * 0.7;
       HI = Math.min(1500, Math.max(500, Math.round(H * dpr * 1.05)));
       skyFill = null;
+      lens();
       dirty = true;
       return true;
     }
-    function place(p) {
-      const last = stops.length;
-      if (!last) return entrance;
-      p = Math.max(0, Math.min(last, p));
-      const pose = (j) => (j === 0 ? entrance : stops[j - 1].pose);
-      const j = Math.min(last - 1, Math.floor(p)), a = pose(j), b = pose(j + 1), e = ease(p - j);
-      let yaw = a.yaw + (b.yaw - a.yaw) * e;
-      // between two shops on the same side, the walker looks down the street on the way (the Temple ahead
-      // on the way down), then turns to the next window
-      if (j > 0 && Math.abs(b.yaw - a.yaw) < 1) yaw -= Math.sin(Math.PI * e) * (a.yaw % Math.PI) * 0.85;
-      return { z: a.z + (b.z - a.z) * e, x: a.x + (b.x - a.x) * e, yaw };
+    // between the two, the lens follows the turn of the head
+    function lens() {
+      const k = Math.max(0, Math.min(1, Math.sin(yaw)));
+      const nf = fDown + (fSide - fDown) * k, nh = hDown + (hSide - hDown) * k;
+      if (nh !== horizon) skyFill = null;
+      f = nf; horizon = nh;
     }
+    const zMin = stops.length ? stops[0].house.z0 - 400 : 0;
+    const zMax = stops.length ? stops[stops.length - 1].house.z1 + 400 : 0;
+    const clampZ = (z) => Math.max(zMin, Math.min(zMax, z));
+    const front = (z) => ({ z: clampZ(z), x: SIDE_X, yaw: SIDE });
+    const atFronts = () => view.yaw > 1.2 && view.x <= SIDE_X + 1;
+    // street units for one pixel of the shop fronts
+    const unit = () => SIDE_D / fSide;
 
     /* ---------- painting the street ---------- */
     let hits = []; // what can be touched, where it was painted, nearest last
@@ -462,7 +454,7 @@
       // a few clouds, far away: they follow the gaze only
       ctx.fillStyle = 'rgba(255,255,255,.8)';
       [[0.15, 0.12, 70], [0.62, 0.2, 90], [0.9, 0.08, 50], [1.35, 0.16, 80]].forEach(([cx, cy, rw]) => {
-        const span = W * 1.6, x = (((cx * W - yaw * W * 0.9) % span) + span) % span - W * 0.3;
+        const span = W * 1.6, x = (((cx * W - yaw * W * 0.9 - cam * 0.04) % span) + span) % span - W * 0.3;
         ctx.beginPath();
         ctx.ellipse(x, cy * horizon + 20, rw, rw * 0.28, 0, 0, Math.PI * 2);
         ctx.ellipse(x + rw * 0.35, cy * horizon + 10, rw * 0.55, rw * 0.3, 0, 0, Math.PI * 2);
@@ -482,13 +474,14 @@
       // the Temple at the end of the street, and the other end behind
       planes.forEach((pl) => {
         if (!pl.tex || toCam(0, pl.z).Z <= NEAR) return;
-        const strips = 24, tex = pl.tex;
+        // far away, the Temple keeps the size it has from 8000 units: it rises above the end of the street
+        const strips = 24, tex = pl.tex, k = Math.max(1, (pl.z - cam) / 8000), pw = pl.w * k, ph = pl.h * k;
         for (let i = 0; i < strips; i++) {
-          const xa = -pl.w / 2 + (pl.w * i) / strips;
-          const a = toCam(xa, pl.z), b = toCam(xa + pl.w / strips, pl.z);
+          const xa = -pw / 2 + (pw * i) / strips;
+          const a = toCam(xa, pl.z), b = toCam(xa + pw / strips, pl.z);
           if (a.Z < NEAR || b.Z < NEAR) continue;
           const zm = (a.Z + b.Z) / 2, x1 = sx(a.X, a.Z), x2 = sx(b.X, b.Z);
-          ctx.drawImage(tex, (tex.width * i) / strips, 0, tex.width / strips, tex.height, Math.min(x1, x2), sy(pl.h, zm), Math.abs(x2 - x1) + 0.6, (f * pl.h) / zm);
+          ctx.drawImage(tex, (tex.width * i) / strips, 0, tex.width / strips, tex.height, Math.min(x1, x2), sy(ph, zm), Math.abs(x2 - x1) + 0.6, (f * ph) / zm);
         }
       });
 
@@ -532,7 +525,7 @@
       list.forEach(({ sp, Z, x, w }) => {
         let tex = sp.tex;
         if (sp.walker) {
-          const g = sp.walker, look = g.looks[g.v * ahead() < 0 ? 'front' : 'back'];
+          const g = sp.walker, look = g.looks[g.v < 0 ? 'front' : 'back'];
           sp.w = look.w; sp.h = look.h;
           tex = look.frames[reduceMotion.matches ? 0 : Math.floor(t * 2.6 + g.phase * 2) % 2].tex;
         }
@@ -571,8 +564,8 @@
       if (now - lastSharpen < 250) return;
       lastSharpen = now;
       [0, 1].forEach((si) => side[si].list.forEach((h) => {
-        const d = ((h.z0 + h.z1) / 2 - cam) * ahead();
-        if (d > -1500 && d < 4200) wantHi(h);
+        const d = (h.z0 + h.z1) / 2 - cam;
+        if (d > -2600 && d < 4200) wantHi(h);
         else if (h.hi && (d < -4000 || d > 9000)) { h.hi = null; h.base = null; }
       }));
     }
@@ -586,48 +579,104 @@
       compose(h);
     }, 3200);
 
-    /* ---------- the controls: everything is a step to the next or the previous stop ---------- */
-    function glideTo(pg, instant) {
-      pg = Math.max(0, Math.min(stops.length, pg));
-      aim = pg;
-      setFocus(pg - 1);
-      if (instant || reduceMotion.matches) { glide = null; pos = pg; dirty = true; return; }
-      glide = { from: pos, to: pg, t0: performance.now(), dur: Math.min(2000, 850 + Math.abs(pg - pos) * 320) };
+    /* ---------- moving the eye: a short film of poses, or the finger ---------- */
+    let film = null, vel = 0;
+    function play(poses, then) {
+      vel = 0;
+      if (reduceMotion.matches) {
+        film = null;
+        view = Object.assign({}, poses[poses.length - 1]);
+        dirty = true;
+        if (then) then();
+        return;
+      }
+      film = { from: Object.assign({}, view), poses, i: 0, t0: performance.now(), then };
     }
-    const goTo = (i, instant) => { if (stops.length) glideTo(Math.max(0, Math.min(stops.length - 1, i)) + 1, instant); };
-    const next = () => glideTo(aim + 1);
-    const prev = () => glideTo(aim - 1);
-    // a turn of the wheel (or a swipe on a trackpad) is one shop
-    let gesture = { acc: 0, last: 0, done: false };
-    const live = () => root.classList.contains('is-open'); // until the visitor enters, the page scrolls as usual
+    function roll(now) {
+      const p = film.poses[film.i], k = Math.min(1, (now - film.t0) / p.dur), e = ease(k), a = film.from;
+      view = { z: a.z + (p.z - a.z) * e, x: a.x + (p.x - a.x) * e, yaw: a.yaw + (p.yaw - a.yaw) * e };
+      if (k < 1) return;
+      film.from = { z: p.z, x: p.x, yaw: p.yaw };
+      film.i++;
+      film.t0 = now;
+      if (film.i >= film.poses.length) { const then = film.then; film = null; if (then) then(); }
+    }
+    function goTo(i, instant) {
+      if (!stops.length) return;
+      i = Math.max(0, Math.min(stops.length - 1, i));
+      const to = front(stops[i].mid);
+      aimAt = i;
+      setFocus(i);
+      if (instant) { film = null; vel = 0; view = to; dirty = true; return; }
+      const dur = view.yaw < SIDE - 0.01 ? 1700 : Math.min(1500, 450 + Math.abs(to.z - view.z) * 0.4);
+      play([Object.assign({ dur }, to)]);
+    }
+    // the next shop to the right (or the left): after the one in view, else after the middle of the view
+    let aimAt = -1;
+    function stepTo(dir) {
+      if (!stops.length) return;
+      if (!atFronts() && !film) return goTo(0);
+      const base = film ? aimAt : focus;
+      if (base >= 0) return goTo(base + dir);
+      const z = view.z;
+      let i = -1;
+      if (dir > 0) i = stops.findIndex((st) => st.mid > z + 20);
+      else for (let j = stops.length - 1; j >= 0; j--) if (stops[j].mid < z - 20) { i = j; break; }
+      if (i >= 0) goTo(i);
+    }
+    const next = () => stepTo(1);
+    const prev = () => stepTo(-1);
+    // going in: the eye turns down the street to the Temple, then walks to the shop's door
+    let inside = false;
+    function enter(i) {
+      if (!stops[i] || inside) return;
+      inside = true;
+      const st = stops[i];
+      setFocus(i);
+      play([
+        { dur: 800, z: st.mid - 500, x: SIDE_X + 200, yaw: LOOK },
+        { dur: 700, z: st.mid - 500, x: SIDE_X + 200, yaw: LOOK },
+        { dur: 1000, z: st.mid, x: WALL - 380, yaw: SIDE },
+      ], () => onOpen(st.shop, i));
+    }
+    // and back out, in front of the shop
+    function leave() {
+      inside = false;
+      if (focus >= 0) play([Object.assign({ dur: 700 }, front(stops[focus].mid))]);
+    }
+    let wheelAt = 0;
+    const live = () => root.classList.contains('is-open') && !inside; // until the visitor enters, the page scrolls as usual
     function onWheel(ev) {
       if (!live()) return;
       ev.preventDefault();
-      const now = performance.now();
-      if (now - gesture.last > 240) gesture = { acc: 0, last: now, done: false };
-      gesture.last = now;
-      if (gesture.done) return;
-      gesture.acc += (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) * (ev.deltaMode === 1 ? 40 : 1);
-      if (Math.abs(gesture.acc) >= 24) { gesture.done = true; if (gesture.acc > 0) next(); else prev(); }
+      if (film && atFronts()) film = null; // a glide along the shops gives way to the wheel
+      if (film) return;
+      if (!atFronts()) { if (performance.now() - wheelAt > 400) goTo(0); wheelAt = performance.now(); return; }
+      const d = (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) * (ev.deltaMode === 1 ? 40 : 1);
+      view = front(view.z + d * unit() * 1.2);
+      vel = 0;
+      dirty = true;
     }
-    // the street follows the finger (or the mouse); let go, it goes on to the next shop or back; a touch that
+    // the street slides under the finger (or the mouse) and glides on a little when let go; a touch that
     // does not move is a tap
     let press = null, hover = 0;
     function onDown(ev) {
       if (ev.button > 0 || !live()) return;
       ev.preventDefault();
       try { stage.setPointerCapture(ev.pointerId); } catch { /* not supported */ }
-      press = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, pos0: pos, aim0: aim, moved: false };
-      glide = null;
+      if (film && atFronts()) film = null; // and to the finger
+      press = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, z0: view.z, moved: false, lx: ev.clientX, lt: performance.now(), v: 0 };
+      vel = 0;
     }
     function onMove(ev) {
       if (press && ev.pointerId === press.id) {
         const dx = ev.clientX - press.x, dy = ev.clientY - press.y;
         if (!press.moved && Math.hypot(dx, dy) > 10) press.moved = true;
-        if (press.moved) {
-          // to the left or upwards is forwards
-          const d = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
-          pos = Math.max(0, Math.min(stops.length, press.pos0 - d / (Math.min(W, H) * 0.75)));
+        if (press.moved && atFronts() && !film) {
+          view = front(press.z0 - dx * unit());
+          const now = performance.now(), dt = Math.max(1, now - press.lt);
+          press.v = 0.7 * press.v + 0.3 * ((-(ev.clientX - press.lx) * unit()) / dt);
+          press.lx = ev.clientX; press.lt = now;
           dirty = true;
         }
         return;
@@ -641,35 +690,41 @@
       if (!press || ev.pointerId !== press.id) return;
       const pr = press;
       press = null;
+      if (!atFronts() && !film) { goTo(0); return; } // the first touch turns to the shops
       if (pr.moved) {
-        const delta = pos - pr.pos0;
-        // a short swipe is one shop on from where the walker was going, a long one as far as the finger went
-        glideTo(Math.abs(delta) < 0.08 ? pr.aim0 : delta > 0 ? Math.max(pr.aim0 + 1, Math.round(pos)) : Math.min(pr.aim0 - 1, Math.round(pos)));
+        if (performance.now() - pr.lt < 80) vel = Math.max(-6, Math.min(6, pr.v));
         return;
       }
-      glideTo(aim);
+      if (film) return;
       const rb = root.getBoundingClientRect();
       const hit = pick(ev.clientX - rb.left, ev.clientY - rb.top);
       if (hit && hit.link) onLink(hit.link);
-      else if (hit) onOpen(stops[hit.shop].shop);
+      else if (hit) enter(hit.shop);
     }
     function onKey(ev) {
-      if (ev.target.closest('input,textarea,select')) return;
+      if (ev.target.closest('input,textarea,select') || inside) return;
       const key = ev.key;
       if ((key === ' ' || key === 'Enter') && ev.target.closest('a,button')) return; // their own action
-      if (key === 'ArrowRight' || key === 'ArrowUp' || key === 'PageDown' || key === ' ') { ev.preventDefault(); next(); }
-      else if (key === 'ArrowLeft' || key === 'ArrowDown' || key === 'PageUp') { ev.preventDefault(); prev(); }
+      if (key === 'ArrowRight' || key === 'ArrowDown' || key === 'PageDown' || key === ' ') { ev.preventDefault(); next(); }
+      else if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'PageUp') { ev.preventDefault(); prev(); }
       else if (key === 'Home') { ev.preventDefault(); goTo(0); }
       else if (key === 'End') { ev.preventDefault(); goTo(stops.length - 1); }
-      else if (key === 'Enter' && focus >= 0) { ev.preventDefault(); onOpen(stops[focus].shop); }
+      else if (key === 'Enter' && focus >= 0) { ev.preventDefault(); enter(focus); }
     }
-    const cancel = () => { if (press) { press = null; glideTo(Math.round(pos)); } };
+    const cancel = () => { press = null; };
     root.addEventListener('wheel', onWheel, { passive: false });
     stage.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', cancel);
     root.addEventListener('keydown', onKey);
+
+    // the shop in the middle of the view
+    function track() {
+      if (inside || view.yaw < 1.2) return;
+      const st = stops.find((s) => view.z >= s.house.z0 - 150 && view.z < s.house.z1 + 150);
+      setFocus(st ? st.index : -1);
+    }
 
     /* ---------- the walk itself ---------- */
     let last = performance.now(), lastPaint = 0, visible = true;
@@ -681,19 +736,19 @@
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (visible && !document.hidden && W) {
-        if (glide) {
-          const x = Math.min(1, (now - glide.t0) / glide.dur);
-          pos = glide.from + (glide.to - glide.from) * (0.5 - Math.cos(Math.PI * x) / 2);
-          if (x >= 1) glide = null;
+        if (film) roll(now);
+        else if (vel && !press) {
+          // the glide after a flick slows down
+          view = front(view.z + vel * dt * 1000);
+          vel *= Math.pow(0.05, dt);
+          if (Math.abs(vel) < 0.03 || view.z <= zMin || view.z >= zMax) vel = 0;
         }
-        const pl = place(pos);
-        if (pl.z !== cam || pl.yaw !== yaw || pl.x !== camX) { cam = pl.z; yaw = pl.yaw; camX = pl.x; dirty = true; }
-        if (press && press.moved) setFocus(Math.round(pos) - 1);
+        if (view.z !== cam || view.yaw !== yaw || view.x !== camX) { cam = view.z; yaw = view.yaw; camX = view.x; lens(); dirty = true; }
+        track();
         if (!reduceMotion.matches && people.length) {
           people.forEach((g) => {
             g.sp.z += g.v * dt;
-            const rel = (g.sp.z - cam) * ahead();
-            if (rel < -1000 || rel > 7600) respawn(g, walkRng, false);
+            if (Math.abs(g.sp.z - cam) > 5200) respawn(g, walkRng, false);
           });
           if (now - lastPaint > 33) dirty = true; // the passers-by: about 30 pictures a second is plenty
         }
@@ -726,6 +781,6 @@
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', cancel);
     }
-    return { next, prev, goTo, destroy, get index() { return focus; }, count: stops.length };
+    return { next, prev, goTo, enter, leave, destroy, get index() { return focus; }, count: stops.length };
   };
 })();

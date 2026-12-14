@@ -19,6 +19,15 @@ const PLANT = (side) =>
 const LANTERN = `<div class="room-lantern" aria-hidden="true"><span class="rl-cord"></span><svg viewBox="0 0 40 56"><path d="M12,8 h16 l4,8 h-24 Z" fill="#3a3632"/><rect x="9" y="16" width="22" height="30" rx="4" fill="#ffe2a3" stroke="#3a3632" stroke-width="3"/><path d="M20,16 v30 M9,31 h22" stroke="#3a3632" stroke-width="2"/><path d="M10,46 h20 l-3,6 h-14 Z" fill="#3a3632"/></svg><span class="rl-glow"></span></div>`;
 const CRATE = `<svg class="room-crate" viewBox="0 0 80 70" aria-hidden="true"><rect x="4" y="20" width="72" height="48" fill="#a9794e" stroke="#5e4430" stroke-width="3"/><path d="M4,36 h72 M4,52 h72" stroke="#5e4430" stroke-width="2"/><rect x="14" y="4" width="52" height="18" fill="#c59b6a" stroke="#5e4430" stroke-width="3"/></svg>`;
 
+/* Inside a shop of the Grand-Rue (/grand-rue/): plastered walls on a wooden panelling, shelves, a till on
+   the counter, an old tiled floor, a window on the street with the Temple at its end. Drawings, never a
+   picture of the real shop. */
+const TILL = `<svg class="room-till" viewBox="0 0 90 80" aria-hidden="true"><path d="M10,76 h70 l-6,-30 h-58 Z" fill="#7a5638" stroke="#3b2a1e" stroke-width="3"/><rect x="18" y="18" width="54" height="30" rx="4" fill="#c9a24a" stroke="#3b2a1e" stroke-width="3"/><rect x="26" y="4" width="38" height="16" rx="3" fill="#2f3431" stroke="#3b2a1e" stroke-width="3"/><path d="M32,12 h8 M46,12 h12" stroke="#ffd27a" stroke-width="3"/><path d="M24,28 h42 M24,38 h42 M36,22 v22 M52,22 v22" stroke="#3b2a1e" stroke-width="2" opacity=".55"/></svg>`;
+const SHELVES = `<div class="room-shelves" aria-hidden="true">${[0, 1, 2]
+  .map((r) => `<span class="rs-row">${[0, 1, 2, 3, 4, 5].map((i) => `<i class="rs-item k${(r * 7 + i * 3) % 5}"></i>`).join('')}</span>`)
+  .join('')}</div>`;
+const STREET_WINDOW = `<svg class="room-window" viewBox="0 0 120 150" aria-hidden="true"><rect x="4" y="4" width="112" height="142" rx="4" fill="#d9e8f0" stroke="#5e4430" stroke-width="8"/><path d="M8,96 L46,74 V20 L56,14 V74 L64,74 V14 L74,20 V74 L112,96 Z" fill="#e9dcc0" opacity=".9"/><path d="M50,74 V40 l5,-14 5,14 V74 Z" fill="#efe6d2" stroke="#8a7a62" stroke-width="1.4"/><circle cx="55" cy="46" r="3" fill="#8a7a62"/><path d="M8,96 L46,74 H64 L112,96 V142 H8 Z" fill="#cbbda3"/><path d="M60,4 V146 M4,78 H116" stroke="#5e4430" stroke-width="5"/></svg>`;
+
 /** One photo in its frame; a click shows it full size (src/site/client.js). */
 function framedPhoto(photo, i, total) {
   return `<figure class="photo"><button type="button" class="photo-open" data-photo="${i}" aria-label="${e(t('businesses.showPhoto', { n: i + 1, total }))}"><img src="${e(photo.src)}" alt="${e(localized(photo.alt))}" loading="lazy" decoding="async" /></button></figure>`;
@@ -29,7 +38,7 @@ function framedPhoto(photo, i, total) {
  * its walls, the shopkeeper behind the counter, the story pinned on a note, what it offers on a
  * chalkboard and the ways to reach it on the counter. Everything comes from the business's own data.
  */
-export function chaletInside(b) {
+export function chaletInside(b, { shop = false } = {}) {
   const lang = getLang();
   const photos = (b.photos || []).slice(0, 6);
   const plan = WALLS_FOR[photos.length] || '';
@@ -56,12 +65,12 @@ export function chaletInside(b) {
   return `<div class="booth" data-booth="${e(b.id)}">
     ${
       photos.length
-        ? `<div class="room" aria-label="${e(t('businesses.photosOf', { name: b.name }))}" role="group">
+        ? `<div class="room${shop ? ' is-shop' : ''}" aria-label="${e(t('businesses.photosOf', { name: b.name }))}" role="group">
       <div class="room-box">
-        <div class="room-wall room-back"><div class="room-hang">${wall.B.join('')}</div>${KEEPER}<div class="room-counter"><span class="room-sign">${e(b.name)}</span></div>${PLANT('l')}${PLANT('r')}</div>
-        <div class="room-wall room-left"><div class="room-hang">${wall.L.join('')}</div></div>
+        <div class="room-wall room-back">${shop ? SHELVES : ''}<div class="room-hang">${wall.B.join('')}</div>${KEEPER}<div class="room-counter"><span class="room-sign">${e(b.name)}</span>${shop ? TILL : ''}</div>${PLANT('l')}${PLANT('r')}</div>
+        <div class="room-wall room-left">${shop ? STREET_WINDOW : ''}<div class="room-hang">${wall.L.join('')}</div></div>
         <div class="room-wall room-right"><div class="room-hang">${wall.R.join('')}</div></div>
-        <div class="room-floor"></div><div class="room-ceiling"></div>${LANTERN}${CRATE}
+        <div class="room-floor"></div><div class="room-ceiling"></div>${LANTERN}${shop ? '' : CRATE}
       </div>
     </div>
     <p class="inside-hint">${e(t('market.photoHint'))}${credits.length ? ` · ${e(t('common.photoCredit', { credit: credits.map((c) => `© ${c}`).join(', ') }))}` : ''}</p>`
@@ -73,7 +82,7 @@ export function chaletInside(b) {
       ${b.person ? `<p class="inside-type">${e(b.person)}</p>` : ''}
     </div>
     <div class="inside-note">${textBlock(b.description, { className: 'inside-story' })}</div>
-    ${goods ? `<section class="inside-shelf"><h3>${e(t('market.products'))}</h3><ul class="booth-products">${goods}</ul></section>` : ''}
+    ${goods ? `<section class="inside-shelf"><h3>${e(t(shop ? 'promenade.products' : 'market.products'))}</h3><ul class="booth-products">${goods}</ul></section>` : ''}
     ${board ? `<div class="inside-board">${board}</div>` : ''}
     <div class="inside-counter">
       ${businessActions(b, { chalet: false })}

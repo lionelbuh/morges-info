@@ -15,6 +15,7 @@ import { todayInMorges } from '../data/events.js';
 import { adventDoorContent, adventLockedMessage } from './advent.js';
 import { chaletInside } from './market.js';
 import { streetShops } from './grandrue.js';
+import { editorialSelection } from '../data/businesses.js';
 import { escapeHtml } from '../ui/dom.js';
 import { marketStalls, stallRecord } from '../data/market.js';
 
@@ -494,7 +495,8 @@ function startMarketPreview() {
 
 /**
  * "Promenez-vous dans la Grand-Rue": the street is drawn behind the invitation; "Entrer" opens it on the
- * whole screen, where the walker moves along and stops in front of the shops. A shop leads to its page.
+ * whole screen, where the shop fronts slide along. Going into a shop opens its room (as a chalet of the
+ * market), with a link to its page.
  */
 let promenade = null;
 async function startPromenade() {
@@ -512,7 +514,7 @@ async function startPromenade() {
   const lang = getLang();
   const show = (shop, i) => {
     card.innerHTML = shop
-      ? `<p class="prom-card-type">${escapeHtml(t('promenade.count', { n: i + 1, total: shops.length }))} · ${escapeHtml(shop.type)}</p><p class="prom-card-name">${escapeHtml(shop.name)}</p><a class="btn prom-card-go" href="${escapeHtml(shop.href)}">${escapeHtml(t('promenade.discover'))}<span aria-hidden="true"> →</span></a>`
+      ? `<p class="prom-card-type">${escapeHtml(t('promenade.count', { n: i + 1, total: shops.length }))} · ${escapeHtml(shop.type)}</p><p class="prom-card-name">${escapeHtml(shop.name)}</p><button type="button" class="btn prom-card-go" data-shop="${i}">${escapeHtml(t('promenade.discover'))}<span aria-hidden="true"> →</span></button>`
       : walkText;
     card.classList.toggle('is-shop', Boolean(shop));
     if (shop) jump.value = String(i);
@@ -525,10 +527,55 @@ async function startPromenade() {
       // the Morges.info board announces the agenda; the balloon, the site itself
       links: { board: `${pageHref('life', lang)}#life-agenda`, balloon: pageHref('home', lang) } },
     onFocus: show,
-    onOpen: (shop) => { window.location.href = shop.href; },
+    onOpen: (shop, i) => enterShop(i),
     onLink: (href) => { window.location.href = href; },
   });
   if (!promenade) return;
+  // inside a shop: its room, drawn from the business's own record
+  const room = document.getElementById('shop-room');
+  const roomBody = document.getElementById('shop-body');
+  const records = new Map(editorialSelection().map((b) => [b.id, b]));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let inside = -1;
+  const enterShop = (i) => {
+    const shop = shops[i], b = shop && records.get(shop.id);
+    if (!b) { promenade.leave(); return; }
+    inside = i;
+    room.style.setProperty('--c0', shop.color);
+    roomBody.innerHTML = chaletInside(b, { shop: true });
+    room.querySelector('#shop-pos').textContent = `${i + 1} / ${shops.length}`;
+    if (!room.open) room.showModal();
+    room.querySelector('.dialog-inner').scrollTop = 0;
+    const walls = roomBody.querySelector('.room');
+    if (walls) fitRoom(walls);
+    room.querySelectorAll('.inside-doors').forEach((doors) => doors.remove());
+    if (!reduced) {
+      room.insertAdjacentHTML('beforeend', '<div class="inside-doors" aria-hidden="true"><span class="door l"></span><span class="door r"></span></div>');
+      const doors = room.querySelector('.inside-doors');
+      setTimeout(() => doors.remove(), 1200);
+    }
+  };
+  room.querySelector('[data-shop-close]').addEventListener('click', () => room.close());
+  room.addEventListener('click', (event) => {
+    if (event.target === room) return room.close();
+    const stepBtn = event.target.closest('[data-shop-step]');
+    if (stepBtn) {
+      const j = (inside + Number(stepBtn.dataset.shopStep) + shops.length) % shops.length;
+      promenade.goTo(j, true);
+      enterShop(j);
+    }
+    const photo = event.target.closest('[data-photo]');
+    if (photo && inside >= 0) openPhotoViewer((records.get(shops[inside].id).photos || []).slice(0, 6), Number(photo.dataset.photo));
+  });
+  room.addEventListener('close', () => {
+    inside = -1;
+    promenade.leave();
+    root.focus({ preventScroll: true });
+  });
+  card.addEventListener('click', (event) => {
+    const go = event.target.closest('[data-shop]');
+    if (go) promenade.enter(Number(go.dataset.shop));
+  });
   // the help goes away once the visitor has walked a little
   let helpTimer = 0;
   const hideHelp = () => { clearTimeout(helpTimer); helpTimer = setTimeout(() => help.classList.add('is-gone'), 2500); };
