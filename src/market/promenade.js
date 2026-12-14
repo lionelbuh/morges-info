@@ -9,9 +9,11 @@
  *
  * Light and smooth on any phone: the drawings are turned into pictures once, and the street is painted on
  * a single canvas, column by column for the two rows of facades (as old games did), the rest as flat
- * figures standing in the street. One step of the browser's own sideways scrolling is one shop: the walker
- * glides down the street and turns towards the window. What is touched is worked out from the same
- * geometry, so a shop, its sign, the Morges.info board and the balloon open with one tap.
+ * figures standing in the street. The walk goes down the right-hand side towards the Temple, looking at the
+ * shops a little sideways (the Temple stays in sight), and comes back up the left-hand side. A swipe, a turn
+ * of the wheel, an arrow key or a button is one shop: the walker glides on to the next window. What is
+ * touched is worked out from the same geometry, so a shop, its sign, the Morges.info board and the balloon
+ * open with one tap.
  *
  *   TH.mountPromenade({ root, stage, shops, text, onFocus, onOpen, onLink })
  *     shops     [{ id, name, category, type, href, color, photos }] in their order along the street
@@ -31,8 +33,9 @@
   const HK = 2; // a house drawing unit is 2 street units
   const VB_TOP = -140, VB_H = 630; // a house drawing: its roof above, the pavement line at its bottom
   const HOUSE_H = VB_H * HK;
-  const STOP_BACK = 1050; // how far before a shop the walker stops to look at it
-  const YAW = (27 * Math.PI) / 180; // how far the walker turns towards a window
+  const STOP_BACK = 1300; // how far before a shop the walker stops to look at it
+  const CAM_X = 220; // and how far across the street, on the other side
+  const YAW = (20 * Math.PI) / 180; // looking at the shop a little sideways, the end of the street still in sight
   const SIGN_W = 300, SIGN_H = 190;
   const SKY = [[0, '#5f9fd6'], [0.55, '#a8cbe4'], [1, '#e6eef0']];
   const FOG = '214,226,232';
@@ -140,12 +143,14 @@
     // a few houses before the first shop, so that the street surrounds the walker from the start
     [0, 1].forEach((si) => { let k = 0; while (side[si].s < -250 + si * 330) filler(si, -10 - k++); });
 
+    /* The walk goes down the right-hand side (the first half of the shops, in their order) and comes back up
+       the left-hand side (the second half: met on the way back, so they stand in the reverse order). */
     const stops = [];
-    shops.forEach((b, i) => {
-      const si = i % 2; // left, right, left …
-      if (i === 4) { // the Hôtel de Ville, across the street from the fifth shop
+    const half = Math.ceil(shops.length / 2);
+    function placeShop(b, i, si, k) {
+      if (si === 0 && k === 2) { // the Hôtel de Ville, on the left-hand side
         K.resetLights();
-        house(1 - si, 420, K.hotelDeVille(0, 420, { name: esc(text.townHall || '') }) + rect(0, K.BASE, 420, 20, 'class="promenade"'), { color: '#cfc6ad' });
+        house(0, 420, K.hotelDeVille(0, 420, { name: esc(text.townHall || '') }) + rect(0, K.BASE, 420, 20, 'class="promenade"'), { color: '#cfc6ad' });
       }
       const w = 330 + (hash(b.id) % 3) * 16;
       const o = houseLook(b.id, { floors: 3 + (hash(b.id) % 2) });
@@ -154,10 +159,15 @@
       const h = house(si, w, K.grandRueHouse(0, w, o) + front.svg + rect(0, K.BASE, w, 20, 'class="promenade"'), { color: o.color, shop: i, frames: front.frames, photos: b.photos || [], turn: front.frames.map(() => 0) });
       // the hanging sign, near the shop's corner, above the passers-by
       const sd = si === 0 ? -1 : 1;
-      const sign = sprite({ x: sd * (WALL - 200), z: h.z0 + 120, y: 330, w: SIGN_W * 1.2, h: SIGN_H * 1.2, svg: [`0 0 ${SIGN_W} ${SIGN_H}`, hangingSign(b)], shop: i });
-      stops.push({ shop: b, index: i, side: sd, house: h, sign, mid: (h.z0 + h.z1) / 2, at: Math.max(-200, (h.z0 + h.z1) / 2 - STOP_BACK) });
-      if (i % 2 === 1) filler(si, i); // a quiet house after every second shop, so that the shops breathe
-    });
+      const sign = sprite({ x: sd * (WALL - 200), z: si ? h.z0 + 120 : h.z1 - 120, y: 330, w: SIGN_W * 1.2, h: SIGN_H * 1.2, svg: [`0 0 ${SIGN_W} ${SIGN_H}`, hangingSign(b)], shop: i });
+      const mid = (h.z0 + h.z1) / 2;
+      // where the walker stops: before the shop on the way down, after it (looking back) on the way up
+      const pose = si ? { z: mid - STOP_BACK, x: -CAM_X, yaw: YAW } : { z: mid + STOP_BACK, x: CAM_X, yaw: Math.PI + YAW };
+      stops[i] = { shop: b, index: i, side: sd, house: h, sign, mid, pose };
+      if (k % 2 === 1) filler(si, `${si}-${k}`); // a quiet house after every second shop, so that the shops breathe
+    }
+    shops.slice(0, half).forEach((b, k) => placeShop(b, k, 1, k));
+    for (let i = shops.length - 1, k = 0; i >= half; i--, k++) placeShop(shops[i], i, 0, k);
     const streetEnd = Math.max(side[0].s, side[1].s) + 300;
     [0, 1].forEach((si) => { let k = 0; while (side[si].s < streetEnd) filler(si, 100 + k++); });
 
@@ -170,6 +180,13 @@
     eb += rect(0, K.BASE, ex, 30, 'class="promenade"');
     const EVB_TOP = -420, EVB_H = K.BASE + 30 - EVB_TOP, EK = 3.3;
     const endPlane = { z: streetEnd + 400, w: ex * EK, h: EVB_H * EK, svg: [`0 ${EVB_TOP} ${ex} ${EVB_H}`, eb], tex: null, px: 900 };
+    // on the way back, the other end of the street: a row of houses
+    K.resetLights();
+    let sxw = 0, sb = '';
+    [300, 340, 280, 320, 300].forEach((w, i) => { sb += K.grandRueHouse(sxw, w, houseLook(`start-${i}`)); sxw += w; });
+    sb += rect(0, K.BASE, sxw, 30, 'class="promenade"');
+    const startPlane = { z: -3700, w: sxw * HK, h: (K.BASE + 30 - VB_TOP) * HK, svg: [`0 ${VB_TOP} ${sxw} ${K.BASE + 30 - VB_TOP}`, sb], tex: null, flip: true };
+    const planes = [endPlane, startPlane];
 
     /* ---------- street furniture ---------- */
     for (let d = -2600, i = 0; d < streetEnd; d += 900, i++) {
@@ -218,17 +235,15 @@
     // two steps for each, the legs lifted in turn
     const step = (svg, leg) => svg.replace(`class="fb-l${leg}"`, `class="fb-l${leg}" transform="translate(0,-5)"`).replace(`class="fb-a${leg}"`, `class="fb-a${leg}" transform="translate(0,-2)"`);
     const people = [];
-    let cam = stops.length ? stops[0].at - 1500 : -400, yaw = 0;
-    const camX = 0;
+    const entrance = { z: stops.length ? stops[0].pose.z - 700 : -1400, x: 0, yaw: 0 };
+    let cam = entrance.z, yaw = 0, camX = 0;
+    const ahead = () => (Math.cos(yaw) >= 0 ? 1 : -1); // which way along the street the walker looks
     function respawn(g, r, first) {
-      const towards = r() < 0.65;
+      const towards = r() < 0.65, fwd = ahead();
       const speed = (g.type === 'board' || g.type === 'balloon' ? 42 : 52) + r() * 22;
-      g.v = towards ? -speed : speed;
-      g.sp.z = first ? cam + 300 + r() * 6500 : towards ? cam + 5200 + r() * 2200 : cam - 900;
+      g.v = (towards ? -speed : speed) * fwd;
+      g.sp.z = cam + fwd * (first ? 300 + r() * 6500 : towards ? 5200 + r() * 2200 : -900);
       g.sp.x = (r() < 0.5 ? -1 : 1) * (170 + r() * 300);
-      g.facing = towards ? 'front' : 'back';
-      const look = g.looks[g.facing];
-      g.sp.w = look.w; g.sp.h = look.h;
     }
     if (C && WK) {
       const types = ['couple', 'single', 'family', 'grand', 'dog', 'single', 'couple', 'board', 'balloon'];
@@ -242,7 +257,7 @@
           looks[facing] = { w: (shape.maxX - shape.minX) * PS, h: (shape.bottom - shape.top) * PS, frames: [1, 2].map((leg) => ({ svg: [vb, step(body, leg)], tex: null })) };
         });
         const sp = sprite({ x: 0, z: 0, w: 1, h: 1, person: true, link: type === 'board' ? links.board || '' : type === 'balloon' ? links.balloon || '' : '' });
-        const g = { sp, looks, type, v: 0, facing: '', phase: r() };
+        const g = { sp, looks, type, v: 0, phase: r() };
         sp.walker = g;
         people.push(g);
       });
@@ -257,14 +272,8 @@
     const ctx = canvas.getContext('2d');
     // the facades are painted on a layer of their own, so that the haze of the distance only touches them
     const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
-    const scroller = document.createElement('div');
-    scroller.className = 'pano-scroll';
-    const track = document.createElement('div');
-    track.className = 'pano-track';
-    track.innerHTML = Array.from({ length: stops.length + 1 }, () => '<div class="pano-page"></div>').join('');
-    scroller.appendChild(track);
     stage.innerHTML = '';
-    stage.append(canvas, scroller);
+    stage.append(canvas);
     root.dataset.shops = String(stops.length);
 
     /* ---------- the pictures: each drawing becomes a picture once (a sharper one for what is near) ---------- */
@@ -337,6 +346,14 @@
     }
     // small pictures first, for the whole street; sharper ones then come around the walker
     queue(() => picture(endPlane.svg, Math.round((endPlane.px * ex) / EVB_H), endPlane.px).then((c) => { endPlane.tex = c; }));
+    queue(() => picture(startPlane.svg, Math.round((600 * startPlane.w) / startPlane.h), 600).then((c) => {
+      // seen from the other side of the street: mirrored once, so that it reads the right way round
+      const m = document.createElement('canvas');
+      m.width = c.width; m.height = c.height;
+      const mc = m.getContext('2d');
+      mc.translate(c.width, 0); mc.scale(-1, 1); mc.drawImage(c, 0, 0);
+      startPlane.tex = m;
+    }));
     [0, 1].forEach((si) => side[si].list.forEach((h) => queue(() => picture(svgOf(h), Math.round((170 * h.w) / VB_H), 170).then((c) => { h.lo = c; }))));
     sprites.forEach((sp) => {
       if (sp.person) return;
@@ -348,39 +365,31 @@
       queue(() => picture(fr.svg, pxW, pxH).then((c) => { fr.tex = c; }));
     })));
 
-    /* ---------- the camera: from the scrolling to the walker's place and gaze ---------- */
-    let W = 0, H = 0, dpr = 1, f = 400, horizon = 0, pageW = 1, focus = -1, aimPage = -1;
-    const page = () => scroller.scrollLeft / pageW;
+    /* ---------- the camera: the walk is a line of stops, the entrance (0) then each shop (i + 1) ---------- */
+    let W = 0, H = 0, dpr = 1, f = 400, horizon = 0, focus = -1;
+    let pos = 0, aim = 0, glide = null; // where the walker is along that line, where they go
     function fit() {
       W = root.clientWidth; H = root.clientHeight;
       if (!W || !H) return false;
-      const p = page();
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
       layer.width = canvas.width; layer.height = canvas.height;
-      // the same width of street on every screen: about 1150 units (portrait) to 1800 (landscape) at 1300 ahead
-      f = (W / (W / H < 1 ? 1150 : 1800)) * 1300;
-      horizon = H * (W / H < 1 ? 0.56 : 0.47);
+      // a wide eye: about 1500 units (portrait) to 1800 (landscape) across, 1300 ahead
+      f = (W / (W / H < 1 ? 1500 : 1800)) * 1300;
+      horizon = H * (W / H < 1 ? 0.52 : 0.47);
       HI = Math.min(1500, Math.max(500, Math.round(H * dpr * 1.05)));
-      pageW = scroller.clientWidth || W;
-      scroller.scrollLeft = (aimPage >= 0 ? aimPage : Math.round(p)) * pageW;
       skyFill = null;
       dirty = true;
       return true;
     }
-    // page 0: the entrance of the street, looking down to the Temple; page i + 1: in front of shop i
     function place(p) {
       const last = stops.length;
-      if (!last) return { z: cam, yaw: 0 };
+      if (!last) return entrance;
       p = Math.max(0, Math.min(last, p));
-      const at = (j) => (j === 0 ? stops[0].at - 1500 : stops[j - 1].at);
-      const look = (j) => (j === 0 ? 0 : stops[j - 1].side);
-      const j = Math.min(last - 1, Math.floor(p)), t = p - j;
-      const z = at(j) + (at(j + 1) - at(j)) * ease(t);
-      // the walker looks down the street on the way, and turns towards the window on arrival
-      const a = Math.max(0, 1 - t * 2.2), b = Math.max(0, (t - 0.55) / 0.45);
-      return { z, yaw: YAW * (look(j) * ease(a) + look(j + 1) * ease(b)) };
+      const pose = (j) => (j === 0 ? entrance : stops[j - 1].pose);
+      const j = Math.min(last - 1, Math.floor(p)), a = pose(j), b = pose(j + 1), e = ease(p - j);
+      return { z: a.z + (b.z - a.z) * e, x: a.x + (b.x - a.x) * e, yaw: a.yaw + (b.yaw - a.yaw) * e };
     }
 
     /* ---------- painting the street ---------- */
@@ -449,7 +458,7 @@
       // a few clouds, far away: they follow the gaze only
       ctx.fillStyle = 'rgba(255,255,255,.8)';
       [[0.15, 0.12, 70], [0.62, 0.2, 90], [0.9, 0.08, 50], [1.35, 0.16, 80]].forEach(([cx, cy, rw]) => {
-        const span = W * 1.6, x = (((cx * W - (yaw / YAW) * W * 0.35) % span) + span) % span - W * 0.3;
+        const span = W * 1.6, x = (((cx * W - yaw * W * 0.9) % span) + span) % span - W * 0.3;
         ctx.beginPath();
         ctx.ellipse(x, cy * horizon + 20, rw, rw * 0.28, 0, 0, Math.PI * 2);
         ctx.ellipse(x + rw * 0.35, cy * horizon + 10, rw * 0.55, rw * 0.3, 0, 0, Math.PI * 2);
@@ -466,18 +475,18 @@
       [-WALL + 40, -330, 330, WALL - 40].forEach((x) => groundLine(x, cam - 600, x, streetEnd + 400));
       ctx.stroke();
 
-      // the Temple at the end of the street
-      const e = toCam(0, endPlane.z);
-      if (endPlane.tex && e.Z > NEAR) {
-        const strips = 24, tex = endPlane.tex;
+      // the Temple at the end of the street, and the other end behind
+      planes.forEach((pl) => {
+        if (!pl.tex || toCam(0, pl.z).Z <= NEAR) return;
+        const strips = 24, tex = pl.tex;
         for (let i = 0; i < strips; i++) {
-          const xa = -endPlane.w / 2 + (endPlane.w * i) / strips;
-          const a = toCam(xa, endPlane.z), b = toCam(xa + endPlane.w / strips, endPlane.z);
+          const xa = -pl.w / 2 + (pl.w * i) / strips;
+          const a = toCam(xa, pl.z), b = toCam(xa + pl.w / strips, pl.z);
           if (a.Z < NEAR || b.Z < NEAR) continue;
           const zm = (a.Z + b.Z) / 2, x1 = sx(a.X, a.Z), x2 = sx(b.X, b.Z);
-          ctx.drawImage(tex, (tex.width * i) / strips, 0, tex.width / strips, tex.height, x1, sy(endPlane.h, zm), x2 - x1 + 0.6, (f * endPlane.h) / zm);
+          ctx.drawImage(tex, (tex.width * i) / strips, 0, tex.width / strips, tex.height, Math.min(x1, x2), sy(pl.h, zm), Math.abs(x2 - x1) + 0.6, (f * pl.h) / zm);
         }
-      }
+      });
 
       // the two rows of facades, one column of pixels at a time
       lctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -519,8 +528,9 @@
       list.forEach(({ sp, Z, x, w }) => {
         let tex = sp.tex;
         if (sp.walker) {
-          const g = sp.walker;
-          tex = g.looks[g.facing].frames[reduceMotion.matches ? 0 : Math.floor(t * 2.6 + g.phase * 2) % 2].tex;
+          const g = sp.walker, look = g.looks[g.v * ahead() < 0 ? 'front' : 'back'];
+          sp.w = look.w; sp.h = look.h;
+          tex = look.frames[reduceMotion.matches ? 0 : Math.floor(t * 2.6 + g.phase * 2) % 2].tex;
         }
         if (!tex) return;
         const hh = (f * sp.h) / Z, bottom = sy(sp.y, Z);
@@ -557,7 +567,7 @@
       if (now - lastSharpen < 250) return;
       lastSharpen = now;
       [0, 1].forEach((si) => side[si].list.forEach((h) => {
-        const d = (h.z0 + h.z1) / 2 - cam;
+        const d = ((h.z0 + h.z1) / 2 - cam) * ahead();
         if (d > -1500 && d < 4200) wantHi(h);
         else if (h.hi && (d < -4000 || d > 9000)) { h.hi = null; h.base = null; }
       }));
@@ -572,52 +582,55 @@
       compose(h);
     }, 3200);
 
-    /* ---------- the controls ---------- */
-    function goTo(i, instant) {
-      if (!stops.length) return;
-      i = Math.max(0, Math.min(stops.length - 1, i));
-      aimPage = i + 1;
-      setFocus(i);
-      scroller.scrollTo({ left: aimPage * pageW, behavior: instant || reduceMotion.matches ? 'auto' : 'smooth' });
-      dirty = true;
+    /* ---------- the controls: everything is a step to the next or the previous stop ---------- */
+    function glideTo(pg, instant) {
+      pg = Math.max(0, Math.min(stops.length, pg));
+      aim = pg;
+      setFocus(pg - 1);
+      if (instant || reduceMotion.matches) { glide = null; pos = pg; dirty = true; return; }
+      glide = { from: pos, to: pg, t0: performance.now(), dur: Math.min(1800, 650 + Math.abs(pg - pos) * 250) };
     }
-    const next = () => goTo(focus + 1);
-    const prev = () => goTo(focus - 1);
-    function onScroll() {
-      const p = page();
-      if (aimPage >= 0 && Math.abs(p - aimPage) < 0.02) aimPage = -1;
-      if (aimPage < 0) setFocus(Math.round(p) - 1);
-      dirty = true;
-    }
-    // a turn of the wheel (or a swipe up or down on a trackpad) is one shop; a sideways swipe scrolls
+    const goTo = (i, instant) => { if (stops.length) glideTo(Math.max(0, Math.min(stops.length - 1, i)) + 1, instant); };
+    const next = () => glideTo(aim + 1);
+    const prev = () => glideTo(aim - 1);
+    // a turn of the wheel (or a swipe on a trackpad) is one shop
     let gesture = { acc: 0, last: 0, done: false };
+    const live = () => root.classList.contains('is-open'); // until the visitor enters, the page scrolls as usual
     function onWheel(ev) {
-      if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+      if (!live()) return;
       ev.preventDefault();
       const now = performance.now();
       if (now - gesture.last > 240) gesture = { acc: 0, last: now, done: false };
       gesture.last = now;
       if (gesture.done) return;
-      gesture.acc += ev.deltaY * (ev.deltaMode === 1 ? 40 : 1);
+      gesture.acc += (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) * (ev.deltaMode === 1 ? 40 : 1);
       if (Math.abs(gesture.acc) >= 24) { gesture.done = true; if (gesture.acc > 0) next(); else prev(); }
     }
-    // with a mouse, the street can be dragged too; a press that does not move is a tap
+    // the street follows the finger (or the mouse); let go, it goes on to the next shop or back; a touch that
+    // does not move is a tap
     let press = null, hover = 0;
     function onDown(ev) {
-      if (ev.button > 0) return;
-      if (ev.pointerType === 'mouse') ev.preventDefault();
-      press = { x: ev.clientX, y: ev.clientY, sl: scroller.scrollLeft, id: ev.pointerId, moved: false, mouse: ev.pointerType === 'mouse', from: focus };
+      if (ev.button > 0 || !live()) return;
+      ev.preventDefault();
+      try { stage.setPointerCapture(ev.pointerId); } catch { /* not supported */ }
+      press = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, pos0: pos, aim0: aim, moved: false };
+      glide = null;
     }
     function onMove(ev) {
       if (press && ev.pointerId === press.id) {
-        const dx = ev.clientX - press.x;
-        if (Math.hypot(dx, ev.clientY - press.y) > 10) press.moved = true;
-        if (press.mouse && press.moved) { scroller.classList.add('is-dragging'); scroller.scrollLeft = press.sl - dx; }
+        const dx = ev.clientX - press.x, dy = ev.clientY - press.y;
+        if (!press.moved && Math.hypot(dx, dy) > 10) press.moved = true;
+        if (press.moved) {
+          // to the left or upwards is forwards
+          const d = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+          pos = Math.max(0, Math.min(stops.length, press.pos0 - d / (Math.min(W, H) * 0.75)));
+          dirty = true;
+        }
         return;
       }
-      if (ev.pointerType === 'mouse' && !hover && root.contains(ev.target)) {
+      if (ev.pointerType === 'mouse' && !hover) {
         const rb = root.getBoundingClientRect(), x = ev.clientX - rb.left, y = ev.clientY - rb.top;
-        hover = requestAnimationFrame(() => { hover = 0; scroller.style.cursor = pick(x, y) ? 'pointer' : ''; });
+        hover = requestAnimationFrame(() => { hover = 0; stage.style.cursor = pick(x, y) ? 'pointer' : ''; });
       }
     }
     function onUp(ev) {
@@ -625,12 +638,12 @@
       const pr = press;
       press = null;
       if (pr.moved) {
-        if (!pr.mouse) return; // a finger: the browser scrolls and stops at a shop by itself
-        scroller.classList.remove('is-dragging');
-        const dx = ev.clientX - pr.x, p = Math.round(page()) - 1;
-        goTo(p === pr.from && Math.abs(dx) > 40 ? p + (dx < 0 ? 1 : -1) : p);
+        const delta = pos - pr.pos0;
+        // a short swipe is one shop on from where the walker was going, a long one as far as the finger went
+        glideTo(Math.abs(delta) < 0.08 ? pr.aim0 : delta > 0 ? Math.max(pr.aim0 + 1, Math.round(pos)) : Math.min(pr.aim0 - 1, Math.round(pos)));
         return;
       }
+      glideTo(aim);
       const rb = root.getBoundingClientRect();
       const hit = pick(ev.clientX - rb.left, ev.clientY - rb.top);
       if (hit && hit.link) onLink(hit.link);
@@ -646,10 +659,9 @@
       else if (key === 'End') { ev.preventDefault(); goTo(stops.length - 1); }
       else if (key === 'Enter' && focus >= 0) { ev.preventDefault(); onOpen(stops[focus].shop); }
     }
-    const cancel = () => { press = null; scroller.classList.remove('is-dragging'); };
-    scroller.addEventListener('scroll', onScroll, { passive: true });
+    const cancel = () => { if (press) { press = null; glideTo(Math.round(pos)); } };
     root.addEventListener('wheel', onWheel, { passive: false });
-    scroller.addEventListener('pointerdown', onDown);
+    stage.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', cancel);
@@ -665,12 +677,19 @@
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (visible && !document.hidden && W) {
-        const pl = place(page());
-        if (pl.z !== cam || pl.yaw !== yaw) { cam = pl.z; yaw = pl.yaw; dirty = true; }
+        if (glide) {
+          const x = Math.min(1, (now - glide.t0) / glide.dur);
+          pos = glide.from + (glide.to - glide.from) * (0.5 - Math.cos(Math.PI * x) / 2);
+          if (x >= 1) glide = null;
+        }
+        const pl = place(pos);
+        if (pl.z !== cam || pl.yaw !== yaw || pl.x !== camX) { cam = pl.z; yaw = pl.yaw; camX = pl.x; dirty = true; }
+        if (press && press.moved) setFocus(Math.round(pos) - 1);
         if (!reduceMotion.matches && people.length) {
           people.forEach((g) => {
             g.sp.z += g.v * dt;
-            if (g.sp.z < cam - 1000 || g.sp.z > cam + 7600) respawn(g, walkRng, false);
+            const rel = (g.sp.z - cam) * ahead();
+            if (rel < -1000 || rel > 7600) respawn(g, walkRng, false);
           });
           if (now - lastPaint > 33) dirty = true; // the passers-by: about 30 pictures a second is plenty
         }

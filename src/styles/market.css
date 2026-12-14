@@ -456,17 +456,9 @@
 .prom-sign-name { font-family: var(--serif); font-weight: 650; fill: #2a2420; }
 .prom-sign-type { font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; fill: #6b6157; }
 
-/* the street is painted on one canvas (promenade.js); above it, an invisible sideways scrolling, one page per shop */
+/* the street is painted on one canvas (promenade.js), which follows the finger itself once the visitor has entered */
 .prom-canvas { position: absolute; inset: 0; display: block; }
-.pano-scroll {
-  position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-  scrollbar-width: none; touch-action: pan-x; -webkit-tap-highlight-color: transparent;
-}
-.pano-scroll::-webkit-scrollbar { display: none; }
-.pano-scroll.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-.pano-track { display: flex; height: 100%; }
-.pano-page { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
-.prom-frame:not(.is-open) .pano-scroll { overflow: hidden; }
+.prom-frame.is-open .prom-stage { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 
 /* the invitation, over the street seen from its start */
 .prom-start {
