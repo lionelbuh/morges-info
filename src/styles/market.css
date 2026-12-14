@@ -452,6 +452,9 @@
 .prom-view { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 20%, var(--sky-3) 42%, var(--sky-4) 62%); }
 .prom-stage { position: absolute; inset: 0; }
 .prom-sign-name { font-family: var(--serif); font-weight: 650; fill: #2a2420; }
+.pr-sign-text { font-family: var(--serif); font-weight: 700; }
+.pr-sign-text.is-italic { font-style: italic; font-weight: 650; }
+.pr-sign-text.is-sans { font-family: var(--sans); font-weight: 600; }
 .prom-sign-type { font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; fill: #6b6157; }
 
 /* the street is painted on one canvas (promenade.js), which follows the finger itself once the visitor has entered */

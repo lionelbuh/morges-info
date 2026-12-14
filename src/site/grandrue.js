@@ -6,6 +6,7 @@
  * A shop opens on this page as a room, like a chalet of the market (chaletInside), drawn from the same
  * business record; its page stays the full reference.
  */
+import { interiorStyle } from './shop-interiors.js';
 import { t, getLang } from '../i18n/index.js';
 import { escapeHtml as e } from '../ui/dom.js';
 import { editorialSelection } from '../data/businesses.js';
@@ -22,6 +23,9 @@ export function streetShops(list = editorialSelection()) {
     type: t(`businesses.categories.${b.category}`),
     href: businessPageHref(b.id, lang),
     color: STALL_COLOURS[b.category] || '#2f5d6e',
+    // its sign: after its activity (read from its record) and its own colours
+    style: interiorStyle(b),
+    palette: (b.market && b.market.colors) || null,
     // its own photos (published on its page with its agreement), shown in its display window
     photos: (b.photos || []).slice(0, 6).map((photo) => photo.src),
   }));

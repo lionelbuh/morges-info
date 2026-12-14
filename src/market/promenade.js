@@ -28,17 +28,7 @@
   // the drawing: street units, the facades standing on y = BASE (scene.js), the street in front down to BOTTOM
   const TOP = -80, BOTTOM = 660, VH = BOTTOM - TOP;
   const LANE_FAR = 506, LANE_NEAR = 590;
-  const SIGN_W = 300, SIGN_H = 190;
 
-  // small original pictograms for the hanging signs, by category
-  const ICONS = {
-    health: '<path d="M0,-14 C14,-10 16,6 0,14 C-16,6 -14,-10 0,-14 Z M0,-10 V12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
-    food: '<path d="M-11,-4 h18 l-3,16 h-12 z M7,-1 q8,0 6,7 q-2,4 -7,4" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M-5,-9 q-3,-4 0,-8 M2,-9 q-3,-4 0,-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-    grocery: '<path d="M-14,-2 h28 l-4,15 h-20 z M-8,-2 l5,-11 M8,-2 l-5,-11 M-6,4 v6 M0,4 v6 M6,4 v6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>',
-    shops: '<path d="M-12,-5 h24 l-2,19 h-20 z M-6,-5 v-3 q0,-7 6,-7 q6,0 6,7 v3" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
-    services: '<circle cx="-6" cy="0" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M1,0 h14 v6 M10,0 v5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
-    animals: '<g fill="currentColor"><ellipse cx="0" cy="6" rx="7" ry="6"/><circle cx="-9" cy="-3" r="3.4"/><circle cx="9" cy="-3" r="3.4"/><circle cx="-4" cy="-10" r="3.4"/><circle cx="4" cy="-10" r="3.4"/></g>',
-  };
 
   // the houses' looks, picked from a name so that a shop keeps its house from one visit to the next
   const COLORS = ['#e9d8b0', '#e2b79a', '#cfd6c3', '#f0e3c4', '#e8c9bf', '#ecd59c', '#d9c3a5', '#dfe3df', '#f2e6cf', '#cdd8de', '#f4f0e6', '#e4ddd0', '#d7cfc0'];
@@ -88,18 +78,114 @@
       f += rect(dx + 8, top + 32, 32, 40, 'fill="#3a4448"') + circ(dx + 40, top + 84, 2.6, 'fill="#e9c46a"');
       f += rect(wx - 6, BASE - WIN_BOTTOM, ww + 12, WIN_BOTTOM, `fill="${K.shade(color, -0.28)}"`);
       f += K.canvasAwning(8, top + 2, w - 16, [b.color, '#f4efe4']);
-      f += K.signBand(n(w * 0.1), top - 50, n(w * 0.8), 30, esc(b.name.toUpperCase()), '#efe3c8', '#3b2f25');
+      f += fascia(w, top, b);
       return { svg: f, frames, door: { x: dx + 24, y: BASE - 50 } };
     }
+    /* ---------- the shop signs: each after the shop's activity and its own colours ---------- */
+    const lum = (hex) => { const c = hex.replace('#', ''); const [r, g, bl] = [0, 2, 4].map((i) => parseInt(c.substr(i, 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+    // the business's own colours (its chalet's): main, light, dark
+    const palette = (b) => {
+      const [main = b.color, light = '#f4ecd6', dark] = b.palette || [];
+      const deep = dark && lum(dark) < 0.3 ? dark : K.shade(main, -0.5);
+      return { main, light: lum(light) > 0.7 ? light : '#f4ecd6', deep };
+    };
+    const SIGN_STYLES = {
+      grocery: { bg: () => '#1f4a32', ink: () => '#f4ecd6', accent: '#d9b45a', frame: 'brass', shape: 'chamfer', caps: true, icon: 'basket', lamps: true },
+      cafe: { bg: (p) => p.deep, ink: (p) => p.light, accent: '#e2c28a', frame: 'wood', shape: 'arch', italic: true, icon: 'cup' },
+      bakery: { bg: () => '#5a3420', ink: () => '#f6e7c8', accent: '#e2c28a', frame: 'wood', shape: 'arch', italic: true, icon: 'wheat', lamps: true },
+      jewellery: { bg: () => '#121417', ink: () => 'url(#pr-gold)', accent: '#d9b45a', frame: 'brass', double: true, shape: 'rect', caps: true, spacing: 0.22, icon: 'diamond', lamps: true },
+      florist: { bg: (p) => K.shade(p.main, 0.55), ink: (p) => p.deep, accent: '#c96f86', frame: 'wood', shape: 'arch', italic: true, icon: 'flower' },
+      fashion: { bg: () => '#f6f3ee', ink: () => '#141414', accent: '#141414', frame: 'iron', shape: 'rect', caps: true, spacing: 0.3, sans: true, icon: null },
+      toys: { bg: (p) => p.main, ink: (p) => p.light, accent: '#f2c14e', frame: 'wood', shape: 'round', icon: 'star' },
+      gifts: { bg: (p) => p.deep, ink: (p) => p.light, accent: '#d9b45a', frame: 'wood', shape: 'chamfer', caps: true, icon: 'bag' },
+      wellness: { bg: (p) => p.deep, ink: (p) => p.light, accent: '#e8d9b0', frame: 'brass', shape: 'pill', icon: 'leaf' },
+      pets: { bg: (p) => p.deep, ink: (p) => p.light, accent: '#f2c79a', frame: 'wood', shape: 'round', icon: 'paw' },
+    };
+    const SIGN_ICONS = {
+      basket: '<path d="M-11,-2 h22 l-3,12 h-16 Z M-7,-2 l4,-8 M7,-2 l-4,-8 M-4,2 v5 M0,2 v5 M4,2 v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>',
+      cup: '<path d="M-9,-6 h15 v7 q0,8 -7.5,8 q-7.5,0 -7.5,-8 Z M6,-3 q6,0 5,5 q-1,3 -5,3 M-11,11 h19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M-4,-10 q-2,-3 0,-6 M1,-10 q-2,-3 0,-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+      wheat: '<path d="M0,12 V-12 M0,-8 q-6,-2 -7,-7 q6,1 7,7 M0,-8 q6,-2 7,-7 q-6,1 -7,7 M0,0 q-6,-2 -7,-7 q6,1 7,7 M0,0 q6,-2 7,-7 q-6,1 -7,7" fill="none" stroke="currentColor" stroke-width="2"/>',
+      diamond: '<path d="M-10,-4 l4,-6 h12 l4,6 l-10,13 Z M-10,-4 h20 M-3,-10 l-2,6 l5,13 l5,-13 l-2,-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      flower: '<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="0" cy="-4" r="3"/><path d="M0,-7 q-3,-6 0,-8 q3,2 0,8 M3,-4 q6,-3 8,0 q-2,3 -8,0 M-3,-4 q-6,-3 -8,0 q2,3 8,0 M0,-1 v13 M0,7 q4,-4 7,-3"/></g>',
+      star: '<path d="M0,-11 l3,7 h8 l-6.5,5 l2.5,8 l-7,-5 l-7,5 l2.5,-8 l-6.5,-5 h8 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+      bag: '<path d="M-9,-4 h18 l-2,15 h-14 Z M-5,-4 v-2 q0,-6 5,-6 q5,0 5,6 v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+      leaf: '<path d="M-9,10 q-2,-18 16,-21 q2,18 -16,21 Z M-9,10 l12,-14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+      paw: '<g fill="currentColor"><ellipse cx="0" cy="5" rx="6" ry="5"/><circle cx="-7.5" cy="-2.5" r="2.8"/><circle cx="7.5" cy="-2.5" r="2.8"/><circle cx="-3.2" cy="-8.5" r="2.8"/><circle cx="3.2" cy="-8.5" r="2.8"/></g>',
+    };
+    const signLook = (b) => {
+      const st = SIGN_STYLES[b.style] || SIGN_STYLES.gifts;
+      const p = palette(b);
+      return Object.assign({}, st, { bgColor: st.bg(p), inkColor: st.ink(p) });
+    };
+    // the outline of a sign board of width w, height h at (x, y)
+    function boardPath(shape, x, y, w, h) {
+      const c = Math.min(10, h * 0.22);
+      if (shape === 'chamfer') return `M${x + c},${y} H${x + w - c} L${x + w},${y + c} V${y + h - c} L${x + w - c},${y + h} H${x + c} L${x},${y + h - c} V${y + c} Z`;
+      if (shape === 'arch') return `M${x},${y + h} V${y + h * 0.32} Q${x},${y} ${x + h * 0.6},${y} H${x + w - h * 0.6} Q${x + w},${y} ${x + w},${y + h * 0.32} V${y + h} Z`;
+      if (shape === 'pill') return `M${x + h / 2},${y} H${x + w - h / 2} A${h / 2},${h / 2} 0 0 1 ${x + w - h / 2},${y + h} H${x + h / 2} A${h / 2},${h / 2} 0 0 1 ${x + h / 2},${y} Z`;
+      const r = shape === 'round' ? h * 0.28 : 2;
+      return `M${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x + r} Q${x},${y + h} ${x},${y + h - r} V${y + r} Q${x},${y} ${x + r},${y} Z`;
+    }
+    const FRAME = { brass: 'url(#pr-brass)', wood: '#6b4a33', iron: '#1c1c1c' };
+    // a board in relief: its shadow on the wall, the frame, the painted field, a gloss, the lettering in relief
+    function board(look, x, y, w, h, name, { icons = true, size = 0.52 } = {}) {
+      const pad = look.frame === 'wood' ? 5 : 4;
+      let s = `<path d="${boardPath(look.shape, x + 3, y + 5, w, h)}" fill="#000" opacity=".28"/>`;
+      s += `<path d="${boardPath(look.shape, x, y, w, h)}" fill="${FRAME[look.frame]}"/>`;
+      if (look.frame === 'wood') s += `<path d="${boardPath(look.shape, x, y, w, h)}" fill="none" stroke="#3b2a1e" stroke-width="1.4"/>`;
+      s += `<path d="${boardPath(look.shape, x + pad, y + pad, w - pad * 2, h - pad * 2)}" fill="${look.bgColor}"/>`;
+      if (look.double) s += `<path d="${boardPath(look.shape, x + pad + 3, y + pad + 3, w - pad * 2 - 6, h - pad * 2 - 6)}" fill="none" stroke="${look.accent}" stroke-width="1" opacity=".8"/>`;
+      s += `<path d="${boardPath(look.shape, x + pad, y + pad, w - pad * 2, h - pad * 2)}" fill="url(#pr-gloss)"/>`;
+      const text = look.caps ? name.toUpperCase() : name;
+      const iconW = icons && look.icon ? h * 0.62 : 0;
+      const room = w - pad * 2 - iconW * 2 - 12;
+      const em = look.caps ? 0.7 + (look.spacing || 0.08) : 0.56;
+      const fs = Math.max(8, Math.min(h * size, room / (Math.max(4, text.length) * em)));
+      const cx = x + w / 2, ty = y + h / 2 + fs * 0.35 + (look.shape === 'arch' ? h * 0.05 : 0);
+      const font = `class="pr-sign-text${look.italic ? ' is-italic' : ''}${look.sans ? ' is-sans' : ''}" font-size="${n(fs)}" letter-spacing="${n(fs * (look.caps ? look.spacing || 0.08 : 0.01))}" text-anchor="middle" data-fit="${n(room)}"`;
+      s += `<text x="${n(cx + 0.8)}" y="${n(ty + 1.2)}" ${font} fill="#000" opacity=".45">${esc(text)}</text>`;
+      s += `<text x="${n(cx)}" y="${n(ty)}" ${font} fill="${look.inkColor}">${esc(text)}</text>`;
+      if (iconW) {
+        const sc = (h * 0.5) / 26;
+        [x + pad + 6 + iconW / 2, x + w - pad - 6 - iconW / 2].forEach((ix) => {
+          s += `<g transform="translate(${n(ix)},${n(y + h / 2)}) scale(${n(sc)})" style="color:${look.accent}">${SIGN_ICONS[look.icon]}</g>`;
+        });
+      }
+      return s;
+    }
+    // the fascia over the shop window, lit by two small lamps when it suits the shop
+    function fascia(w, top, b) {
+      const look = signLook(b);
+      const bw = n(w * 0.86), bx = n((w - bw) / 2), bh = 46, by = top - 62;
+      let s = board(look, bx, by, bw, bh, b.name);
+      if (look.lamps) {
+        [bx + bw * 0.22, bx + bw * 0.78].forEach((lx) => {
+          s += `<path d="M${n(lx)},${by - 14} q0,-10 10,-10" fill="none" stroke="#2a2420" stroke-width="2.4"/><path d="M${n(lx - 7)},${by - 12} h14 l-3,-6 h-8 Z" fill="#2a2420"/>`;
+          s += `<ellipse cx="${n(lx)}" cy="${by + 6}" rx="26" ry="18" fill="url(#pr-glow)"/>`;
+        });
+      }
+      return s;
+    }
+    // the sign hanging from its wrought-iron arm, across the pavement
     function hangingSign(b) {
-      const fs = Math.min(30, 330 / Math.max(6, b.name.length));
-      let g = '<path d="M12,14 h270 M12,44 q40,-30 120,-30" stroke="#2a2a2a" stroke-width="5" fill="none"/>';
-      g += line(82, 14, 82, 42, 'stroke="#2a2a2a" stroke-width="2.4"') + line(262, 14, 262, 42, 'stroke="#2a2a2a" stroke-width="2.4"');
-      g += rect(28, 42, SIGN_W - 56, SIGN_H - 52, `rx="10" fill="#fbf6ea" stroke="${b.color}" stroke-width="7"`);
-      g += rect(38, 52, SIGN_W - 76, SIGN_H - 72, 'rx="6" fill="none" stroke="#2a2a2a" stroke-opacity=".25" stroke-width="1.5"');
-      g += `<g transform="translate(${SIGN_W / 2},82)" style="color:${b.color}">${ICONS[b.category] || ICONS.shops}</g>`;
-      g += `<text x="${SIGN_W / 2}" y="${n(126 + fs * 0.1)}" text-anchor="middle" class="prom-sign-name" font-size="${n(fs)}">${esc(b.name)}</text>`;
-      g += `<text x="${SIGN_W / 2}" y="160" text-anchor="middle" class="prom-sign-type">${esc(String(b.type).toUpperCase())}</text>`;
+      const look = signLook(b);
+      let g = '<path d="M6,10 h276 M6,10 q0,46 46,46 M40,10 q30,0 34,30 q2,14 -10,14 q-8,0 -6,-8" stroke="#1f1b18" stroke-width="5" fill="none" stroke-linecap="round"/>';
+      g += '<circle cx="282" cy="10" r="6" fill="#1f1b18"/>';
+      g += line(96, 10, 96, 44, 'stroke="#1f1b18" stroke-width="2.6"') + line(258, 10, 258, 44, 'stroke="#1f1b18" stroke-width="2.6"');
+      g += board(look, 70, 42, 214, 134, b.name, { icons: false, size: 0.3 }).replace(/<text[^>]*>[^<]*<\/text>/g, '');
+      // the name over two lines when long, the activity's picture above it
+      const text = b.name; // in its own letters: larger on the small hanging board
+      const words = text.split(' ');
+      const lines = text.length > 12 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [text];
+      const longest = Math.max(...lines.map((l) => l.length));
+      const fs = Math.min(36, 186 / (longest * 0.56));
+      const font = `class="pr-sign-text${look.italic ? ' is-italic' : ''}${look.sans ? ' is-sans' : ''}" font-size="${n(fs)}" text-anchor="middle" data-fit="186"`;
+      const y0 = (lines.length === 1 ? 128 : 116) + fs * 0.2;
+      if (look.icon) g += `<g transform="translate(177,${lines.length === 1 ? 82 : 72}) scale(1.25)" style="color:${look.accent}">${SIGN_ICONS[look.icon]}</g>`;
+      lines.forEach((l, k) => {
+        g += `<text x="178" y="${n(y0 + k * fs * 1.08 + 1.4)}" ${font} fill="#000" opacity=".45">${esc(l)}</text>`;
+        g += `<text x="177" y="${n(y0 + k * fs * 1.08)}" ${font} fill="${look.inkColor}">${esc(l)}</text>`;
+      });
       return g;
     }
 
@@ -152,7 +238,7 @@
     let lampsSvg = '';
     lamps.forEach((lx, i) => {
       lampsSvg += K.twinLamp(lx, BASE + 56, BASE - 190);
-      if (i < lamps.length - 1) lampsSvg += K.stringLights(lx, BASE - 178, lamps[i + 1], BASE - 178, 30, Math.round((lamps[i + 1] - lx) / 60));
+      if (i < lamps.length - 1) lampsSvg += K.stringLights(lx, BASE - 132, lamps[i + 1], BASE - 132, 10, Math.round((lamps[i + 1] - lx) / 60));
     });
     let flags = '';
     for (let fx = 560, i = 0; fx < W - 600; fx += 520, i++) {
@@ -169,13 +255,33 @@
       + rect(0, BASE + 19, W, BOTTOM - BASE - 19, 'class="promenade"')
       + rect(0, BASE + 19, W, BOTTOM - BASE - 19, 'fill="url(#pr-pavers)"');
     track.innerHTML = `<div class="pr-layer"><svg viewBox="0 ${TOP} ${W} ${VH}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs><pattern id="pr-pavers" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0,0.5 H44 M0,11.5 H44 M0.5,0 V11 M22.5,11 V22" stroke="rgba(70,50,35,.14)" stroke-width="1" fill="none"/></pattern></defs>
+      <defs>
+        <linearGradient id="pr-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc8a"/><stop offset=".45" stop-color="#b8893a"/><stop offset=".55" stop-color="#8a6526"/><stop offset="1" stop-color="#d9b45a"/></linearGradient>
+        <linearGradient id="pr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9a6"/><stop offset=".5" stop-color="#d9b45a"/><stop offset="1" stop-color="#a87b2c"/></linearGradient>
+        <linearGradient id="pr-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+        <radialGradient id="pr-glow"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
+        <pattern id="pr-pavers" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0,0.5 H44 M0,11.5 H44 M0.5,0 V11 M22.5,11 V22" stroke="rgba(70,50,35,.14)" stroke-width="1" fill="none"/></pattern></defs>
       ${ground}${arch}${flags}${furniture}${K.fountain(fountainAt)}${front}${lampsSvg}</svg></div>
       <div class="pr-doors"></div><div class="pr-crowd"></div>`;
     scroller.appendChild(track);
     stage.innerHTML = '';
     stage.appendChild(scroller);
     root.dataset.shops = String(places.length);
+    // each name fitted to its board from its measured width (never squeezed: a smaller size instead)
+    const fitSigns = () => track.querySelectorAll('text[data-fit]').forEach((tx) => {
+      if (!tx.dataset.fs) tx.dataset.fs = tx.getAttribute('font-size');
+      tx.setAttribute('font-size', tx.dataset.fs);
+      if (tx.dataset.y) tx.setAttribute('y', tx.dataset.y);
+      const len = tx.getComputedTextLength ? tx.getComputedTextLength() : 0, max = Number(tx.dataset.fit);
+      if (len > max) {
+        const fs = (Number(tx.dataset.fs) * max) / len;
+        tx.setAttribute('font-size', n(fs));
+        if (!tx.dataset.y) tx.dataset.y = tx.getAttribute('y');
+        tx.setAttribute('y', n(Number(tx.dataset.y) - (Number(tx.dataset.fs) - fs) * 0.35));
+      }
+    });
+    requestAnimationFrame(fitSigns);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (track.isConnected) fitSigns(); });
     const crowd = track.querySelector('.pr-crowd');
     const doorsLayer = track.querySelector('.pr-doors');
     const pct = (v, of) => `${(v / of) * 100}%`;
