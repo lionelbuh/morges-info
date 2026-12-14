@@ -529,3 +529,33 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 .prom-teaser h2 { margin: 0 0 .3em; }
 .prom-teaser p { margin: 0; max-width: 62ch; }
 
+
+/* ---------- inside a shop of the Grand-Rue (/grand-rue/): the chalet's room, as a town shop ---------- */
+.shop-room {
+  --c1: #f4efe4; --c2: #3b2f25; --c2: color-mix(in srgb, var(--c0) 55%, #1c140e);
+  background-color: #5d4a3c;
+  background-image: linear-gradient(rgba(30,18,10,.2), rgba(30,18,10,.45)), linear-gradient(90deg, #6d5848, #5a4638 50%, #6d5848);
+}
+/* plastered walls on a wooden panelling, a moulding under the ceiling */
+.room.is-shop .room-wall {
+  background-image: linear-gradient(#cdbb9c 0 3%, #efe6d2 3% 58%, #6e4e36 58% 60%, #a57b58 60% 100%),
+    repeating-linear-gradient(90deg, transparent 0 18%, rgba(60,40,25,.25) 18% 18.6%);
+  background-blend-mode: normal;
+}
+.room.is-shop .room-left::before, .room.is-shop .room-right::before { background: linear-gradient(90deg, #d7c8ac, #b9a78a); width: 10px; }
+.room.is-shop .room-floor { background: linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,0) 60%), repeating-conic-gradient(#d8cbb3 0 25%, #a8936f 0 50%) 0 0 / 56px 56px; }
+.room.is-shop .room-ceiling { background: linear-gradient(transparent 0 22%, #b8a586 22% 27%, transparent 27% 62%, #b8a586 62% 67%, transparent 67%), linear-gradient(#e9dfcb, #d6c9b0); }
+.room.is-shop .room-counter { background: linear-gradient(#d9c7a5 0 12%, #7a5638 12% 16%, var(--c2) 16%); }
+/* shelves of goods behind the shopkeeper (shapes, not products) */
+.room-shelves { position: absolute; left: 10%; right: 10%; top: 55%; height: 24%; display: grid; grid-template-rows: repeat(3, 1fr); z-index: 0; }
+.rs-row { display: flex; align-items: flex-end; justify-content: space-around; border-bottom: 5px solid #7a5638; box-shadow: 0 3px 0 rgba(0,0,0,.2); padding: 0 4%; }
+.rs-item { display: block; width: 9%; border-radius: 2px 2px 0 0; }
+.rs-item.k0 { height: 70%; background: #c9a24a; }
+.rs-item.k1 { height: 52%; background: var(--c0); border-radius: 40% 40% 2px 2px; }
+.rs-item.k2 { height: 82%; background: #6f9a5a; }
+.rs-item.k3 { height: 44%; background: #efe3c8; }
+.rs-item.k4 { height: 62%; background: #8a5a8f; border-radius: 50% 50% 2px 2px; }
+.room-till { position: absolute; right: 12%; bottom: 62%; width: 12%; height: auto; }
+/* a window on the street, the Temple at its end */
+.room-window { position: absolute; left: 6%; top: 14%; width: 30%; height: auto; max-height: 50%; }
+.room.is-shop .room-left .room-hang { left: 42%; right: 4%; }
