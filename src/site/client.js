@@ -29,6 +29,17 @@ if (pageId === 'home' && getPlace(window.location.hash.slice(1))) {
 setLang(detectInitialLang(window.location.search), { persist: false });
 initChrome();
 
+/**
+ * Inside a shop or a chalet, no pinch-zoom: zooming a 3D room far in makes iPhones (Safari and Chrome)
+ * run out of memory and reload the page ("can't open this page"). The photos open full size instead.
+ * Only while such a room is open; everywhere else the page zooms as usual.
+ */
+const roomOpen = () => Boolean(document.querySelector('dialog.chalet-room[open]'));
+['gesturestart', 'gesturechange'].forEach((type) =>
+  document.addEventListener(type, (event) => { if (roomOpen()) event.preventDefault(); }, { passive: false }),
+);
+document.addEventListener('touchmove', (event) => { if (event.touches.length > 1 && roomOpen()) event.preventDefault(); }, { passive: false });
+
 let preview = null;
 let previewObserver = null;
 let photoTimer = null;

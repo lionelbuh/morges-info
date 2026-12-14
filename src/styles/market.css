@@ -278,6 +278,7 @@
   perspective: 1600px;
 }
 .chalet-room::backdrop { background: rgba(18, 14, 8, .6); }
+.chalet-room, .chalet-room .dialog-inner, .lightbox { touch-action: pan-y; }
 .chalet-room .dialog-inner { position: relative; max-height: min(90vh, 940px); max-height: min(90dvh, 940px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 0 18px; display: grid; gap: 16px; }
 .inside-awning {
   height: 58px; position: sticky; top: 0; z-index: 2;
