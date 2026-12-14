@@ -1,5 +1,5 @@
 /**
- * "Promenez-vous dans la Grand-Rue" (/grand-rue/): a walk at eye level down an illustrated Grand-Rue,
+ * "Promenez-vous dans la Grand-Rue" (/grand-rue/): a stroll along an illustrated panorama of the Grand-Rue,
  * where each business presented on Morges.info has its shop on the ground floor of a town house.
  * The street is drawn in the browser by src/market/promenade.js; here are its frame and its plain list
  * (the same shops, for everyone who prefers a list, for search engines and without JavaScript).

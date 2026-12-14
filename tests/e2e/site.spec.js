@@ -762,7 +762,7 @@ test('Grand-Rue walk: the businesses page invites in; walk from shop to shop and
   // the street: a house with a shop and a hanging sign for every business, the Temple at the end
   await expect(page.locator('#promenade .prom-shop')).toHaveCount(total);
   await expect(page.locator('#promenade .prom-sign')).toHaveCount(total);
-  await expect(page.locator('#promenade .ent-end')).toContainText(fr.market.temple);
+  await expect(page.locator('#promenade .prom-end')).toContainText(fr.market.temple);
   await page.locator('#prom-enter').click();
   await expect(page.locator('#promenade')).toHaveClass(/is-open/);
   // the first shops show their own photos in their display windows; passers-by and the street's performers
@@ -779,15 +779,16 @@ test('Grand-Rue walk: the businesses page invites in; walk from shop to shop and
   await page.keyboard.press('ArrowLeft');
   await expect(card.locator('.prom-card-name')).toHaveText(first);
   // one wheel gesture is one step; the list at the top goes straight to any shop
-  await page.mouse.move(640, 300);
+  const frame = await page.locator('#promenade').boundingBox();
+  await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height / 3);
   await page.mouse.wheel(0, 120);
   await expect(card.locator('.prom-card-name')).toHaveText(second);
   const fifth = (await list.nth(4).locator('strong').textContent()).trim();
   await page.locator('#prom-jump').selectOption('4');
   await expect(card.locator('.prom-card-name')).toHaveText(fifth);
   // the Morges.info board leads to the agenda, the balloon to the site
-  await expect(page.locator('#promenade .prom-walker[data-link$="#life-agenda"]')).toHaveCount(1);
-  await expect(page.locator('#promenade .prom-walker[data-link="/"]')).toHaveCount(1);
+  await expect(page.locator('#promenade a.prom-walker[href$="#life-agenda"]')).toHaveCount(1);
+  await expect(page.locator('#promenade a.prom-walker[href="/"]')).toHaveCount(1);
   // Escape leaves the street, Enter comes back
   await page.keyboard.press('Escape');
   await expect(page.locator('#promenade')).not.toHaveClass(/is-open/);
@@ -818,8 +819,7 @@ test('Grand-Rue walk in Italian, on a phone width', async ({ page }) => {
   await expect(card).toHaveText(second);
   // touching its hanging sign goes into the shop
   const href = await page.locator('.prom-list a').nth(1).getAttribute('href');
-  await page.waitForTimeout(1600);
-  await page.locator('#promenade .prom-sign.is-focus').click();
+  await page.locator('#promenade .prom-sign.is-focus').click({ force: true });
   await expect(page).toHaveURL(new RegExp(`${href.replace('?', '\\?')}$`));
   await page.goBack();
   await page.locator('#prom-enter').click();

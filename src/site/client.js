@@ -525,8 +525,6 @@ async function startPromenade() {
       // the Morges.info board announces the agenda; the balloon, the site itself
       links: { board: `${pageHref('life', lang)}#life-agenda`, balloon: pageHref('home', lang) } },
     onFocus: show,
-    onOpen: (shop) => { window.location.href = shop.href; },
-    onLink: (href) => { window.location.href = href; },
   });
   if (!promenade) return;
   // the help goes away once the visitor has walked a little
@@ -540,7 +538,7 @@ async function startPromenade() {
     ui.hidden = !on;
     if (on) {
       root.focus({ preventScroll: true });
-      if (promenade.index < 0 || !card.classList.contains('is-shop')) promenade.goTo(0);
+      promenade.goTo(Math.max(0, promenade.index), true);
     } else document.getElementById('prom-enter').focus({ preventScroll: true });
   };
   document.getElementById('prom-enter').addEventListener('click', () => open(true));

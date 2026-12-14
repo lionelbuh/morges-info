@@ -451,14 +451,53 @@
   position: relative; height: clamp(380px, 64vh, 660px); border-radius: 14px; overflow: hidden;
   border: 1px solid var(--stone-2); outline: none; touch-action: pan-y;
 }
-.prom-view { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 18%, var(--sky-3) 34%, var(--sky-4) 46%, var(--promenade) 46.2%); }
-.prom-stage { position: absolute; left: 0; top: 0; transform-style: preserve-3d; } /* sized by promenade.js */
-.prom-world { transition: none; will-change: transform; }
-/* the street finds itself what is touched (promenade.js, pick) */
-.prom-world, .prom-world * { pointer-events: none; }
+.prom-view { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 20%, var(--sky-3) 42%, var(--sky-4) 62%); }
+.prom-stage { position: absolute; inset: 0; }
 .prom-sign-name { font-family: var(--serif); font-weight: 650; fill: #2a2420; }
 .prom-sign-type { font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; fill: #6b6157; }
-.prom-floor { pointer-events: none; }
+
+/* the panorama: drawing units (--x, --y, --w, --h) times --k px, set by promenade.js from the frame's height */
+.pano-sky {
+  position: absolute; left: 0; top: 0; bottom: 40%; width: 400vw; will-change: transform; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='260'%3E%3Cg fill='%23fff' opacity='.85'%3E%3Cellipse cx='120' cy='70' rx='70' ry='20'/%3E%3Cellipse cx='165' cy='58' rx='44' ry='24'/%3E%3Cellipse cx='560' cy='130' rx='90' ry='18'/%3E%3Cellipse cx='610' cy='118' rx='52' ry='22'/%3E%3Cellipse cx='800' cy='48' rx='50' ry='13'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 0 / auto 100%;
+}
+.pano-scroll {
+  position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none; touch-action: pan-x; -webkit-overflow-scrolling: touch;
+}
+.pano-scroll::-webkit-scrollbar { display: none; }
+.pano-scroll.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+/* the street stands at the bottom of the frame; on tall screens the sky above it is simply larger, on wide ones a little of it is cut */
+.pano-track { position: absolute; left: 0; bottom: 0; height: calc(930px * var(--k)); width: calc(var(--tw) * var(--k) * 1px); }
+.pano-item { position: absolute; display: block; left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px); width: calc(var(--w) * var(--k) * 1px); height: calc(var(--h) * var(--k) * 1px); }
+.pano-house, .prom-shop { width: calc(var(--w) * var(--k) * 1px + 1px); } /* no hairline between two houses */
+.pano-item svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pano-pavement {
+  position: absolute; left: 0; right: 0; bottom: 0; top: calc(720px * var(--k)); /* K.BASE + 20 - Y0 */
+  background-color: var(--promenade);
+  background-image: linear-gradient(rgba(70,50,35,.22), rgba(70,50,35,.22)), repeating-linear-gradient(180deg, transparent 0 calc(30px * var(--k)), rgba(70,50,35,.12) calc(30px * var(--k)) calc(32px * var(--k))), repeating-linear-gradient(90deg, transparent 0 calc(58px * var(--k)), rgba(70,50,35,.1) calc(58px * var(--k)) calc(60px * var(--k)));
+  background-size: 100% calc(8px * var(--k)), auto, auto; background-repeat: no-repeat, repeat, repeat;
+}
+.prom-shop { scroll-snap-align: center; outline: none; }
+.prom-shop svg, .prom-sign svg { transition: filter .25s; }
+.prom-shop:hover svg, .prom-sign:hover svg { filter: brightness(1.05) saturate(1.08); }
+.prom-shop:focus-visible { outline: 3px solid #b3121a; outline-offset: -3px; }
+.prom-sign { transform-origin: 20% 0; }
+.prom-sign.is-focus { animation: prom-swing 2.6s ease-in-out infinite alternate; }
+@keyframes prom-swing { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+.pano-deco, .prom-performer, .pano-shopper, .pano-come, .pano-go { pointer-events: none; }
+.prom-walker, .prom-performer { transform-origin: 50% 100%; }
+.pano-link { cursor: pointer; }
+.pano-link:hover svg { filter: brightness(1.06); }
+/* strollers come from the back of the pavement towards you, or walk away, and fade */
+.pano-come { animation: pano-come var(--dur) linear var(--delay) infinite; }
+.pano-go { animation: pano-come var(--dur) linear var(--delay) infinite reverse; }
+@keyframes pano-come {
+  0% { transform: translate(var(--dx), -62%) scale(.62); opacity: 0; }
+  10%, 86% { opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 0; }
+}
+.prom-walker:not(.is-live), .prom-walker:not(.is-live) *, .prom-performer:not(.is-live) * { animation-play-state: paused !important; }
 
 /* the invitation, over the street seen from its start */
 .prom-start {
@@ -468,7 +507,7 @@
 .prom-enter { font-size: 1.08rem; padding: .85em 1.5em; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
 
 /* walking: the street on the whole screen */
-.prom-frame.is-open { position: fixed; inset: 0; z-index: 1000; height: 100vh; height: 100dvh; border: 0; border-radius: 0; touch-action: none; }
+.prom-frame.is-open { position: fixed; inset: 0; z-index: 1000; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
 .prom-frame.is-open .prom-start { display: none; }
 html.prom-locked, html.prom-locked body { overflow: hidden; }
 .prom-ui { position: absolute; inset: 0; pointer-events: none; font-family: var(--sans); }
@@ -558,4 +597,4 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 /* the photos in the display windows come and go */
 .vit-img { opacity: 0; transition: opacity .6s ease; }
 .vit-img.on { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .prom-walker .figure, .prom-walker g, .pw-board, .pw-balloon, .pw-balls circle, .fb-tail { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .prom-walker, .prom-walker .figure, .prom-walker g, .prom-sign, .pw-board, .pw-balloon, .pw-balls circle, .fb-tail { animation: none !important; } .pano-come, .pano-go { display: none; } }
