@@ -408,10 +408,17 @@
       if (!p || inside) return;
       inside = true;
       setFocus(i);
+      // the zoom through the door is done on the screen-sized view, never on the whole (very wide) street:
+      // a phone keeps it in memory; once inside, the street is hidden and stands still
       const go = () => {
-        track.style.transformOrigin = `${p.door.x * scale()}px ${((p.door.y - TOP) / VH) * track.clientHeight}px`;
-        track.classList.add('is-entering');
-        setTimeout(() => onOpen(p.shop, i), reduceMotion.matches ? 0 : 750);
+        const sr = stage.getBoundingClientRect(), tr = track.getBoundingClientRect();
+        stage.style.transformOrigin = `${tr.left - sr.left + p.door.x * scale()}px ${tr.top - sr.top + ((p.door.y - TOP) / VH) * track.clientHeight}px`;
+        stage.classList.add('is-entering');
+        setTimeout(() => {
+          if (!inside) return;
+          stage.classList.add('is-inside');
+          onOpen(p.shop, i);
+        }, reduceMotion.matches ? 0 : 750);
       };
       const d = Math.abs(scroller.scrollLeft - centreOn(p));
       if (d > 4 && !reduceMotion.matches) {
@@ -424,7 +431,7 @@
     }
     function leave() {
       inside = false;
-      track.classList.remove('is-entering');
+      stage.classList.remove('is-entering', 'is-inside');
       follow();
     }
 
@@ -516,7 +523,7 @@
       if (!root.isConnected) { destroy(); return; }
       const dt = Math.min(0.06, (now - last) / 1000);
       last = now;
-      if (visible && !document.hidden) {
+      if (visible && !inside && !document.hidden) {
         const sc = scale();
         groups.forEach((g) => {
           if (!g.performer && !reduceMotion.matches) {
@@ -541,7 +548,7 @@
       requestAnimationFrame(tick);
     }
     const carousel = reduceMotion.matches ? 0 : setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || inside) return;
       places.forEach((p) => {
         if (p.photos.length <= p.frames.length) return;
         p.turn++;

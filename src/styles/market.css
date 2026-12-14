@@ -278,7 +278,7 @@
   perspective: 1600px;
 }
 .chalet-room::backdrop { background: rgba(18, 14, 8, .6); }
-.chalet-room .dialog-inner { position: relative; max-height: min(90vh, 940px); max-height: min(90dvh, 940px); overflow-y: auto; padding: 0 0 18px; display: grid; gap: 16px; }
+.chalet-room .dialog-inner { position: relative; max-height: min(90vh, 940px); max-height: min(90dvh, 940px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 0 18px; display: grid; gap: 16px; }
 .inside-awning {
   height: 58px; position: sticky; top: 0; z-index: 2;
   background: repeating-linear-gradient(90deg, var(--c0) 0 44px, var(--c1) 44px 88px);
@@ -291,7 +291,7 @@
   background: #efe3c8; color: #3b2f25; font: 700 .86rem/1.2 var(--sans); cursor: pointer;
 }
 .chalet-close:hover { background: #ffd27a; }
-#chalet-body { padding: 0 clamp(16px, 4vw, 34px); }
+#chalet-body, #shop-body { padding: 0 clamp(16px, 4vw, 34px); }
 .booth { display: grid; gap: 24px; }
 /* the carved name sign, hanging from the awning */
 .inside-head { justify-self: center; position: relative; display: grid; gap: 4px; justify-items: center; text-align: center; margin-top: 22px; padding: 14px 26px 16px; background: #efe3c8; color: #3b2f25; border: 6px solid var(--plank-dk); border-radius: 10px; box-shadow: 0 10px 22px rgba(0,0,0,.35); max-width: 100%; }
@@ -334,7 +334,7 @@
 @keyframes door-r { to { transform: rotateY(100deg); opacity: 0; } }
 
 /* the 3D room: back wall, two side walls, floor and a timbered ceiling */
-.room { position: relative; height: clamp(260px, 62vw, 420px); margin: 0 calc(-1 * clamp(16px, 4vw, 34px)); perspective: 700px; perspective-origin: 50% 46%; overflow: hidden; background: #3a2a1e; }
+.room { clip-path: inset(0); position: relative; height: clamp(260px, 62vw, 420px); margin: 0 calc(-1 * clamp(16px, 4vw, 34px)); perspective: 700px; perspective-origin: 50% 46%; overflow: hidden; background: #3a2a1e; }
 .room-box { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
 .room-box > * { position: absolute; backface-visibility: hidden; }
 .room-wall {
@@ -465,8 +465,12 @@
 /* the home page's picture of the street: the same street, still, under its link */
 .home-street { position: absolute; inset: 0; display: block; }
 .home-street .pr-scroll, .home-street .pr-crowd .walker--own .unflip { overflow: hidden; pointer-events: none; }
-.pr-track { position: relative; height: 100%; transition: transform .75s ease-in, opacity .75s ease-in; }
-.pr-track.is-entering { transform: scale(3); opacity: .15; }
+.pr-track { position: relative; height: 100%; }
+/* going through a shop's door: the screen-sized view zooms in (never the whole street, too wide for a phone's memory) */
+.prom-stage { transition: transform .75s ease-in, opacity .75s ease-in; }
+.prom-stage.is-entering { transform: scale(3); opacity: .15; }
+/* inside the shop, the street is hidden: nothing of it can be touched or kept on screen */
+.prom-stage.is-inside { visibility: hidden; transition: none; }
 .pr-layer, .pr-doors, .pr-crowd { position: absolute; inset: 0; }
 .pr-layer svg { width: 100%; height: 100%; display: block; }
 .pr-crowd { pointer-events: none; }
@@ -474,7 +478,7 @@
 .pr-crowd .walker--own .unflip { pointer-events: auto; cursor: pointer; }
 .pr-shop { position: absolute; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 6px; }
 .pr-shop:hover, .pr-shop:focus-visible { outline: 3px solid rgba(255, 250, 235, .75); outline-offset: -3px; background: rgba(255, 250, 235, .08); }
-@media (prefers-reduced-motion: reduce) { .pr-track { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .prom-stage { transition: none; } }
 
 /* the invitation, over the street seen from its start */
 .prom-start {
