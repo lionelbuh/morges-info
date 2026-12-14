@@ -456,48 +456,17 @@
 .prom-sign-name { font-family: var(--serif); font-weight: 650; fill: #2a2420; }
 .prom-sign-type { font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; fill: #6b6157; }
 
-/* the panorama: drawing units (--x, --y, --w, --h) times --k px, set by promenade.js from the frame's height */
-.pano-sky {
-  position: absolute; left: 0; top: 0; bottom: 40%; width: 400vw; will-change: transform; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='260'%3E%3Cg fill='%23fff' opacity='.85'%3E%3Cellipse cx='120' cy='70' rx='70' ry='20'/%3E%3Cellipse cx='165' cy='58' rx='44' ry='24'/%3E%3Cellipse cx='560' cy='130' rx='90' ry='18'/%3E%3Cellipse cx='610' cy='118' rx='52' ry='22'/%3E%3Cellipse cx='800' cy='48' rx='50' ry='13'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 0 / auto 100%;
-}
+/* the street is painted on one canvas (promenade.js); above it, an invisible sideways scrolling, one page per shop */
+.prom-canvas { position: absolute; inset: 0; display: block; }
 .pano-scroll {
   position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-  scrollbar-width: none; touch-action: pan-x; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; touch-action: pan-x; -webkit-tap-highlight-color: transparent;
 }
 .pano-scroll::-webkit-scrollbar { display: none; }
 .pano-scroll.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-/* the street stands at the bottom of the frame; on tall screens the sky above it is simply larger, on wide ones a little of it is cut */
-.pano-track { position: absolute; left: 0; bottom: 0; height: calc(930px * var(--k)); width: calc(var(--tw) * var(--k) * 1px); }
-.pano-item { position: absolute; display: block; left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px); width: calc(var(--w) * var(--k) * 1px); height: calc(var(--h) * var(--k) * 1px); }
-.pano-house, .prom-shop { width: calc(var(--w) * var(--k) * 1px + 1px); } /* no hairline between two houses */
-.pano-item svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.pano-pavement {
-  position: absolute; left: 0; right: 0; bottom: 0; top: calc(720px * var(--k)); /* K.BASE + 20 - Y0 */
-  background-color: var(--promenade);
-  background-image: linear-gradient(rgba(70,50,35,.22), rgba(70,50,35,.22)), repeating-linear-gradient(180deg, transparent 0 calc(30px * var(--k)), rgba(70,50,35,.12) calc(30px * var(--k)) calc(32px * var(--k))), repeating-linear-gradient(90deg, transparent 0 calc(58px * var(--k)), rgba(70,50,35,.1) calc(58px * var(--k)) calc(60px * var(--k)));
-  background-size: 100% calc(8px * var(--k)), auto, auto; background-repeat: no-repeat, repeat, repeat;
-}
-.prom-shop { scroll-snap-align: center; outline: none; }
-.prom-shop svg, .prom-sign svg { transition: filter .25s; }
-.prom-shop:hover svg, .prom-sign:hover svg { filter: brightness(1.05) saturate(1.08); }
-.prom-shop:focus-visible { outline: 3px solid #b3121a; outline-offset: -3px; }
-.prom-sign { transform-origin: 20% 0; }
-.prom-sign.is-focus { animation: prom-swing 2.6s ease-in-out infinite alternate; }
-@keyframes prom-swing { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
-.pano-deco, .prom-performer, .pano-shopper, .pano-come, .pano-go { pointer-events: none; }
-.prom-walker, .prom-performer { transform-origin: 50% 100%; }
-.pano-link { cursor: pointer; }
-.pano-link:hover svg { filter: brightness(1.06); }
-/* strollers come from the back of the pavement towards you, or walk away, and fade */
-.pano-come { animation: pano-come var(--dur) linear var(--delay) infinite; }
-.pano-go { animation: pano-come var(--dur) linear var(--delay) infinite reverse; }
-@keyframes pano-come {
-  0% { transform: translate(var(--dx), -62%) scale(.62); opacity: 0; }
-  10%, 86% { opacity: 1; }
-  100% { transform: translate(0, 0) scale(1); opacity: 0; }
-}
-.prom-walker:not(.is-live), .prom-walker:not(.is-live) *, .prom-performer:not(.is-live) * { animation-play-state: paused !important; }
+.pano-track { display: flex; height: 100%; }
+.pano-page { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.prom-frame:not(.is-open) .pano-scroll { overflow: hidden; }
 
 /* the invitation, over the street seen from its start */
 .prom-start {
@@ -568,33 +537,3 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 .prom-teaser h2 { margin: 0 0 .3em; }
 .prom-teaser p { margin: 0; max-width: 62ch; }
 
-/* the walk's passers-by (walkers.js): a calm step seen from the front or from behind */
-.prom-walker .fb-l1, .prom-walker .fb-l2, .prom-walker .fb-a1, .prom-walker .fb-a2 { transform-box: fill-box; transform-origin: 50% 0; }
-.prom-walker.walking .fb-l1 { animation: fb-step 1.15s ease-in-out infinite alternate; }
-.prom-walker.walking .fb-l2 { animation: fb-step 1.15s ease-in-out infinite alternate-reverse; }
-.prom-walker.walking .fb-a1 { animation: fb-arm 1.15s ease-in-out infinite alternate; }
-.prom-walker.walking .fb-a2 { animation: fb-arm 1.15s ease-in-out infinite alternate-reverse; }
-.prom-walker.walking .figure { animation: fb-bob .575s ease-in-out infinite alternate; }
-@keyframes fb-step { from { transform: translateY(0) scaleY(1); } to { transform: translateY(-3px) scaleY(.9); } }
-@keyframes fb-arm { from { transform: scaleY(1); } to { transform: scaleY(.86); } }
-@keyframes fb-bob { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
-.fb-tail { transform-box: fill-box; transform-origin: 0 100%; animation: fb-tail .5s ease-in-out infinite alternate; }
-@keyframes fb-tail { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
-.pw-board { transform-box: fill-box; transform-origin: 50% 100%; animation: pw-sway 2.6s ease-in-out infinite alternate; }
-@keyframes pw-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
-.pw-mark { font-family: var(--serif); font-weight: 650; font-size: 30px; fill: #1c1b19; }
-.pw-info { fill: #b3121a; font-style: italic; }
-.pw-text { font-family: var(--sans); font-weight: 700; font-size: 15px; fill: #3b2f25; }
-.pw-balloon { transform-box: fill-box; transform-origin: 50% 100%; animation: pw-float 3.4s ease-in-out infinite alternate; }
-@keyframes pw-float { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-8px) rotate(3deg); } }
-.pw-balls circle, .prom-performer .ad-balls circle { transform-box: view-box; animation: pw-juggle 1.2s linear infinite; }
-.pw-b2, .prom-performer .ad-balls .b2 { animation-delay: -.4s !important; }
-.pw-b3, .prom-performer .ad-balls .b3 { animation-delay: -.8s !important; }
-@keyframes pw-juggle { 0% { transform: translate(0, 0); } 25% { transform: translate(8px, -26px); } 50% { transform: translate(16px, 0); } 75% { transform: translate(8px, 14px); } 100% { transform: translate(0, 0); } }
-.prom-performer { filter: var(--crowd-filter); }
-.prom-performer svg { display: block; width: 100%; height: 100%; overflow: visible; }
-
-/* the photos in the display windows come and go */
-.vit-img { opacity: 0; transition: opacity .6s ease; }
-.vit-img.on { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .prom-walker, .prom-walker .figure, .prom-walker g, .prom-sign, .pw-board, .pw-balloon, .pw-balls circle, .fb-tail { animation: none !important; } .pano-come, .pano-go { display: none; } }
