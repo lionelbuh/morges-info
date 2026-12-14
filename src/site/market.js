@@ -9,6 +9,7 @@ import { marketStalls, stallProducts } from '../data/market.js';
 import { pageHref, businessPageHref } from './links.js';
 import { businessActions, textBlock } from './components.js';
 import { furnishedStyle, furnishedRoom } from './shop-interiors.js';
+import { streetShops } from './grandrue.js';
 
 /** The frames that hang on the walls of a chalet: back, left, right (as on Front Street Makers). */
 const WALLS_FOR = { 1: 'B', 2: 'BB', 3: 'BLR', 4: 'BBLR', 5: 'BBLLR', 6: 'BBLLRR' };
@@ -180,9 +181,9 @@ export function marketTeaser(today) {
   return `<section class="section market-teaser" aria-labelledby="home-market">
     <div class="section-head">
       <h2 id="home-market">${e(t('market.homeTitle'))}</h2>
-      <a class="section-link" href="${pageHref('market', lang)}">${e(t('market.homeCta'))}<span aria-hidden="true"> →</span></a>
+      <a class="section-link" href="${pageHref('grandrue', lang)}#promenade">${e(t('market.homeCta'))}<span aria-hidden="true"> →</span></a>
     </div>
-    <p class="section-text">${e(t('market.homeText'))} <strong>${e(t('market.homeCount', { n: stalls.length }))}.</strong></p>
+    <p class="section-text">${e(t('market.homeText'))} <strong>${e(t('market.homeCount', { n: streetShops().length }))}.</strong></p>
     <a class="market-preview" id="market-preview" href="${pageHref('grandrue', lang)}#promenade" aria-label="${e(t('promenade.enter'))}">
       <span class="market home-street" id="home-street" data-scene="day" aria-hidden="true">
         <span class="prom-view"><span class="prom-stage" id="home-street-stage"></span></span>
