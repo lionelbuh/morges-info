@@ -457,8 +457,20 @@
 .prom-sign-type { font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; fill: #6b6157; }
 
 /* the street is painted on one canvas (promenade.js), which follows the finger itself once the visitor has entered */
-.prom-canvas { position: absolute; inset: 0; display: block; }
-.prom-frame.is-open .prom-stage { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.pr-scroll { position: absolute; inset: 0; background: linear-gradient(transparent calc(100% - var(--pr-lift, 0px)), var(--promenade) 0); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; -webkit-overflow-scrolling: touch; -webkit-tap-highlight-color: transparent; }
+.pr-scroll::-webkit-scrollbar { display: none; }
+.pr-scroll.dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.prom-frame:not(.is-open) .pr-scroll { overflow: hidden; pointer-events: none; }
+.pr-track { position: relative; height: 100%; transition: transform .75s ease-in, opacity .75s ease-in; }
+.pr-track.is-entering { transform: scale(3); opacity: .15; }
+.pr-layer, .pr-doors, .pr-crowd { position: absolute; inset: 0; }
+.pr-layer svg { width: 100%; height: 100%; display: block; }
+.pr-crowd { pointer-events: none; }
+/* only the Morges.info board or balloon answers a touch, not the one who carries it */
+.pr-crowd .walker--own .unflip { pointer-events: auto; cursor: pointer; }
+.pr-shop { position: absolute; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 6px; }
+.pr-shop:hover, .pr-shop:focus-visible { outline: 3px solid rgba(255, 250, 235, .75); outline-offset: -3px; background: rgba(255, 250, 235, .08); }
+@media (prefers-reduced-motion: reduce) { .pr-track { transition: none; } }
 
 /* the invitation, over the street seen from its start */
 .prom-start {
