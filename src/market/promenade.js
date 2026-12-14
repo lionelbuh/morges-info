@@ -1,22 +1,24 @@
 /*
- * PROMENADE — a walk down the Grand-Rue of Morges, at a pedestrian's eye level.
+ * PROMENADE — a stroll down the Grand-Rue of Morges, looking along the street to the Temple at its end.
  *
- * The town houses stand on both sides of the street; each business presented on Morges.info has its
- * shop on the ground floor of one of them: a painted sign band with its name above the window, an
- * awning in its colour, and a wrought-iron hanging sign facing the passers-by. Other houses, the
- * Hôtel de Ville and a fountain sit between the shops, and the Temple closes the street.
- * The look is an original drawing inspired by the old town of Morges (the houses of scene.js), never
- * a copy of a real shop front, logo or sign.
+ * The town houses stand on both sides; each business presented on Morges.info has its shop on the ground
+ * floor of one of them: a painted sign band with its name, an awning in its colour, a wrought-iron hanging
+ * sign, and its own photos in the window. Other houses, the Hôtel de Ville, lamps, flags, benches, planters,
+ * a fountain, street performers and passers-by fill the street. The look is an original drawing inspired by
+ * the old town of Morges (the houses of scene.js), never a copy of a real shop front, logo or sign.
  *
- * The same light CSS-3D technique as the home page's view (entrance.js): flat SVG planes placed in
- * depth, the browser does the perspective. Only the planes near the walker are shown, so the street can
- * grow to any number of shops.
+ * Light and smooth on any phone: the drawings are turned into pictures once, and the street is painted on
+ * a single canvas, column by column for the two rows of facades (as old games did), the rest as flat
+ * figures standing in the street. One step of the browser's own sideways scrolling is one shop: the walker
+ * glides down the street and turns towards the window. What is touched is worked out from the same
+ * geometry, so a shop, its sign, the Morges.info board and the balloon open with one tap.
  *
- *   TH.mountPromenade({ root, stage, shops, text, onFocus, onOpen })
- *     shops     [{ id, name, type, href, color }] in their order along the street
- *     onFocus   (shop | null, index) called when the shop in front of the walker changes
- *     onOpen    (shop) called when a shop already in front of the walker is chosen again
- *   returns { next(), prev(), goTo(i), destroy(), get index() }
+ *   TH.mountPromenade({ root, stage, shops, text, onFocus, onOpen, onLink })
+ *     shops     [{ id, name, category, type, href, color, photos }] in their order along the street
+ *     text      { temple, townHall, board, links: { board, balloon } }
+ *     onFocus   (shop | null, index) the shop in front of the walker (null at the entrance of the street)
+ *     onOpen    (shop) a shop, its window or its sign, was touched;  onLink (href) the board or the balloon
+ *   returns { next(), prev(), goTo(i, instant), destroy(), get index(), count }
  */
 (function () {
   'use strict';
@@ -24,11 +26,20 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // street units: the eye 220 above the pavement, the facades 760 left and right of the walker
-  const P = 1300, EYE = 220, WALL = 760, VIEW = 7600, BEHIND = 1250; // the eye stands P before the picture plane
-  const VB_TOP = -140, VB_H = 630; // a house drawing: its roof above, the pavement at K.BASE
+  // street units: the eye 220 above the pavement, the facades 760 left and right of the middle of the street
+  const WALL = 760, EYE = 220, NEAR = 40;
+  const HK = 2; // a house drawing unit is 2 street units
+  const VB_TOP = -140, VB_H = 630; // a house drawing: its roof above, the pavement line at its bottom
+  const HOUSE_H = VB_H * HK;
+  const STOP_BACK = 1050; // how far before a shop the walker stops to look at it
+  const YAW = (27 * Math.PI) / 180; // how far the walker turns towards a window
   const SIGN_W = 300, SIGN_H = 190;
-  const STOP_BACK = 1050; // how far before a shop the walker stops, looking at it
+  const SKY = [[0, '#5f9fd6'], [0.55, '#a8cbe4'], [1, '#e6eef0']];
+  const FOG = '214,226,232';
+  // the drawings' own colours and fonts (as pictures they do not see the page's style sheet)
+  const STYLE = '<style>.promenade{fill:#d2c6af}.glass{fill:#4f7380}.shine{fill:#fff;opacity:.13}.lit{fill:#f2b85e;opacity:.5}.bulb{fill:#f4ecd2}.globe{fill:#f8f5ea;stroke:#d6cfbc;stroke-width:1}.banner{fill:#d52b1e}.banner-mark{stroke:#f4f1e8}'
+    + 'text{font-family:Georgia,"Times New Roman",serif}.sign-small,.prom-sign-type,.pw-text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700}'
+    + '.prom-sign-name{font-weight:700;fill:#2a2420}.prom-sign-type{font-size:13px;letter-spacing:1.2px;fill:#6b6157}.pw-mark{font-weight:700;font-size:30px;fill:#1c1b19}.pw-info{fill:#b3121a;font-style:italic}.pw-text{font-size:15px;fill:#3b2f25}</style>';
 
   // small original pictograms for the hanging signs, by category
   const ICONS = {
@@ -40,93 +51,91 @@
     animals: '<g fill="currentColor"><ellipse cx="0" cy="6" rx="7" ry="6"/><circle cx="-9" cy="-3" r="3.4"/><circle cx="9" cy="-3" r="3.4"/><circle cx="-4" cy="-10" r="3.4"/><circle cx="4" cy="-10" r="3.4"/></g>',
   };
 
-  // the houses' looks, picked from the shop's name so that a shop keeps its house from one visit to the next
-  const COLORS = ['#e9d8b0', '#e2b79a', '#cfd6c3', '#f0e3c4', '#e8c9bf', '#ecd59c', '#d9c3a5', '#dfe3df', '#f2e6cf', '#cdd8de'];
+  // the houses' looks, picked from a name so that a shop keeps its house from one visit to the next
+  const COLORS = ['#e9d8b0', '#e2b79a', '#cfd6c3', '#f0e3c4', '#e8c9bf', '#ecd59c', '#d9c3a5', '#dfe3df', '#f2e6cf', '#cdd8de', '#f4f0e6', '#e4ddd0', '#d7cfc0'];
+  const TILES = ['#9b4a32', '#8a3f2c', '#a65a3a', '#6e5a50', '#7d4634'];
   const hash = (str) => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-  TH.mountPromenade = function mountPromenade({ root, stage, shops = [], text = {}, onFocus = () => {}, onOpen = () => {} } = {}) {
+  TH.mountPromenade = function mountPromenade({ root, stage, shops = [], text = {}, onFocus = () => {}, onOpen = () => {}, onLink = () => {} } = {}) {
     if (!root || !stage || !TH.SCENE_KIT) return null;
-    const K = TH.SCENE_KIT;
-    const { n, rect, line, ell, circ } = K;
+    const K = TH.SCENE_KIT, C = TH.crowdKit, WK = TH.walkerKit;
+    const { n, rect, line, circ, ell } = K;
     const S = K.SHUTTERS;
-    let U = 0.5; // CSS px per street unit, set by fit()
-    const u = (v) => Math.round(v * U * 100) / 100 + 'px';
-
-    const defs = `<defs><radialGradient id="pHalo"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient></defs>`;
-    const svg = (vb, body) => `<svg viewBox="${vb}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${defs}${body}</svg>`;
-
-    stage.innerHTML = '';
-    const world = document.createElement('div');
-    world.className = 'ent-world prom-world';
-    stage.appendChild(world);
-
-    /* Every piece: a node, its place in street units (built again at each resize, as phones keep each plane
-       as one bitmap at its CSS size), and the stretch of street it covers, to show it only when near. */
-    const pieces = [];
-    function piece(cls, html, box, { s0, s1, tag = 'div', shop = -1 } = {}) {
-      const node = document.createElement(tag);
-      node.className = cls;
-      node.innerHTML = html;
-      if (shop >= 0) node.dataset.shop = String(shop);
-      world.appendChild(node);
-      const p = { node, box, s0, s1, shown: true };
-      pieces.push(p);
-      return p;
-    }
-    function place(p) {
-      const b = p.box, st = p.node.style;
-      st.left = u(b.x);
-      st.top = u(b.y);
-      st.width = u(b.w);
-      st.height = u(b.h);
-      if (b.origin) st.transformOrigin = b.origin;
-      st.transform = `translateZ(${u(-b.z)})${b.rot ? ` rotateY(${b.rot}deg)` : ''}`;
-    }
+    const links = text.links || {};
 
     /* ---------- the two rows of houses ---------- */
     const side = [{ s: -3300, list: [] }, { s: -2950, list: [] }]; // left, right
-    function house(sideIndex, w, o, shopIndex = -1) {
-      const row = side[sideIndex];
-      K.resetLights();
-      const body = (o.kind === 'hall' ? K.hotelDeVille(0, w, { name: text.townHall }) : K.grandRueHouse(0, w, o)) + (o.shop ? shopFront(w, o) : '') + rect(0, K.BASE, w, 20, 'class="promenade"');
-      const len = w * 2, h = VB_H * 2, s0 = row.s;
-      const left = sideIndex === 0;
-      const box = left
-        ? { x: -WALL, y: -h, w: len, h, z: s0, rot: 90, origin: '0 100%' }
-        : { x: WALL - len, y: -h, w: len, h, z: s0, rot: -90, origin: '100% 100%' };
-      const p = piece(`ent-plane prom-house${shopIndex >= 0 ? ' prom-shop' : ''}`, svg(`0 ${VB_TOP} ${w} ${VB_H}`, body), box, { s0, s1: s0 + len, shop: shopIndex });
-      row.s += len;
-      row.list.push(p);
-      return { s0, s1: s0 + len };
+    function house(si, w, body, extra = {}) {
+      const row = side[si];
+      const h = Object.assign({ si, z0: row.s, z1: row.s + w * HK, w, body, lo: null, hi: null, shop: -1 }, extra);
+      row.s = h.z1;
+      row.list.push(h);
+      return h;
     }
-    /* A shop on the ground floor: a large display window (the business's own photos come and go in it,
-       see fillWindow), a door, an awning in its colour and its name painted above. */
+    function houseLook(seed, more = {}) {
+      const hsh = hash(seed);
+      return Object.assign({
+        color: COLORS[hsh % COLORS.length], floors: 3 + (hsh % 3 === 0 ? 2 : hsh % 2), shutter: S[hsh % S.length],
+        tile: TILES[(hsh >> 3) % TILES.length], dormers: (hsh >> 5) % 3, chimneyAt: 0.2 + ((hsh >> 7) % 6) / 10,
+      }, more);
+    }
+    function filler(si, seed) {
+      const hsh = hash(`f-${si}-${seed}`), w = 270 + (hsh % 6) * 14;
+      K.resetLights();
+      const o = houseLook(`f-${si}-${seed}`, {
+        arches: hsh % 4 === 0 ? 2 + (hsh % 2) : 0,
+        awning: hsh % 4 === 1 ? [['#7c2d2a', '#2f5d6e', '#5c7f48', '#6b2d45', '#c27b25'][hsh % 5], '#efe3c8'] : null,
+      });
+      return house(si, w, K.grandRueHouse(0, w, o) + rect(0, K.BASE, w, 20, 'class="promenade"'), { color: o.color });
+    }
+    /* A shop on the ground floor: a large display window with the business's own photos (painted in later,
+       see compose), a door, an awning in its colour and its name painted above. */
     const SHOP_H = 118, WIN_TOP = 30, WIN_BOTTOM = 20;
-    function shopFront(w, o) {
-      const top = K.BASE - SHOP_H, b = o.shop;
+    function shopFront(w, color, b) {
+      const top = K.BASE - SHOP_H;
       const wx = 16, ww = w - 100, wy = top + WIN_TOP, wh = SHOP_H - WIN_TOP - WIN_BOTTOM;
-      let f = rect(0, top - 10, w, SHOP_H + 10, `fill="${K.shade(o.color, -0.1)}"`);
+      let f = rect(0, top - 10, w, SHOP_H + 10, `fill="${K.shade(color, -0.1)}"`);
       f += rect(0, top - 10, w, 10, `fill="${K.MOLASSE}"`);
       f += rect(wx - 6, wy - 6, ww + 12, wh + 12, `fill="${K.MOLASSE}"`);
       f += rect(wx, wy, ww, wh, 'fill="#3a4448"');
-      f += `<g class="vit" data-x="${wx}" data-y="${wy}" data-w="${ww}" data-h="${wh}"></g>`;
+      const frames = [];
+      const F = Math.min(3, (b.photos || []).length);
+      if (F) {
+        f += rect(wx, wy, ww, wh, 'fill="#f2c879" opacity=".18"');
+        const gap = 8, fw = (ww - gap * (F + 1)) / F, fh = wh - 10;
+        for (let j = 0; j < F; j++) {
+          const fx = wx + gap + j * (fw + gap), fy = wy + 6;
+          f += rect(n(fx), fy, n(fw), fh, 'fill="#fbf6ea" stroke="#5e4430" stroke-width="1.4"');
+          frames.push({ x: fx + 3.5, y: fy + 3.5, w: fw - 7, h: fh - 7 });
+        }
+      }
       f += `<path d="M${wx + 10},${wy + wh} L${n(wx + ww * 0.42)},${wy} H${n(wx + ww * 0.52)} L${wx + 34},${wy + wh} Z" fill="#fff" opacity=".1"/>`;
-      f += rect(wx - 6, K.BASE - WIN_BOTTOM, ww + 12, WIN_BOTTOM, `fill="${K.shade(o.color, -0.28)}"`);
+      f += rect(wx - 6, K.BASE - WIN_BOTTOM, ww + 12, WIN_BOTTOM, `fill="${K.shade(color, -0.28)}"`);
       const dx = w - 72;
       f += rect(dx - 6, top + 18, 60, SHOP_H - 18, `fill="${K.MOLASSE}"`);
       f += rect(dx, top + 24, 48, SHOP_H - 24, `fill="${K.shade(b.color, -0.35)}"`);
       f += rect(dx + 8, top + 32, 32, 40, 'fill="#3a4448"') + circ(dx + 40, top + 84, 2.6, 'fill="#e9c46a"');
       f += K.canvasAwning(8, top + 2, w - 16, [b.color, '#f4efe4']);
       f += K.signBand(n(w * 0.1), top - 50, n(w * 0.8), 30, esc(b.name.toUpperCase()), '#efe3c8', '#3b2f25');
-      return f;
+      return { svg: f, frames };
     }
-    const filler = (sideIndex, i) => {
-      const hsh = hash(`${sideIndex}-${i}`);
-      return house(sideIndex, 290 + (hsh % 5) * 14, {
-        color: COLORS[hsh % COLORS.length], floors: 3 + (hsh % 2), shutter: S[hsh % S.length],
-        arches: hsh % 3 === 0 ? 2 + (hsh % 2) : 0, awning: hsh % 3 === 1 ? [['#7c2d2a', '#2f5d6e', '#5c7f48', '#6b2d45'][hsh % 4], '#efe3c8'] : null,
-      });
-    };
+    function hangingSign(b) {
+      const fs = Math.min(30, 330 / Math.max(6, b.name.length));
+      let g = '<path d="M12,14 h270 M12,44 q40,-30 120,-30" stroke="#2a2a2a" stroke-width="5" fill="none"/>';
+      g += line(82, 14, 82, 42, 'stroke="#2a2a2a" stroke-width="2.4"') + line(262, 14, 262, 42, 'stroke="#2a2a2a" stroke-width="2.4"');
+      g += rect(28, 42, SIGN_W - 56, SIGN_H - 52, `rx="10" fill="#fbf6ea" stroke="${b.color}" stroke-width="7"`);
+      g += rect(38, 52, SIGN_W - 76, SIGN_H - 72, 'rx="6" fill="none" stroke="#2a2a2a" stroke-opacity=".25" stroke-width="1.5"');
+      g += `<g transform="translate(${SIGN_W / 2},82)" style="color:${b.color}">${ICONS[b.category] || ICONS.shops}</g>`;
+      g += `<text x="${SIGN_W / 2}" y="${n(126 + fs * 0.1)}" text-anchor="middle" class="prom-sign-name" font-size="${n(fs)}">${esc(b.name)}</text>`;
+      g += `<text x="${SIGN_W / 2}" y="160" text-anchor="middle" class="prom-sign-type">${esc(String(b.type).toUpperCase())}</text>`;
+      return g;
+    }
+
+    /* Everything else stands in the street as a flat figure facing the walker:
+       { x, z, y (its foot above the pavement), w, h (street units), svg: [viewBox, body] } */
+    const sprites = [];
+    const sprite = (o) => { const sp = Object.assign({ y: 0, tex: null, shop: -1, link: '' }, o); sprites.push(sp); return sp; };
 
     // a few houses before the first shop, so that the street surrounds the walker from the start
     [0, 1].forEach((si) => { let k = 0; while (side[si].s < -250 + si * 330) filler(si, -10 - k++); });
@@ -134,338 +143,566 @@
     const stops = [];
     shops.forEach((b, i) => {
       const si = i % 2; // left, right, left …
-      const row = side[si];
-      if (i === 4) house(1 - si, 420, { kind: 'hall' }); // the Hôtel de Ville, across the street from the fifth shop
-      const hsh = hash(b.id);
-      const w = 330 + (hsh % 3) * 16;
-      const { s0, s1 } = house(si, w, {
-        color: COLORS[hsh % COLORS.length], floors: 3 + (hsh % 2), shutter: S[hsh % S.length],
-        shop: b,
-      }, i);
-      // the hanging sign, square to the street, near the shop's door
-      const sz = s0 + 90, left = si === 0;
-      const bx = left ? 12 : SIGN_W - 12, dir = left ? 1 : -1;
-      const fs = Math.min(30, 330 / Math.max(6, b.name.length));
-      let sign = `<path d="M${bx},14 h${dir * 270} M${bx},44 q${dir * 40},-30 ${dir * 120},-30" stroke="#2a2a2a" stroke-width="5" fill="none"/>`;
-      sign += line(bx + dir * 70, 14, bx + dir * 70, 42, 'stroke="#2a2a2a" stroke-width="2.4"') + line(bx + dir * 250, 14, bx + dir * 250, 42, 'stroke="#2a2a2a" stroke-width="2.4"');
-      sign += rect(28, 42, SIGN_W - 56, SIGN_H - 52, `rx="10" fill="#fbf6ea" stroke="${b.color}" stroke-width="7"`);
-      sign += rect(38, 52, SIGN_W - 76, SIGN_H - 72, 'rx="6" fill="none" stroke="#2a2a2a" stroke-opacity=".25" stroke-width="1.5"');
-      sign += `<g transform="translate(${SIGN_W / 2},${n(82)})" style="color:${b.color}">${ICONS[b.category] || ICONS.shops}</g>`;
-      sign += `<text x="${SIGN_W / 2}" y="${n(126 + fs * 0.1)}" text-anchor="middle" class="prom-sign-name" font-size="${n(fs)}">${esc(b.name)}</text>`;
-      sign += `<text x="${SIGN_W / 2}" y="160" text-anchor="middle" class="prom-sign-type">${esc(b.type)}</text>`;
-      const sp = piece('ent-plane prom-sign', svg(`0 0 ${SIGN_W} ${SIGN_H}`, `<g class="prom-swing">${sign}</g>`), {
-        x: left ? -WALL : WALL - SIGN_W * 1.25, y: -(K.BASE - (K.BASE - 118 - 10)) * 2 - 60 - SIGN_H * 1.25, w: SIGN_W * 1.25, h: SIGN_H * 1.25, z: sz,
-      }, { s0: sz, s1: sz + 10, shop: i });
-      stops.push({ shop: b, index: i, side: left ? -1 : 1, mid: (s0 + s1) / 2, at: Math.max(-200, (s0 + s1) / 2 - STOP_BACK), house: row.list[row.list.length - 1], sign: sp });
-      // a quiet house after every second shop, so that the shops breathe
-      if (i % 2 === 1) filler(si, i);
-    });
-    // the rows end together
-    const streetEnd = Math.max(side[0].s, side[1].s) + 200;
-    [0, 1].forEach((si) => { let k = 0; while (side[si].s < streetEnd - 100) filler(si, 100 + k++); });
-
-    /* ---------- the fountain (with Gaston on its rim), lamps, flags and festoons ---------- */
-    const fz = stops.length > 2 ? (stops[1].mid + stops[2].mid) / 2 : 600;
-    piece('ent-plane', svg(`-110 ${K.BASE - 190} 220 210`, K.fountain(0)), { x: -WALL + 40, y: -420, w: 440, h: 420, z: fz }, { s0: fz, s1: fz + 10 });
-    for (let d = -2600, i = 0; d < streetEnd; d += 900, i++) {
-      [-1, 1].forEach((sd) => {
-        if ((i + (sd > 0 ? 1 : 0)) % 2) return;
+      if (i === 4) { // the Hôtel de Ville, across the street from the fifth shop
         K.resetLights();
-        const z = d + (sd > 0 ? 450 : 0);
-        piece('ent-plane', svg('0 0 120 430', K.twinLamp(60, 430, 60)), { x: sd * 420 - 78, y: -559, w: 156, h: 559, z }, { s0: z, s1: z + 10 });
-      });
+        house(1 - si, 420, K.hotelDeVille(0, 420, { name: esc(text.townHall || '') }) + rect(0, K.BASE, 420, 20, 'class="promenade"'), { color: '#cfc6ad' });
+      }
+      const w = 330 + (hash(b.id) % 3) * 16;
+      const o = houseLook(b.id, { floors: 3 + (hash(b.id) % 2) });
+      K.resetLights();
+      const front = shopFront(w, o.color, b);
+      const h = house(si, w, K.grandRueHouse(0, w, o) + front.svg + rect(0, K.BASE, w, 20, 'class="promenade"'), { color: o.color, shop: i, frames: front.frames, photos: b.photos || [], turn: front.frames.map(() => 0) });
+      // the hanging sign, near the shop's corner, above the passers-by
+      const sd = si === 0 ? -1 : 1;
+      const sign = sprite({ x: sd * (WALL - 200), z: h.z0 + 120, y: 330, w: SIGN_W * 1.2, h: SIGN_H * 1.2, svg: [`0 0 ${SIGN_W} ${SIGN_H}`, hangingSign(b)], shop: i });
+      stops.push({ shop: b, index: i, side: sd, house: h, sign, mid: (h.z0 + h.z1) / 2, at: Math.max(-200, (h.z0 + h.z1) / 2 - STOP_BACK) });
+      if (i % 2 === 1) filler(si, i); // a quiet house after every second shop, so that the shops breathe
+    });
+    const streetEnd = Math.max(side[0].s, side[1].s) + 300;
+    [0, 1].forEach((si) => { let k = 0; while (side[si].s < streetEnd) filler(si, 100 + k++); });
+
+    // the Temple closes the street, between two houses, larger than the street is wide
+    K.resetLights();
+    let ex = 0, eb = '';
+    eb += K.grandRueHouse(ex, 260, houseLook('end-l', { floors: 4, cols: 2 })); ex += 260;
+    eb += K.temple(ex, 560, { towerW: 140, towerH: 330, name: esc(text.temple || 'TEMPLE') }); ex += 560;
+    eb += K.grandRueHouse(ex, 260, houseLook('end-r', { floors: 4, cols: 2 })); ex += 260;
+    eb += rect(0, K.BASE, ex, 30, 'class="promenade"');
+    const EVB_TOP = -420, EVB_H = K.BASE + 30 - EVB_TOP, EK = 3.3;
+    const endPlane = { z: streetEnd + 400, w: ex * EK, h: EVB_H * EK, svg: [`0 ${EVB_TOP} ${ex} ${EVB_H}`, eb], tex: null, px: 900 };
+
+    /* ---------- street furniture ---------- */
+    for (let d = -2600, i = 0; d < streetEnd; d += 900, i++) {
+      const sd = i % 2 ? 1 : -1;
+      K.resetLights();
+      sprite({ x: sd * 430, z: d + (sd > 0 ? 450 : 0), w: 150, h: 540, svg: ['0 0 120 430', K.twinLamp(60, 430, 60)] });
     }
     for (let d = -2400, i = 0; d < streetEnd - 300; d += 760, i++) {
       [-1, 1].forEach((sd) => {
-        const kind = (i + (sd > 0 ? 1 : 0)) % 2 === 0 ? 'swiss' : 'morges';
+        const kind = ['swiss', 'morges', 'vaud'][(i + (sd > 0 ? 1 : 0)) % 3];
         const pole = sd < 0
           ? line(0, 30, 120, 0, 'stroke="#2a2a2a" stroke-width="4"') + `<g transform="translate(96,6) scale(2.1)">${K.flag(kind)}</g>`
           : line(160, 30, 40, 0, 'stroke="#2a2a2a" stroke-width="4"') + `<g transform="translate(-6,6) scale(2.1)">${K.flag(kind)}</g>`;
-        const z = d + 380;
-        piece('ent-plane ent-flag', svg('0 0 160 110', `<g class="ent-wave">${pole}</g>`), { x: sd < 0 ? -WALL : WALL - 160, y: -(700 + (i % 2) * 60), w: 160, h: 110, z }, { s0: z, s1: z + 10 });
+        sprite({ x: sd * (WALL - 80), z: d + 380, y: 720 + (i % 2) * 70, w: 160, h: 110, svg: ['0 0 160 110', pole] });
       });
     }
-    for (let d = -2000; d < streetEnd - 200; d += 820) {
-      let cord = '';
-      const sag = 70 + (Math.abs(d) % 3) * 18;
-      cord += `<path d="M0,20 Q760,${20 + 2 * sag} 1520,20" stroke="#2d2a26" stroke-width="3" fill="none"/>`;
-      for (let i = 1; i < 20; i++) {
-        const t = i / 20, bx = 2 * t * (1 - t) * 760 + t * t * 1520, by = (1 - t) * (1 - t) * 20 + 2 * t * (1 - t) * (20 + 2 * sag) + t * t * 20;
-        cord += `<path d="M${n(bx)},${n(by)} v10" stroke="#2d2a26" stroke-width="2"/>` + ell(bx, by + 18, 6.5, 9, 'class="bulb"');
-      }
-      piece('ent-plane', svg('0 0 1520 300', cord), { x: -WALL, y: -900, w: 2 * WALL, h: 300, z: d }, { s0: d, s1: d + 10 });
-    }
+    const bench = () => {
+      let g = rect(10, 40, 220, 16, 'rx="4" fill="#8a5a36"') + rect(10, 14, 220, 14, 'rx="4" fill="#9b6a42"');
+      g += rect(28, 56, 12, 44, 'fill="#3a3632"') + rect(200, 56, 12, 44, 'fill="#3a3632"') + rect(28, 24, 8, 30, 'fill="#3a3632"') + rect(204, 24, 8, 30, 'fill="#3a3632"');
+      return ['0 0 240 100', g + ell(120, 99, 110, 4, 'fill="rgba(0,0,0,.15)"')];
+    };
+    const planter = (hue) => ['0 0 140 140', rect(14, 70, 112, 66, `rx="6" fill="${hue}"`) + rect(10, 64, 120, 12, 'rx="4" fill="#5e4a3a"')
+      + [[30, 56, '#d23b3b'], [56, 44, '#f2c14e'], [84, 52, '#d23b3b'], [108, 58, '#e98bb0'], [70, 30, '#5c8f45'], [42, 36, '#5c8f45'], [98, 36, '#5c8f45']]
+        .map(([cx, cy, c]) => circ(cx, cy, 16, `fill="${c}"`)).join('')];
+    const tree = () => ['0 0 260 420', rect(118, 230, 24, 190, 'fill="#6b4a32"') + circ(130, 150, 110, 'fill="#5d8f4a"') + circ(80, 190, 70, 'fill="#6aa052"') + circ(185, 185, 72, 'fill="#4f8040"') + circ(120, 90, 66, 'fill="#74ab5a"')];
+    stops.forEach((st, i) => {
+      if (i % 3 === 0) sprite({ x: st.side * (WALL - 170), z: st.house.z1 + 60, w: 300, h: 125, svg: bench() });
+      if (i % 3 === 1) sprite({ x: st.side * (WALL - 100), z: st.house.z0 - 30, w: 150, h: 150, svg: planter(['#b85c38', '#6b7c86', '#8a6d52'][i % 3]) });
+    });
+    if (stops.length > 2) sprite({ x: -WALL + 300, z: (stops[1].mid + stops[2].mid) / 2, w: 470, h: 450, svg: [`-110 ${K.BASE - 190} 220 210`, K.fountain(0)] });
+    [streetEnd - 1300, streetEnd - 600].forEach((z, i) => sprite({ x: (i ? -1 : 1) * (WALL - 160), z, w: 420, h: 680, svg: tree() }));
 
-    /* ---------- the pavement, in short stretches ---------- */
-    for (let d = -3300; d < streetEnd + 400; d += 1600) {
-      piece('ent-plane ent-floor prom-floor', '', { x: -WALL, y: 0, w: 2 * WALL, h: 1600, z: d, rotX: true }, { s0: d, s1: d + 1600 });
-    }
-
-    /* ---------- the Temple closes the street ---------- */
-    K.resetLights();
-    let ex = 0, eb = '';
-    eb += K.grandRueHouse(ex, 210, { color: '#e8c9bf', floors: 4, shutter: S[1], cols: 2 }); ex += 210;
-    eb += K.temple(ex, 540, { towerW: 130, towerH: 300, name: text.temple || 'TEMPLE' }); ex += 540;
-    eb += K.grandRueHouse(ex, 210, { color: '#ecd59c', floors: 4, shutter: S[0], cols: 2 }); ex += 210;
-    eb += rect(0, K.BASE, ex, 30, 'class="promenade"');
-    const EVB_TOP = -360, EVB_H = 860, EW = 2 * WALL + 200, ek = EW / ex;
-    const end = piece('ent-plane ent-end', svg(`0 ${EVB_TOP} ${ex} ${EVB_H}`, eb), { x: -EW / 2, y: -(K.BASE - EVB_TOP) * ek, w: EW, h: EVB_H * ek, z: streetEnd }, { s0: -1e9, s1: 1e9 });
-
-    let cam = stops.length ? stops[0].at - 900 : -400, target = cam, yaw = 0, yawTarget = 0;
-
-    /* ---------- street performers, standing on the pavement ---------- */
-    if (TH.crowdKit && stops.length > 3) {
-      const C = TH.crowdKit, r = C.rng(77);
+    // the street performers
+    const figureSvg = (shape) => [`${shape.minX} ${shape.top} ${shape.maxX - shape.minX} ${shape.bottom - shape.top}`, shape.svg];
+    const PS = 1.45;
+    if (C && stops.length > 3) {
       [['band', 3, -1], ['juggler', 7, 1], ['bubbles', 11, -1]].forEach(([kind, at, sd]) => {
         if (!stops[at]) return;
-        const shape = C.performerShape(kind, r), PS = 1.6;
-        const w = (shape.maxX - shape.minX) * PS, h = (shape.bottom - shape.top) * PS;
-        const z = stops[at].mid - 380;
-        piece('ent-person prom-performer', `<svg viewBox="${shape.minX} ${shape.top} ${shape.maxX - shape.minX} ${shape.bottom - shape.top}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${shape.svg}</svg>`,
-          { x: sd * (WALL - 230) - w / 2, y: -h, w, h, z }, { s0: z, s1: z + 10 });
+        const shape = C.performerShape(kind, C.rng(77 + at));
+        sprite({ x: sd * (WALL - 250), z: stops[at].mid - 380, w: (shape.maxX - shape.minX) * 1.6, h: (shape.bottom - shape.top) * 1.6, svg: figureSvg(shape) });
       });
     }
 
-    /* ---------- passers-by, seen from the front when they come towards you, from behind when they walk ahead ---------- */
+    /* ---------- passers-by, seen from the front when they come towards you, from behind when they walk ahead ----------
+       (with Morges.info's own board, the agenda, and balloon, the site: no third-party advertising) */
+    // two steps for each, the legs lifted in turn
+    const step = (svg, leg) => svg.replace(`class="fb-l${leg}"`, `class="fb-l${leg}" transform="translate(0,-5)"`).replace(`class="fb-a${leg}"`, `class="fb-a${leg}" transform="translate(0,-2)"`);
     const people = [];
-    const WK = TH.walkerKit;
-    if (TH.crowdKit && WK) {
-      const C = TH.crowdKit, r = C.rng(1291);
-      const types = ['couple', 'single', 'family', 'grand', 'dog', 'single', 'board', 'balloon'];
+    let cam = stops.length ? stops[0].at - 1500 : -400, yaw = 0;
+    const camX = 0;
+    function respawn(g, r, first) {
+      const towards = r() < 0.65;
+      const speed = (g.type === 'board' || g.type === 'balloon' ? 42 : 52) + r() * 22;
+      g.v = towards ? -speed : speed;
+      g.sp.z = first ? cam + 300 + r() * 6500 : towards ? cam + 5200 + r() * 2200 : cam - 900;
+      g.sp.x = (r() < 0.5 ? -1 : 1) * (170 + r() * 300);
+      g.facing = towards ? 'front' : 'back';
+      const look = g.looks[g.facing];
+      g.sp.w = look.w; g.sp.h = look.h;
+    }
+    if (C && WK) {
+      const types = ['couple', 'single', 'family', 'grand', 'dog', 'single', 'couple', 'board', 'balloon'];
+      const r = C.rng(1291);
       types.forEach((type, i) => {
-        const p = piece('ent-person walker prom-walker', '', { x: 0, y: 0, w: 1, h: 1, z: 0, person: true }, { s0: -1e9, s1: 1e9 });
-        const g = { p, type, seed: 100 + i * 37, d: 0, x: 0, v: 0, facing: '' };
-        respawn(g, r, true);
+        const looks = {};
+        ['front', 'back'].forEach((facing) => {
+          const rr = C.rng(100 + i * 37);
+          const shape = type === 'board' ? WK.boardCarrier(text.board || '', rr, facing) : type === 'balloon' ? WK.balloonKid(rr, facing) : WK.group(type, rr, facing);
+          const [vb, body] = figureSvg(shape);
+          looks[facing] = { w: (shape.maxX - shape.minX) * PS, h: (shape.bottom - shape.top) * PS, frames: [1, 2].map((leg) => ({ svg: [vb, step(body, leg)], tex: null })) };
+        });
+        const sp = sprite({ x: 0, z: 0, w: 1, h: 1, person: true, link: type === 'board' ? links.board || '' : type === 'balloon' ? links.balloon || '' : '' });
+        const g = { sp, looks, type, v: 0, facing: '', phase: r() };
+        sp.walker = g;
         people.push(g);
       });
+      people.forEach((g) => respawn(g, r, true));
     }
-    function build(g) {
-      const r = TH.crowdKit.rng(g.seed);
-      const shape = g.type === 'board' ? WK.boardCarrier(text.board || '', r, g.facing) : g.type === 'balloon' ? WK.balloonKid(r, g.facing) : WK.group(g.type, r, g.facing);
-      const PS = 1.45, w = (shape.maxX - shape.minX) * PS, h = (shape.bottom - shape.top) * PS;
-      g.p.box = { x: -w / 2, y: -h, w, h, z: 0, person: true };
-      g.p.node.innerHTML = `<svg viewBox="${shape.minX} ${shape.top} ${shape.maxX - shape.minX} ${shape.bottom - shape.top}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g class="figure">${shape.svg}</g></svg>`;
-      Object.assign(g.p.node.style, { left: u(g.p.box.x), top: u(g.p.box.y), width: u(w), height: u(h) });
-    }
-    // a calm pace; people come from the far end towards the walker, or overtake them and walk ahead
-    function respawn(g, r, first) {
-      const towards = r() < 0.7;
-      const speed = (g.type === 'board' || g.type === 'balloon' ? 42 : 50) + r() * 22;
-      g.v = towards ? -speed : speed;
-      g.d = first ? cam - 300 + r() * 6000 : towards ? cam + 4200 + r() * 1800 : cam - 1250;
-      g.x = (r() < 0.5 ? -1 : 1) * (190 + r() * 260);
-      const facing = towards ? 'front' : 'back';
-      if (facing !== g.facing) { g.facing = facing; build(g); }
-    }
-    const walkRng = TH.crowdKit ? TH.crowdKit.rng(4242) : Math.random;
+    const walkRng = C ? C.rng(4242) : Math.random;
 
-    /* ---------- the camera ---------- */
-    let focus = -1, lastMove = 0, W = 0, H = 0, horizon = 0;
-    const camMin = -600, camMax = stops.length ? stops[stops.length - 1].at + 300 : 0;
+    /* ---------- the scene: one canvas, and above it the sideways scrolling (one page per shop) ---------- */
+    const canvas = document.createElement('canvas');
+    canvas.className = 'prom-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    const ctx = canvas.getContext('2d');
+    // the facades are painted on a layer of their own, so that the haze of the distance only touches them
+    const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+    const scroller = document.createElement('div');
+    scroller.className = 'pano-scroll';
+    const track = document.createElement('div');
+    track.className = 'pano-track';
+    track.innerHTML = Array.from({ length: stops.length + 1 }, () => '<div class="pano-page"></div>').join('');
+    scroller.appendChild(track);
+    stage.innerHTML = '';
+    stage.append(canvas, scroller);
+    root.dataset.shops = String(stops.length);
 
+    /* ---------- the pictures: each drawing becomes a picture once (a sharper one for what is near) ---------- */
+    let alive = true, dirty = true;
+    function picture([vb, body], pxW, pxH) {
+      const svgText = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${pxW}" height="${pxH}" preserveAspectRatio="none">${STYLE}${body}</svg>`;
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+      return img.decode().then(() => {
+        const c = document.createElement('canvas');
+        c.width = pxW; c.height = pxH;
+        c.getContext('2d').drawImage(img, 0, 0, pxW, pxH);
+        return c;
+      });
+    }
+    const jobs = [];
+    let busy = 0;
+    function pump() {
+      while (alive && busy < 2 && jobs.length) {
+        const job = jobs.shift();
+        busy++;
+        job().catch(() => {}).finally(() => { busy--; dirty = true; pump(); });
+      }
+    }
+    const queue = (job, first) => { if (first) jobs.unshift(job); else jobs.push(job); pump(); };
+    const svgOf = (h) => [`0 ${VB_TOP} ${h.w} ${VB_H}`, h.body];
+
+    // the business's own photos (published on its page with its agreement), in its window frames
+    const photoCache = new Map();
+    function photo(src) {
+      if (!photoCache.has(src)) {
+        const img = new Image();
+        const entry = { img, ok: false };
+        img.onload = () => { entry.ok = true; stops.forEach((st) => { if (st.house.photos.includes(src) && st.house.hi) compose(st.house); }); };
+        img.src = src;
+        photoCache.set(src, entry);
+      }
+      return photoCache.get(src);
+    }
+    function compose(h) {
+      if (!h.base || !h.hi) return;
+      const c = h.hi.getContext('2d');
+      c.drawImage(h.base, 0, 0);
+      const kx = h.base.width / h.w, ky = h.base.height / VB_H;
+      h.frames.forEach((fr, j) => {
+        const list = h.photos.length > h.frames.length ? h.photos : h.photos.slice(j, j + 1);
+        const p = photo(list[(j + h.turn[j]) % list.length]);
+        if (!p.ok) return;
+        const dw = fr.w * kx, dh = fr.h * ky, iw = p.img.naturalWidth, ih = p.img.naturalHeight;
+        const cover = iw / ih > dw / dh ? [ih * (dw / dh), ih] : [iw, iw / (dw / dh)];
+        c.drawImage(p.img, (iw - cover[0]) / 2, (ih - cover[1]) / 2, cover[0], cover[1], fr.x * kx, (fr.y - VB_TOP) * ky, dw, dh);
+      });
+      dirty = true;
+    }
+    let HI = 900;
+    function wantHi(h) {
+      if (h.hi || h.pending) return;
+      h.pending = true;
+      const pxH = HI, pxW = Math.round((pxH * h.w) / VB_H);
+      queue(() => picture(svgOf(h), pxW, pxH).then((c) => {
+        h.pending = false;
+        if (!alive) return;
+        if (h.frames && h.frames.length) {
+          h.base = c;
+          h.hi = document.createElement('canvas');
+          h.hi.width = c.width; h.hi.height = c.height;
+          compose(h);
+        } else h.hi = c;
+      }, () => { h.pending = false; }), true);
+    }
+    // small pictures first, for the whole street; sharper ones then come around the walker
+    queue(() => picture(endPlane.svg, Math.round((endPlane.px * ex) / EVB_H), endPlane.px).then((c) => { endPlane.tex = c; }));
+    [0, 1].forEach((si) => side[si].list.forEach((h) => queue(() => picture(svgOf(h), Math.round((170 * h.w) / VB_H), 170).then((c) => { h.lo = c; }))));
+    sprites.forEach((sp) => {
+      if (sp.person) return;
+      const pxH = Math.min(520, Math.round(sp.h * 0.9)), pxW = Math.max(8, Math.round((pxH * sp.w) / sp.h));
+      queue(() => picture(sp.svg, pxW, pxH).then((c) => { sp.tex = c; }));
+    });
+    people.forEach((g) => ['front', 'back'].forEach((facing) => g.looks[facing].frames.forEach((fr) => {
+      const look = g.looks[facing], pxH = Math.round(look.h * 0.9), pxW = Math.round((pxH * look.w) / look.h);
+      queue(() => picture(fr.svg, pxW, pxH).then((c) => { fr.tex = c; }));
+    })));
+
+    /* ---------- the camera: from the scrolling to the walker's place and gaze ---------- */
+    let W = 0, H = 0, dpr = 1, f = 400, horizon = 0, pageW = 1, focus = -1, aimPage = -1;
+    const page = () => scroller.scrollLeft / pageW;
     function fit() {
       W = root.clientWidth; H = root.clientHeight;
       if (!W || !H) return false;
-      // the same width of street on every screen: about 1800 units across at the picture plane (a wide eye)
-      const visw = W / H < 1 ? 1150 : 1800;
-      U = W / visw;
-      horizon = H * (W / H < 1 ? 0.5 : 0.47);
-      Object.assign(stage.style, { width: W + 'px', height: H + 'px', perspective: u(P), perspectiveOrigin: `${W / 2}px ${horizon}px` });
-      Object.assign(world.style, { left: W / 2 + 'px', top: horizon + EYE * U + 'px' });
-      root.style.setProperty('--u', String(U));
-      pieces.forEach((p) => {
-        if (p.box.rotX) {
-          const st = p.node.style;
-          st.left = u(p.box.x); st.top = '0'; st.width = u(p.box.w); st.height = u(p.box.h);
-          st.transformOrigin = '50% 0';
-          st.transform = `translateZ(${u(-p.box.z)}) rotateX(-90deg)`;
-        } else if (!p.box.person) place(p);
-        else Object.assign(p.node.style, { left: u(p.box.x), top: u(p.box.y), width: u(p.box.w), height: u(p.box.h) });
-      });
+      const p = page();
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+      layer.width = canvas.width; layer.height = canvas.height;
+      // the same width of street on every screen: about 1150 units (portrait) to 1800 (landscape) at 1300 ahead
+      f = (W / (W / H < 1 ? 1150 : 1800)) * 1300;
+      horizon = H * (W / H < 1 ? 0.56 : 0.47);
+      HI = Math.min(1500, Math.max(500, Math.round(H * dpr * 1.05)));
+      pageW = scroller.clientWidth || W;
+      scroller.scrollLeft = (aimPage >= 0 ? aimPage : Math.round(p)) * pageW;
+      skyFill = null;
+      dirty = true;
       return true;
     }
+    // page 0: the entrance of the street, looking down to the Temple; page i + 1: in front of shop i
+    function place(p) {
+      const last = stops.length;
+      if (!last) return { z: cam, yaw: 0 };
+      p = Math.max(0, Math.min(last, p));
+      const at = (j) => (j === 0 ? stops[0].at - 1500 : stops[j - 1].at);
+      const look = (j) => (j === 0 ? 0 : stops[j - 1].side);
+      const j = Math.min(last - 1, Math.floor(p)), t = p - j;
+      const z = at(j) + (at(j + 1) - at(j)) * ease(t);
+      // the walker looks down the street on the way, and turns towards the window on arrival
+      const a = Math.max(0, 1 - t * 2.2), b = Math.max(0, (t - 0.55) / 0.45);
+      return { z, yaw: YAW * (look(j) * ease(a) + look(j + 1) * ease(b)) };
+    }
 
-    /* The display windows: the business's own photos (those of its page, published with its agreement),
-       framed and standing in the window. Filled only when the walker comes near; one frame changes
-       every few seconds, gently. */
-    function fillWindow(st) {
-      st.filled = true;
-      const g = st.house.node.querySelector('.vit');
-      const photos = st.shop.photos || [];
-      if (!g || !photos.length) return;
-      const X = +g.dataset.x, Y = +g.dataset.y, Wd = +g.dataset.w, Hd = +g.dataset.h;
-      const F = Math.min(3, photos.length), gap = 8, fw = (Wd - gap * (F + 1)) / F, fh = Hd - 10;
-      let out = `<rect x="${X}" y="${Y}" width="${Wd}" height="${Hd}" fill="#f2c879" opacity=".18"/>`;
-      st.frames = [];
-      for (let j = 0; j < F; j++) {
-        const fx = X + gap + j * (fw + gap), fy = Y + 6;
-        out += rect(n(fx), fy, n(fw), fh, 'fill="#fbf6ea" stroke="#5e4430" stroke-width="1.4"');
-        const list = photos.length > F ? photos.map((_, m) => photos[(j + m) % photos.length]) : [photos[j]];
-        out += `<g class="vit-frame">${list.map((src, m) => `<image class="vit-img${m === 0 ? ' on' : ''}" href="${esc(src)}" x="${n(fx + 3.5)}" y="${fy + 3.5}" width="${n(fw - 7)}" height="${fh - 7}" preserveAspectRatio="xMidYMid slice"/>`).join('')}</g>`;
+    /* ---------- painting the street ---------- */
+    let hits = []; // what can be touched, where it was painted, nearest last
+    const toCam = (x, z) => {
+      const rx = x - camX, rz = z - cam, c = Math.cos(yaw), s = Math.sin(yaw);
+      return { X: rx * c - rz * s, Z: rx * s + rz * c };
+    };
+    const sx = (X, Z) => W / 2 + (f * X) / Z;
+    const sy = (y, Z) => horizon + (f * (EYE - y)) / Z;
+    function find(list, z) {
+      let lo = 0, hi = list.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1, h = list[mid];
+        if (z < h.z0) hi = mid - 1; else if (z >= h.z1) lo = mid + 1; else return h;
       }
-      g.innerHTML = out;
-      if (photos.length > F) st.frames = [...g.querySelectorAll('.vit-frame')].map((el) => ({ imgs: el.querySelectorAll('.vit-img'), at: 0 }));
+      return null;
+    }
+    // the ray from the eye through column cx meets the left or the right row of facades
+    function wallAt(cx) {
+      const ang = yaw + Math.atan((cx - W / 2) / f), dx = Math.sin(ang), dz = Math.cos(ang);
+      if (Math.abs(dx) < 1e-5) return null;
+      const si = dx < 0 ? 0 : 1, t = ((si ? WALL : -WALL) - camX) / dx, z = cam + t * dz;
+      if (t <= 0) return null;
+      const h = find(side[si].list, z);
+      if (!h) return null;
+      const depth = t * Math.cos(ang - yaw);
+      const u = si === 0 ? (z - h.z0) / (h.z1 - h.z0) : (h.z1 - z) / (h.z1 - h.z0);
+      return { h, u, depth, top: sy(HOUSE_H, depth), bottom: sy(0, depth) };
+    }
+    function clip(a, b) {
+      const k = (NEAR - a.Z) / (b.Z - a.Z);
+      return { X: a.X + (b.X - a.X) * k, Z: NEAR };
+    }
+    function groundLine(x1, z1, x2, z2) {
+      let a = toCam(x1, z1), b = toCam(x2, z2);
+      if (a.Z < NEAR && b.Z < NEAR) return;
+      if (a.Z < NEAR) a = clip(a, b);
+      if (b.Z < NEAR) b = clip(b, a);
+      ctx.moveTo(sx(a.X, a.Z), sy(0, a.Z));
+      ctx.lineTo(sx(b.X, b.Z), sy(0, b.Z));
+    }
+    function groundPolygon(pts) {
+      const c = pts.map(([x, z]) => toCam(x, z)), out = [];
+      c.forEach((a, i) => {
+        const b = c[(i + 1) % c.length];
+        if (a.Z >= NEAR) out.push(a);
+        if ((a.Z >= NEAR) !== (b.Z >= NEAR)) out.push(clip(a, b));
+      });
+      if (out.length < 3) return;
+      ctx.beginPath();
+      out.forEach((p, i) => { if (i) ctx.lineTo(sx(p.X, p.Z), sy(0, p.Z)); else ctx.moveTo(sx(p.X, p.Z), sy(0, p.Z)); });
+      ctx.closePath();
+      ctx.fill();
+    }
+    let skyFill = null, floorFill = null;
+    function paint(now) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!skyFill) {
+        skyFill = ctx.createLinearGradient(0, 0, 0, horizon);
+        SKY.forEach(([o, c]) => skyFill.addColorStop(o, c));
+        floorFill = ctx.createLinearGradient(0, horizon, 0, H);
+        floorFill.addColorStop(0, '#cfc4b0'); floorFill.addColorStop(1, '#b9ab94');
+      }
+      ctx.fillStyle = skyFill; ctx.fillRect(0, 0, W, horizon + 1);
+      // a few clouds, far away: they follow the gaze only
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      [[0.15, 0.12, 70], [0.62, 0.2, 90], [0.9, 0.08, 50], [1.35, 0.16, 80]].forEach(([cx, cy, rw]) => {
+        const span = W * 1.6, x = (((cx * W - (yaw / YAW) * W * 0.35) % span) + span) % span - W * 0.3;
+        ctx.beginPath();
+        ctx.ellipse(x, cy * horizon + 20, rw, rw * 0.28, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + rw * 0.35, cy * horizon + 10, rw * 0.55, rw * 0.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = floorFill; ctx.fillRect(0, horizon, W, H - horizon);
+      // the pavement: darker cobbles in the middle, joints, gutters along the houses
+      ctx.fillStyle = 'rgba(120,100,82,.2)';
+      groundPolygon([[-330, cam - 600], [330, cam - 600], [330, streetEnd + 400], [-330, streetEnd + 400]]);
+      ctx.strokeStyle = 'rgba(90,72,58,.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let z = Math.floor((cam - 200) / 180) * 180; z < Math.min(streetEnd + 400, cam + 9000); z += 180) groundLine(-WALL, z, WALL, z);
+      [-WALL + 40, -330, 330, WALL - 40].forEach((x) => groundLine(x, cam - 600, x, streetEnd + 400));
+      ctx.stroke();
+
+      // the Temple at the end of the street
+      const e = toCam(0, endPlane.z);
+      if (endPlane.tex && e.Z > NEAR) {
+        const strips = 24, tex = endPlane.tex;
+        for (let i = 0; i < strips; i++) {
+          const xa = -endPlane.w / 2 + (endPlane.w * i) / strips;
+          const a = toCam(xa, endPlane.z), b = toCam(xa + endPlane.w / strips, endPlane.z);
+          if (a.Z < NEAR || b.Z < NEAR) continue;
+          const zm = (a.Z + b.Z) / 2, x1 = sx(a.X, a.Z), x2 = sx(b.X, b.Z);
+          ctx.drawImage(tex, (tex.width * i) / strips, 0, tex.width / strips, tex.height, x1, sy(endPlane.h, zm), x2 - x1 + 0.6, (f * endPlane.h) / zm);
+        }
+      }
+
+      // the two rows of facades, one column of pixels at a time
+      lctx.setTransform(1, 0, 0, 1, 0, 0);
+      lctx.clearRect(0, 0, layer.width, layer.height);
+      const veil = [];
+      for (let px = 0; px < layer.width; px++) {
+        const hit = wallAt((px + 0.5) / dpr);
+        if (!hit) continue;
+        const { h, u, depth } = hit, top = hit.top * dpr, bottom = hit.bottom * dpr;
+        const tex = h.hi || h.lo;
+        if (tex) lctx.drawImage(tex, Math.min(tex.width - 1, u * tex.width), 0, 1, tex.height, px, top, 1, bottom - top);
+        else { lctx.fillStyle = h.color; const tp = sy(HOUSE_H * 0.82, depth) * dpr; lctx.fillRect(px, tp, 1, bottom - tp); }
+        // the far end fades into the air; the right-hand row stands a little in the shade
+        const fog = Math.min(0.5, depth / 22000);
+        if (fog > 0.02 || h.si) veil.push(px, top, bottom - top, fog, h.si);
+      }
+      lctx.globalCompositeOperation = 'source-atop';
+      for (let i = 0; i < veil.length; i += 5) {
+        const [px, top, hh, fog, si] = veil.slice(i, i + 5);
+        if (fog > 0.02) { lctx.fillStyle = `rgba(${FOG},${fog.toFixed(3)})`; lctx.fillRect(px, top, 1, hh); }
+        if (si) { lctx.fillStyle = 'rgba(60,45,35,.06)'; lctx.fillRect(px, top, 1, hh); }
+      }
+      lctx.globalCompositeOperation = 'source-over';
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(layer, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // what stands in the street, far to near
+      const t = now / 1000, list = [];
+      sprites.forEach((sp) => {
+        const c = toCam(sp.x, sp.z);
+        if (c.Z < NEAR * 2 || c.Z > 16000) return;
+        const w = (f * sp.w) / c.Z, x = sx(c.X, c.Z);
+        if (x + w / 2 < -20 || x - w / 2 > W + 20) return;
+        list.push({ sp, Z: c.Z, x, w });
+      });
+      list.sort((a, b) => b.Z - a.Z);
+      hits = [];
+      list.forEach(({ sp, Z, x, w }) => {
+        let tex = sp.tex;
+        if (sp.walker) {
+          const g = sp.walker;
+          tex = g.looks[g.facing].frames[reduceMotion.matches ? 0 : Math.floor(t * 2.6 + g.phase * 2) % 2].tex;
+        }
+        if (!tex) return;
+        const hh = (f * sp.h) / Z, bottom = sy(sp.y, Z);
+        ctx.drawImage(tex, x - w / 2, bottom - hh, w, hh);
+        if (sp.shop >= 0 || sp.link) hits.push({ sp, x0: x - w / 2, x1: x + w / 2, y0: bottom - hh, y1: bottom });
+      });
+    }
+
+    // what is under the finger: the nearest sign, board or balloon, else the facade the ray meets
+    function pick(cx, cy) {
+      for (let i = hits.length - 1; i >= 0; i--) {
+        const hh = hits[i];
+        if (cx >= hh.x0 && cx <= hh.x1 && cy >= hh.y0 && cy <= hh.y1) return hh.sp.link ? { link: hh.sp.link } : { shop: hh.sp.shop };
+      }
+      const hit = wallAt(cx);
+      if (hit && cy >= hit.top && cy <= hit.bottom && hit.h.shop >= 0) return { shop: hit.h.shop };
+      return null;
+    }
+    // where the window of the shop in front of the walker is on the screen
+    function spot() {
+      if (focus < 0) return null;
+      const h = stops[focus].house, c = toCam(stops[focus].side * WALL, (h.z0 + h.z1) / 2);
+      return c.Z > NEAR ? { x: Math.round(sx(c.X, c.Z)), y: Math.round(sy(80, c.Z)) } : null;
+    }
+
+    /* ---------- focus, the windows' photos, the pictures to sharpen ---------- */
+    function setFocus(i) {
+      if (i === focus) return;
+      focus = i;
+      onFocus(i >= 0 ? stops[i].shop : null, i);
+    }
+    let lastSharpen = 0;
+    function sharpen(now) {
+      if (now - lastSharpen < 250) return;
+      lastSharpen = now;
+      [0, 1].forEach((si) => side[si].list.forEach((h) => {
+        const d = (h.z0 + h.z1) / 2 - cam;
+        if (d > -1500 && d < 4200) wantHi(h);
+        else if (h.hi && (d < -4000 || d > 9000)) { h.hi = null; h.base = null; }
+      }));
     }
     let turn = 0;
     const carousel = reduceMotion.matches ? 0 : setInterval(() => {
-      if (document.hidden) return;
-      turn++;
-      stops.forEach((st) => {
-        if (!st.frames || !st.frames.length || Math.abs(st.mid - cam) > 4500) return;
-        const fr = st.frames[turn % st.frames.length];
-        fr.imgs[fr.at].classList.remove('on');
-        fr.at = (fr.at + 1) % fr.imgs.length;
-        fr.imgs[fr.at].classList.add('on');
-      });
-    }, 1900);
+      if (document.hidden || focus < 0) return;
+      const h = stops[focus].house;
+      if (!h.frames || !h.frames.length || h.photos.length <= h.frames.length) return;
+      const j = turn++ % h.frames.length;
+      h.turn[j] = (h.turn[j] + 1) % h.photos.length;
+      compose(h);
+    }, 3200);
 
-    function cull() {
-      stops.forEach((st) => { if (!st.filled && st.mid > cam - 1500 && st.mid < cam + 4200) fillWindow(st); });
-      pieces.forEach((p) => {
-        const show = p.s1 > cam - BEHIND && p.s0 < cam + VIEW;
-        if (show !== p.shown) {
-          p.shown = show;
-          p.node.style.display = show ? '' : 'none';
-        }
-      });
-      // far away, the Temple waits at the end of the view, as a landmark does
-      const ez = Math.min(streetEnd, cam + VIEW - 200);
-      end.node.style.transform = `translateZ(${u(-ez)})`;
-    }
-
-    function render() {
-      world.style.transform = `translateZ(${u(P)}) rotateY(${yaw.toFixed(3)}deg) translateZ(${u(-P)}) translateZ(${u(cam)})`;
-      cull();
-    }
-
-    function nearest() {
-      // the shop just ahead of the walker
-      let best = -1, bd = Infinity;
-      stops.forEach((st, i) => {
-        const d = Math.abs(st.at - cam);
-        if (d < bd) { bd = d; best = i; }
-      });
-      return bd < 900 ? best : -1;
-    }
-    function setFocus(i) {
-      if (i === focus) return;
-      if (focus >= 0) stops[focus].house.node.classList.remove('is-focus'), stops[focus].sign.node.classList.remove('is-focus');
-      focus = i;
-      if (focus >= 0) stops[focus].house.node.classList.add('is-focus'), stops[focus].sign.node.classList.add('is-focus');
-      onFocus(focus >= 0 ? stops[focus].shop : null, focus);
-    }
-
-    function goTo(i) {
+    /* ---------- the controls ---------- */
+    function goTo(i, instant) {
       if (!stops.length) return;
       i = Math.max(0, Math.min(stops.length - 1, i));
-      target = stops[i].at;
-      lastMove = 0;
+      aimPage = i + 1;
       setFocus(i);
-      if (reduceMotion.matches) { cam = target; yaw = yawTarget = stops[i].side * 24; render(); }
+      scroller.scrollTo({ left: aimPage * pageW, behavior: instant || reduceMotion.matches ? 'auto' : 'smooth' });
+      dirty = true;
     }
-    const current = () => (focus >= 0 ? focus : stops.findIndex((st) => st.at > cam - 50));
-    const next = () => goTo(focus >= 0 ? focus + 1 : Math.max(0, stops.findIndex((st) => st.at > cam + 50)));
-    const prev = () => goTo(focus >= 0 ? focus - 1 : Math.max(0, stops.findLastIndex ? stops.findLastIndex((st) => st.at < cam - 50) : 0));
-
-    /* ---------- walking: wheel, drag, swipe, keys ---------- */
-    function walk(delta) {
-      target = Math.max(camMin, Math.min(camMax, target + delta));
-      lastMove = performance.now();
-      setFocus(-1);
+    const next = () => goTo(focus + 1);
+    const prev = () => goTo(focus - 1);
+    function onScroll() {
+      const p = page();
+      if (aimPage >= 0 && Math.abs(p - aimPage) < 0.02) aimPage = -1;
+      if (aimPage < 0) setFocus(Math.round(p) - 1);
+      dirty = true;
     }
+    // a turn of the wheel (or a swipe up or down on a trackpad) is one shop; a sideways swipe scrolls
+    let gesture = { acc: 0, last: 0, done: false };
     function onWheel(ev) {
+      if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
       ev.preventDefault();
-      walk((Math.abs(ev.deltaY) > Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX) * (ev.deltaMode === 1 ? 40 : 1.6));
+      const now = performance.now();
+      if (now - gesture.last > 240) gesture = { acc: 0, last: now, done: false };
+      gesture.last = now;
+      if (gesture.done) return;
+      gesture.acc += ev.deltaY * (ev.deltaMode === 1 ? 40 : 1);
+      if (Math.abs(gesture.acc) >= 24) { gesture.done = true; if (gesture.acc > 0) next(); else prev(); }
     }
-    let drag = null;
+    // with a mouse, the street can be dragged too; a press that does not move is a tap
+    let press = null, hover = 0;
     function onDown(ev) {
       if (ev.button > 0) return;
-      drag = { x: ev.clientX, y: ev.clientY, moved: 0, id: ev.pointerId };
+      if (ev.pointerType === 'mouse') ev.preventDefault();
+      press = { x: ev.clientX, y: ev.clientY, sl: scroller.scrollLeft, id: ev.pointerId, moved: false, mouse: ev.pointerType === 'mouse', from: focus };
     }
     function onMove(ev) {
-      if (!drag || ev.pointerId !== drag.id) return;
-      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
-      drag.x = ev.clientX; drag.y = ev.clientY;
-      drag.moved += Math.abs(dx) + Math.abs(dy);
-      if (drag.moved > 8) {
-        if (!drag.captured) { try { root.setPointerCapture(ev.pointerId); } catch { /* not supported */ } drag.captured = true; }
-        // pushing the street away (up or left) walks forward
-        walk((-dy - dx) * (3.2 / Math.max(0.3, U)) * 0.5);
+      if (press && ev.pointerId === press.id) {
+        const dx = ev.clientX - press.x;
+        if (Math.hypot(dx, ev.clientY - press.y) > 10) press.moved = true;
+        if (press.mouse && press.moved) { scroller.classList.add('is-dragging'); scroller.scrollLeft = press.sl - dx; }
+        return;
+      }
+      if (ev.pointerType === 'mouse' && !hover && root.contains(ev.target)) {
+        const rb = root.getBoundingClientRect(), x = ev.clientX - rb.left, y = ev.clientY - rb.top;
+        hover = requestAnimationFrame(() => { hover = 0; scroller.style.cursor = pick(x, y) ? 'pointer' : ''; });
       }
     }
     function onUp(ev) {
-      if (!drag || ev.pointerId !== drag.id) return;
-      const wasDrag = drag.moved > 8;
-      drag = null;
-      if (wasDrag) return;
-      const hit = ev.target.closest && ev.target.closest('[data-shop]');
-      if (!hit) return;
-      const i = Number(hit.dataset.shop);
-      if (i === focus && Math.abs(cam - stops[i].at) < 120) onOpen(stops[i].shop);
-      else goTo(i);
+      if (!press || ev.pointerId !== press.id) return;
+      const pr = press;
+      press = null;
+      if (pr.moved) {
+        if (!pr.mouse) return; // a finger: the browser scrolls and stops at a shop by itself
+        scroller.classList.remove('is-dragging');
+        const dx = ev.clientX - pr.x, p = Math.round(page()) - 1;
+        goTo(p === pr.from && Math.abs(dx) > 40 ? p + (dx < 0 ? 1 : -1) : p);
+        return;
+      }
+      const rb = root.getBoundingClientRect();
+      const hit = pick(ev.clientX - rb.left, ev.clientY - rb.top);
+      if (hit && hit.link) onLink(hit.link);
+      else if (hit) onOpen(stops[hit.shop].shop);
     }
     function onKey(ev) {
       if (ev.target.closest('input,textarea,select')) return;
-      const k = ev.key;
-      if (k === 'ArrowRight' || k === 'ArrowUp' || k === 'PageDown') { ev.preventDefault(); next(); }
-      else if (k === 'ArrowLeft' || k === 'ArrowDown' || k === 'PageUp') { ev.preventDefault(); prev(); }
-      else if (k === 'Home') { ev.preventDefault(); goTo(0); }
-      else if (k === 'End') { ev.preventDefault(); goTo(stops.length - 1); }
+      const key = ev.key;
+      if ((key === ' ' || key === 'Enter') && ev.target.closest('a,button')) return; // their own action
+      if (key === 'ArrowRight' || key === 'ArrowUp' || key === 'PageDown' || key === ' ') { ev.preventDefault(); next(); }
+      else if (key === 'ArrowLeft' || key === 'ArrowDown' || key === 'PageUp') { ev.preventDefault(); prev(); }
+      else if (key === 'Home') { ev.preventDefault(); goTo(0); }
+      else if (key === 'End') { ev.preventDefault(); goTo(stops.length - 1); }
+      else if (key === 'Enter' && focus >= 0) { ev.preventDefault(); onOpen(stops[focus].shop); }
     }
+    const cancel = () => { press = null; scroller.classList.remove('is-dragging'); };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
     root.addEventListener('wheel', onWheel, { passive: false });
-    root.addEventListener('pointerdown', onDown);
-    root.addEventListener('pointermove', onMove);
-    root.addEventListener('pointerup', onUp);
-    root.addEventListener('pointercancel', () => { drag = null; });
+    scroller.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', cancel);
     root.addEventListener('keydown', onKey);
 
     /* ---------- the walk itself ---------- */
-    let last = performance.now(), alive = true, visible = true;
-    const seen = window.IntersectionObserver ? new IntersectionObserver((entries) => { visible = entries.some((e) => e.isIntersecting); }) : null;
+    let last = performance.now(), lastPaint = 0, visible = true;
+    const seen = window.IntersectionObserver ? new IntersectionObserver((entries) => { visible = entries.some((en) => en.isIntersecting); }) : null;
     if (seen) seen.observe(root);
     function tick(now) {
-      if (!alive || !root.isConnected) return destroy();
+      if (!alive) return;
+      if (!root.isConnected) { destroy(); return; }
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (visible && !document.hidden) {
-        // stopped walking: step to the nearest shop and turn towards it
-        if (focus < 0 && lastMove && now - lastMove > 650) {
-          lastMove = 0;
-          const i = nearest();
-          if (i >= 0) goTo(i);
-        }
-        yawTarget = focus >= 0 && Math.abs(cam - stops[focus].at) < 400 ? stops[focus].side * 24 : 0;
-        const k = reduceMotion.matches ? 1 : 1 - Math.exp(-dt * 3.2);
-        cam += (target - cam) * k;
-        yaw += (yawTarget - yaw) * (reduceMotion.matches ? 1 : 1 - Math.exp(-dt * 2.6));
-        if (!reduceMotion.matches) {
+      if (visible && !document.hidden && W) {
+        const pl = place(page());
+        if (pl.z !== cam || pl.yaw !== yaw) { cam = pl.z; yaw = pl.yaw; dirty = true; }
+        if (!reduceMotion.matches && people.length) {
           people.forEach((g) => {
-            g.d += g.v * dt;
-            if (g.d < cam - 1150 || g.d > cam + 6600) respawn(g, walkRng, false);
-            g.p.node.style.transform = `translate3d(${u(g.x)},0,${u(-g.d)})`;
+            g.sp.z += g.v * dt;
+            if (g.sp.z < cam - 1000 || g.sp.z > cam + 7600) respawn(g, walkRng, false);
           });
+          if (now - lastPaint > 33) dirty = true; // the passers-by: about 30 pictures a second is plenty
         }
-        render();
+        sharpen(now);
+        if (dirty) {
+          dirty = false;
+          lastPaint = now;
+          paint(now);
+          const sp = spot();
+          root.dataset.spot = sp ? `${sp.x},${sp.y}` : '';
+        }
       }
       requestAnimationFrame(tick);
     }
 
-    const resize = window.ResizeObserver ? new ResizeObserver(() => { if (fit()) render(); }) : null;
+    const resize = window.ResizeObserver ? new ResizeObserver(() => fit()) : null;
     if (resize) resize.observe(root);
     fit();
-    people.forEach((g) => { g.p.node.style.transform = `translate3d(${u(g.x)},0,${u(-g.d)})`; });
-    if (!reduceMotion.matches) people.forEach((g) => g.p.node.classList.add('walking'));
-    render();
     requestAnimationFrame(tick);
 
     function destroy() {
       alive = false;
       clearInterval(carousel);
+      cancelAnimationFrame(hover);
       if (resize) resize.disconnect();
       if (seen) seen.disconnect();
       root.removeEventListener('wheel', onWheel);
       root.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', cancel);
     }
-    return { next, prev, goTo, destroy, get index() { return current(); }, count: stops.length };
+    return { next, prev, goTo, destroy, get index() { return focus; }, count: stops.length };
   };
 })();
