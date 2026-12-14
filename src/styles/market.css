@@ -462,6 +462,9 @@
 .pr-scroll::-webkit-scrollbar { display: none; }
 .pr-scroll.dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
 .prom-frame:not(.is-open) .pr-scroll { overflow: hidden; pointer-events: none; }
+/* the home page's picture of the street: the same street, still, under its link */
+.home-street { position: absolute; inset: 0; display: block; }
+.home-street .pr-scroll, .home-street .pr-crowd .walker--own .unflip { overflow: hidden; pointer-events: none; }
 .pr-track { position: relative; height: 100%; transition: transform .75s ease-in, opacity .75s ease-in; }
 .pr-track.is-entering { transform: scale(3); opacity: .15; }
 .pr-layer, .pr-doors, .pr-crowd { position: absolute; inset: 0; }
