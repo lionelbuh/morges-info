@@ -282,7 +282,7 @@
       i = Math.max(0, Math.min(places.length - 1, i));
       aim = i;
       clearTimeout(aimTimer);
-      aimTimer = setTimeout(() => { aim = -1; follow(); }, 900);
+      aimTimer = setTimeout(() => { aim = -1; follow(); }, 2500); // a fallback: normally released on arrival
       setFocus(i);
       scroller.scrollTo({ left: centreOn(places[i]), behavior: instant || reduceMotion.matches ? 'auto' : 'smooth' });
     }
@@ -327,18 +327,21 @@
     function onWheel(ev) {
       if (!live() || ev.ctrlKey) return;
       ev.preventDefault();
+      release();
       scroller.scrollLeft += (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) * (ev.deltaMode === 1 ? 32 : 1);
     }
     let drag = null;
+    const release = () => { if (aim >= 0) { aim = -1; clearTimeout(aimTimer); } };
     function onDown(ev) {
       moved = false;
+      if (ev.pointerType !== 'mouse') release();
       if (ev.pointerType !== 'mouse' || ev.button !== 0 || !live()) return;
       drag = { x: ev.clientX, left: scroller.scrollLeft, id: ev.pointerId };
     }
     function onMove(ev) {
       if (!drag || ev.pointerId !== drag.id) return;
       const dx = ev.clientX - drag.x;
-      if (!moved && Math.abs(dx) > 6) { moved = true; scroller.classList.add('dragging'); }
+      if (!moved && Math.abs(dx) > 6) { moved = true; release(); scroller.classList.add('dragging'); }
       if (moved) scroller.scrollLeft = drag.left - dx;
     }
     function onUp() {
@@ -367,7 +370,13 @@
     function onScroll() {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(() => { ticking = false; if (aim < 0) follow(); spot(); });
+      requestAnimationFrame(() => {
+        ticking = false;
+        // a glide keeps its shop until it arrives, so that a quick next press counts from there
+        if (aim >= 0 && Math.abs(scroller.scrollLeft - Math.max(0, Math.min(centreOn(places[aim]), scroller.scrollWidth - scroller.clientWidth))) < 2) { aim = -1; clearTimeout(aimTimer); }
+        if (aim < 0) follow();
+        spot();
+      });
     }
     scroller.addEventListener('scroll', onScroll, { passive: true });
     root.addEventListener('wheel', onWheel, { passive: false });
