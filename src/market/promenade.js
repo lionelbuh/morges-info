@@ -33,9 +33,9 @@
   const HK = 2; // a house drawing unit is 2 street units
   const VB_TOP = -140, VB_H = 630; // a house drawing: its roof above, the pavement line at its bottom
   const HOUSE_H = VB_H * HK;
-  const STOP_BACK = 1300; // how far before a shop the walker stops to look at it
-  const CAM_X = 220; // and how far across the street, on the other side
-  const YAW = (20 * Math.PI) / 180; // looking at the shop a little sideways, the end of the street still in sight
+  const CAM_X = 300; // the walker stops on the other side of the street from the shop
+  const YAW = (46 * Math.PI) / 180; // and turns towards it: almost in front of it
+  const STOP_BACK = (WALL + CAM_X) / Math.tan(YAW); // so that the shop is in the middle of the view
   const SIGN_W = 300, SIGN_H = 190;
   const SKY = [[0, '#5f9fd6'], [0.55, '#a8cbe4'], [1, '#e6eef0']];
   const FOG = '214,226,232';
@@ -389,7 +389,11 @@
       p = Math.max(0, Math.min(last, p));
       const pose = (j) => (j === 0 ? entrance : stops[j - 1].pose);
       const j = Math.min(last - 1, Math.floor(p)), a = pose(j), b = pose(j + 1), e = ease(p - j);
-      return { z: a.z + (b.z - a.z) * e, x: a.x + (b.x - a.x) * e, yaw: a.yaw + (b.yaw - a.yaw) * e };
+      let yaw = a.yaw + (b.yaw - a.yaw) * e;
+      // between two shops on the same side, the walker looks down the street on the way (the Temple ahead
+      // on the way down), then turns to the next window
+      if (j > 0 && Math.abs(b.yaw - a.yaw) < 1) yaw -= Math.sin(Math.PI * e) * (a.yaw % Math.PI) * 0.85;
+      return { z: a.z + (b.z - a.z) * e, x: a.x + (b.x - a.x) * e, yaw };
     }
 
     /* ---------- painting the street ---------- */
@@ -588,7 +592,7 @@
       aim = pg;
       setFocus(pg - 1);
       if (instant || reduceMotion.matches) { glide = null; pos = pg; dirty = true; return; }
-      glide = { from: pos, to: pg, t0: performance.now(), dur: Math.min(1800, 650 + Math.abs(pg - pos) * 250) };
+      glide = { from: pos, to: pg, t0: performance.now(), dur: Math.min(2000, 850 + Math.abs(pg - pos) * 320) };
     }
     const goTo = (i, instant) => { if (stops.length) glideTo(Math.max(0, Math.min(stops.length - 1, i)) + 1, instant); };
     const next = () => glideTo(aim + 1);
