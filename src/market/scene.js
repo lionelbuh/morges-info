@@ -724,6 +724,7 @@
   TH.SCENE_KIT = {
     BASE, SHUTTERS, n, rect, circ, ell, line, poly,
     grandRueHouse, temple, hotelDeVille, twinLamp, flag, plaque, fountain, shade, canvasAwning, signBand, MOLASSE,
+    stringLights, planter, bench, sideStreet, castle, SHOP_H,
     resetLights: () => { LIGHTS = []; },
     lights: () => LIGHTS.join('')
   };

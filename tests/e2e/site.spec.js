@@ -759,9 +759,11 @@ test('Grand-Rue walk: the businesses page invites in; walk from shop to shop and
   const total = await list.count();
   expect(total).toBeGreaterThan(10);
   await expect(list.first()).toHaveAttribute('href', /^\/commerces\/[a-z0-9-]+\/$/);
-  // the street: a shop for every business, painted on one canvas
+  // the street: a shop for every business in its house, passers-by walking both ways
   await expect(page.locator('#promenade')).toHaveAttribute('data-shops', String(total));
-  await expect(page.locator('#promenade canvas')).toBeVisible();
+  await expect(page.locator('#promenade .pr-shop')).toHaveCount(total);
+  await expect(page.locator('#promenade .walker--left').first()).toBeAttached();
+  await expect(page.locator('#promenade .walker:not(.walker--left)').first()).toBeAttached();
   await page.locator('#prom-enter').click();
   await expect(page.locator('#promenade')).toHaveClass(/is-open/);
   const card = page.locator('#prom-card');
