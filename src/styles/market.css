@@ -614,7 +614,7 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 .room.is-furnished .ri-easel-photo .photo { width: 100%; height: 100%; transform: rotate(-2deg); border-width: 4px; padding: 2px; }
 .room.is-furnished .ri-easel-photo .photo::before, .room.is-furnished .ri-easel-photo .photo::after { display: none; }
 .ri-rug { width: calc(var(--w) * .56); height: calc(var(--d) * .42); left: calc(var(--w) * -.28); top: calc(var(--h) / 2 - var(--d) * .42); transform-origin: bottom center; transform: translate3d(0, -1px, calc(var(--d) * -.12)) rotateX(90deg);
-  border-radius: 6px; background: radial-gradient(ellipse at 50% 50%, #7a2e3a 0 40%, transparent 41%), repeating-linear-gradient(90deg, #5a1f2a 0 10px, #6b2733 10px 20px); box-shadow: inset 0 0 0 6px #c9a24a, inset 0 0 0 10px #5a1f2a; opacity: .92; }
+  border-radius: 6px; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.14) 0 40%, transparent 41%), repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 10px, transparent 10px 20px), var(--rug, #5a1f2a); box-shadow: inset 0 0 0 6px #c9a24a, inset 0 0 0 10px var(--rug, #5a1f2a); opacity: .92; }
 /* warm light from the lamps, shade towards the corners */
 .ri-light { position: absolute; inset: 0; z-index: 4; pointer-events: none;
   background: radial-gradient(ellipse 60% 45% at 50% 18%, rgba(255,206,130,.16), transparent 70%), radial-gradient(ellipse 80% 70% at 50% 45%, transparent 55%, rgba(30,15,5,.32)); }
@@ -660,4 +660,49 @@ html.prom-locked, html.prom-locked body { overflow: hidden; }
 .room.is-furnished[data-style="grocery"] .photo { border: 0; padding: 5px 5px 14px; background: #fbf8f2; box-shadow: 0 3px 6px rgba(0,0,0,.35); }
 .room.is-furnished[data-style="grocery"] .photo::before { left: 38%; right: 38%; top: -6px; height: 12px; background: rgba(240,228,190,.85); }
 .room.is-furnished[data-style="grocery"] .photo::after { display: none; }
+/* the other styles share these finishes, coloured by the variables each room sets (src/site/shop-interiors.js) */
+/* walls: a moulding under the ceiling, a rail at mid-height, and a lower wall */
+.room.is-furnished[data-wall] .room-wall { background-color: var(--wt); background-repeat: no-repeat; }
+.room.is-furnished[data-wall="plain"] .room-wall { background-image: linear-gradient(rgba(255,255,255,.35) 0 2.5%, transparent 2.5% 56%, var(--wr) 56% 57.5%, var(--wl) 57.5%); }
+.room.is-furnished[data-wall="panel"] .room-wall { background-image: linear-gradient(rgba(255,255,255,.3) 0 2.5%, transparent 2.5% 56%, var(--wr) 56% 58%, transparent 58%), repeating-linear-gradient(90deg, var(--wl) 0 6%, rgba(0,0,0,.2) 6% 6.5%), linear-gradient(var(--wl), var(--wl));
+  background-size: 100% 100%, 100% 42%, 100% 42%; background-position: 0 0, 0 100%, 0 100%; }
+.room.is-furnished[data-wall="tiles"] .room-wall { background-image: linear-gradient(transparent 0 52%, var(--wr) 52% 54%, transparent 54%), repeating-linear-gradient(transparent 0 11px, rgba(0,0,0,.13) 11px 12px), repeating-linear-gradient(90deg, var(--wl) 0 23px, rgba(0,0,0,.1) 23px 24px);
+  background-size: 100% 100%, 100% 46%, 100% 46%; background-position: 0 0, 0 100%, 0 100%; }
+.room.is-furnished[data-wall="zellige"] .room-wall { background-image: linear-gradient(var(--wt) 0 54%, var(--wr) 54% 56%, transparent 56%), radial-gradient(circle at 50% 50%, var(--wa) 0 22%, transparent 24%), repeating-conic-gradient(var(--wl) 0 25%, color-mix(in srgb, var(--wl) 70%, #000) 0 50%);
+  background-size: 100% 100%, 16px 16px, 16px 16px; background-repeat: no-repeat, repeat, repeat; }
+.room.is-furnished[data-wall="stripes"] .room-wall { background-image: linear-gradient(rgba(255,255,255,.5) 0 2.5%, transparent 2.5% 60%, var(--wr) 60% 62%, var(--wb) 62%), repeating-linear-gradient(90deg, var(--wt) 0 24px, var(--wl) 24px 48px); }
+.room.is-furnished[data-wall="paper"] .room-wall { background-image: linear-gradient(rgba(255,255,255,.25) 0 2.5%, transparent 2.5% 56%, var(--wr) 56% 58%, transparent 58%), repeating-linear-gradient(90deg, var(--wl) 0 6%, rgba(0,0,0,.22) 6% 6.5%), linear-gradient(var(--wl), var(--wl)), radial-gradient(circle at 50% 50%, var(--wd) 0 2px, transparent 3px), radial-gradient(circle at 50% 50%, var(--wd) 0 1.4px, transparent 2px);
+  background-size: 100% 100%, 100% 42%, 100% 42%, 26px 26px, 26px 26px; background-position: 0 0, 0 100%, 0 100%, 0 0, 13px 13px; background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat; }
+.room.is-furnished[data-wall] .room-left::before, .room.is-furnished[data-wall] .room-right::before { background: linear-gradient(90deg, var(--wr), color-mix(in srgb, var(--wr) 70%, #000)); }
+/* floors */
+.room.is-furnished[data-floor] .room-floor { --shade: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,0) 55%); }
+.room.is-furnished[data-floor="planks"] .room-floor { background: var(--shade), repeating-linear-gradient(90deg, var(--fa) 0 34px, var(--fb) 34px 36px, color-mix(in srgb, var(--fa) 85%, #fff) 36px 70px, var(--fb) 70px 72px); }
+.room.is-furnished[data-floor="herring"] .room-floor { background: var(--shade), repeating-linear-gradient(45deg, var(--fa) 0 18px, var(--fb) 18px 20px), repeating-linear-gradient(-45deg, transparent 0 18px, rgba(0,0,0,.15) 18px 20px); }
+.room.is-furnished[data-floor="terracotta"] .room-floor { background: var(--shade), repeating-conic-gradient(var(--fa) 0 25%, var(--fb) 0 50%) 0 0 / 52px 52px; }
+.room.is-furnished[data-floor="checker"] .room-floor { background: var(--shade), repeating-conic-gradient(var(--fa) 0 25%, var(--fb) 0 50%) 0 0 / 44px 44px; }
+.room.is-furnished[data-floor="concrete"] .room-floor { background: var(--shade), radial-gradient(circle at 30% 40%, rgba(255,255,255,.12), transparent 40%), linear-gradient(90deg, transparent 0 49.6%, rgba(0,0,0,.18) 49.6% 50.4%, transparent 50.4%) 0 0 / 120px 120px, var(--fa); }
+.room.is-furnished[data-floor="rubber"] .room-floor { background: var(--shade), radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1.5px) 0 0 / 7px 7px, linear-gradient(90deg, transparent 0 49.5%, var(--fb) 49.5% 50.5%, transparent 50.5%) 0 0 / 90px 90px, var(--fa); }
+.room.is-furnished[data-floor="terrazzo"] .room-floor { background: var(--shade), radial-gradient(circle, var(--fb) 1.5px, transparent 2px) 0 0 / 11px 11px, radial-gradient(circle, #c9a24a 1px, transparent 1.6px) 5px 7px / 17px 17px, var(--fa); }
+.room.is-furnished[data-ceiling="white"] .room-ceiling { background: linear-gradient(#fbfaf7, #e9e5de); }
+/* counters */
+.room.is-furnished[data-counter] .ri-counter { background-color: var(--kb); }
+.room.is-furnished[data-counter="wood"] .ri-counter { background-image: linear-gradient(var(--kt) 0 9%, rgba(0,0,0,.45) 9% 12%, transparent 12%), repeating-linear-gradient(90deg, transparent 0 6%, rgba(0,0,0,.22) 6% 6.6%); }
+.room.is-furnished[data-counter="planks"] .ri-counter { background-image: linear-gradient(var(--kt) 0 9%, rgba(0,0,0,.45) 9% 12%, transparent 12%), repeating-linear-gradient(transparent 0 18%, rgba(0,0,0,.2) 18% 20%); }
+.room.is-furnished[data-counter="panel"] .ri-counter { background-image: linear-gradient(var(--kt) 0 9%, rgba(0,0,0,.25) 9% 11%, transparent 11%), linear-gradient(90deg, transparent 0 4%, rgba(0,0,0,.12) 4% 4.4%, rgba(255,255,255,.35) 4.4% 4.8%, transparent 4.8% 95.2%, rgba(0,0,0,.12) 95.2% 95.6%, transparent 95.6%), repeating-linear-gradient(90deg, transparent 0 18%, rgba(0,0,0,.1) 18% 18.5%, rgba(255,255,255,.3) 18.5% 19%, transparent 19% 25%); }
+.room.is-furnished[data-counter="zellige"] .ri-counter { background-image: linear-gradient(var(--kt) 0 9%, rgba(0,0,0,.4) 9% 12%, transparent 12%), radial-gradient(circle, #f4efe4 0 22%, transparent 24%) 0 0 / 14px 14px, repeating-conic-gradient(var(--kb) 0 25%, color-mix(in srgb, var(--kb) 70%, #000) 0 50%) 0 0 / 14px 14px; }
+.room.is-furnished[data-counter="gelato"] .ri-counter { background-image: linear-gradient(var(--kt) 0 7%, #c9c3b8 7% 9%, rgba(225,242,248,.55) 9% 46%, #c9c3b8 46% 48%, transparent 48%), repeating-linear-gradient(90deg, transparent 0 4%, rgba(255,255,255,.35) 4% 5%, transparent 5% 25%); box-shadow: 0 -4px 14px rgba(255,214,190,.35), 0 -4px 8px rgba(0,0,0,.2); }
+.room.is-furnished[data-counter="gelato"] .ri-counter::before { content: ""; position: absolute; left: 4%; right: 4%; top: 22%; height: 20%; border-radius: 40% 40% 2px 2px / 70% 70% 2px 2px;
+  background: linear-gradient(90deg, #f2a7b5 0 11%, transparent 11% 12.5%, #f6dfa0 12.5% 23.5%, transparent 23.5% 25%, #9fcfc0 25% 36%, transparent 36% 37.5%, #c98a4a 37.5% 48.5%, transparent 48.5% 50%, #f4efe4 50% 61%, transparent 61% 62.5%, #b9a2d6 62.5% 73.5%, transparent 73.5% 75%, #e8665a 75% 86%, transparent 86% 87.5%, #c8e09a 87.5%); opacity: .92; }
+/* photo frames */
+.room.is-furnished[data-frame] .photo::before, .room.is-furnished[data-frame] .photo::after { display: none; }
+.room.is-furnished[data-frame="black"] .photo { border: 4px solid #1f1a17; padding: 3px; background: #fbf8f2; }
+.room.is-furnished[data-frame="white"] .photo { border: 5px solid #fbfaf7; padding: 2px; background: #fbfaf7; box-shadow: 0 0 0 1px #c9c3b8, 0 4px 10px rgba(0,0,0,.25); }
+.room.is-furnished[data-frame="gold"] .photo { border: 6px solid #c9a24a; padding: 3px; background: #f6efe0; box-shadow: 0 0 0 2px #8a6a2a, 0 4px 10px rgba(0,0,0,.45); }
+.room.is-furnished[data-frame="wood"] .photo { border: 6px solid #8a5a3a; padding: 3px; background: #f6efe0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), 0 4px 8px rgba(0,0,0,.35); }
+.room.is-furnished[data-frame="kraft"] .room-left .room-hang, .room.is-furnished[data-frame="kraft"] .room-right .room-hang { padding: 3%; background: #c49a6c; border: 4px solid #7a5638; border-radius: 3px; box-shadow: inset 0 0 12px rgba(0,0,0,.25); }
+.room.is-furnished[data-frame="kraft"] .photo { border: 0; padding: 5px 5px 14px; background: #fbf8f2; box-shadow: 0 3px 6px rgba(0,0,0,.35); }
+/* a floating shelf where a side wall has no photo */
+.room.is-furnished .room-hang.is-bare, .room.is-furnished[data-frame] .room-wall .room-hang.is-bare { padding: 0; background: none; border: 0; box-shadow: none; }
+.ri-wall-shelf { width: 100%; align-self: center; }
+.ri-wall-shelf svg { display: block; width: 100%; height: auto; }
 @media (max-width: 600px) { .ri-menu { font-size: calc(var(--w) * .02); padding: 6%; } .ri-menu li { margin-bottom: 4%; } }

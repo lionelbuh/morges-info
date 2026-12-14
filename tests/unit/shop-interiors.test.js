@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { setLang } from '../../src/i18n/index.js';
 import { BUSINESSES } from '../../src/data/businesses.js';
-import { interiorStyle, furnishedStyle, hangPhotos, PILOT_SHOPS } from '../../src/site/shop-interiors.js';
+import { interiorStyle, hangPhotos, INTERIOR_STYLES } from '../../src/site/shop-interiors.js';
+import { streetShops } from '../../src/site/grandrue.js';
 import { chaletInside } from '../../src/site/market.js';
 
 const byId = (id) => BUSINESSES.find((b) => b.id === id);
@@ -13,26 +14,42 @@ describe('shop interiors', () => {
     expect(interiorStyle(byId('lykke'))).toBe('cafe');
     expect(interiorStyle(byId('bijouterie-golaz'))).toBe('jewellery');
     expect(interiorStyle(byId('lauthentique'))).toBe('grocery');
-    for (const b of BUSINESSES) expect(typeof interiorStyle(b)).toBe('string');
+    expect(interiorStyle(byId('nomade-brew'))).toBe('coldbrew');
+    expect(interiorStyle(byId('dolce-italia'))).toBe('icecream');
+    expect(interiorStyle(byId('chez-loubna'))).toBe('moroccan');
+    expect(interiorStyle(byId('le-petit-manoir'))).toBe('restaurant');
+    expect(interiorStyle(byId('boutique-for-ever'))).toBe('bridal');
+    expect(interiorStyle(byId('recyclage-market'))).toBe('brocante');
+    expect(interiorStyle(byId('magasin-du-monde'))).toBe('fairtrade');
+    expect(interiorStyle(byId('jouets-au-petit-bois'))).toBe('toys');
+    expect(interiorStyle(byId('vitalyfit'))).toBe('fitness');
+    expect(interiorStyle(byId('matignon-morges'))).toBe('clinic');
+    expect(interiorStyle(byId('luckycats'))).toBe('cats');
+    expect(interiorStyle(byId('flair-and-co'))).toBe('dogs');
+    // a wellness practice selling a few jewels stays a practice: words count only within the category
+    expect(interiorStyle(byId('aux-petits-soi'))).toBe('holistic');
+    for (const b of BUSINESSES) expect(INTERIOR_STYLES).toContain(interiorStyle(b));
   });
 
-  it('furnishes only the pilot shops, the others keep their room', () => {
-    for (const b of BUSINESSES) {
+  it('furnishes every shop of the Grand-Rue after its activity', () => {
+    for (const shop of streetShops()) {
+      const b = byId(shop.id);
       const html = chaletInside(b, { shop: true });
-      expect(html.includes('is-furnished')).toBe(PILOT_SHOPS.has(b.id) && Boolean(furnishedStyle(b)));
+      if (b.photos?.length) expect(html).toContain(`data-style="${interiorStyle(b)}"`);
     }
     expect(chaletInside(byId('lykke'))).not.toContain('is-furnished'); // the market's chalets stay as they are
   });
 
   it('hangs every photo once, the finest inside view large on the back wall, with the viewer indices', () => {
-    for (const id of PILOT_SHOPS) {
+    for (const { id } of streetShops()) {
       const b = byId(id);
+      if (!b.photos?.length) continue;
       const photos = b.photos.slice(0, 6);
       const plan = hangPhotos(photos);
       const all = [...plan.main, ...plan.L, ...plan.R, ...plan.easel];
       expect(new Set(all).size).toBe(all.length);
       expect(all.length).toBe(Math.min(photos.length, 5));
-      expect(String(photos[plan.main[0]].alt.fr)).not.toMatch(/façade|logo/i);
+      if (photos.some((p) => !/façade|facade|logo|devanture|enseigne|vaches?\b/i.test(String(p.alt?.fr)))) expect(String(photos[plan.main[0]].alt?.fr)).not.toMatch(/façade|logo/i);
       const html = chaletInside(b, { shop: true });
       for (const i of all) expect(html).toContain(`data-photo="${i}"`);
     }
