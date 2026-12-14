@@ -804,6 +804,15 @@ test('Grand-Rue walk: the businesses page invites in; walk from shop to shop and
   const room = page.locator('#shop-room');
   await expect(room.locator('#chalet-title')).toHaveText(fifth);
   await expect(room.locator('.room.is-shop')).toBeVisible();
+  // a shop furnished after its activity (the jeweller), its photos still open full size
+  if (fifth === 'Bijouterie Golaz') {
+    await expect(room.locator('.room.is-furnished[data-style="jewellery"]')).toBeVisible();
+    await room.locator('.ri-main .photo-open').click();
+    await expect(page.locator('dialog.lightbox')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog.lightbox')).not.toBeVisible();
+    await expect(room).toBeVisible();
+  }
   await room.locator('[data-shop-step="1"]').click();
   const sixth = (await list.nth(5).locator('strong').textContent()).trim();
   await expect(room.locator('#chalet-title')).toHaveText(sixth);
