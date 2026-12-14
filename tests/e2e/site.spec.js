@@ -677,11 +677,13 @@ test('market: the home street’s picture opens the Grand-Rue walk; a chalet ope
   await page.goto('/');
   await expect(page.locator('.site-nav a', { hasText: fr.nav.market })).toHaveAttribute('href', '/marche/');
   await expect(page.locator('.site-nav a', { hasText: fr.nav.businesses })).toHaveCount(0);
-  // the view down the Grand-Rue is drawn once its frame comes near: chalets, strollers, the Temple at the end
+  // the Grand-Rue is drawn once its frame comes near: its shops with their signs, passers-by, the Temple
   await page.locator('#market-preview').scrollIntoViewIfNeeded();
-  await expect(page.locator('#market-preview .ent-chalet')).toHaveCount(22);
-  await expect(page.locator('#market-preview .ent-person').first()).toBeAttached();
-  await expect(page.locator('#market-preview .ent-end')).toContainText(fr.market.temple);
+  await expect(page.locator('#market-preview .pr-shop').first()).toBeAttached();
+  expect(await page.locator('#market-preview .pr-shop').count()).toBeGreaterThan(10);
+  await expect(page.locator('#market-preview .ent-chalet')).toHaveCount(0);
+  await expect(page.locator('#market-preview .walker').first()).toBeAttached();
+  await expect(page.locator('#market-preview .pr-layer')).toContainText(fr.market.temple);
   await expect(page.locator('#market-preview .market-walkin')).toHaveText(`${fr.market.walkIn} →`);
   // a touch anywhere on the picture goes straight into the walk along the Grand-Rue's shops
   await expect(page.locator('#market-preview')).toHaveAttribute('href', '/grand-rue/#promenade');

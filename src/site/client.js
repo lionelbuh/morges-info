@@ -458,21 +458,23 @@ async function startMarket() {
   marketLinkHandled = true;
 }
 
-/** Home page: the street is drawn only once its frame comes near the screen. */
-/** Home page: the view down the Grand-Rue, drawn once its frame comes near; lit at nightfall (Morges time). */
+/** Home page: the Grand-Rue's shop fronts (as on /grand-rue/, without its controls), drawn once the frame comes near. */
 function startMarketPreview() {
   const frame = document.getElementById('market-preview');
   if (!frame) return;
   const draw = async () => {
     const TH = await loadMarket();
-    const root = document.getElementById('entrance');
+    const root = document.getElementById('home-street');
     if (!root) return; // the page changed meanwhile
-    const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Zurich' }).format(new Date()));
-    root.parentElement.dataset.scene = hour >= 17 || hour < 7 ? 'evening' : 'day';
     TH.TEXT = marketText();
-    const stalls = marketStalls(todayInMorges());
-    const records = stalls.map((b) => stallRecord(b, { type: t(`businesses.categories.${b.category}`), localize: localized }));
-    TH.mountEntrance({ root, stage: document.getElementById('entrance-stage'), businesses: records });
+    const street = TH.mountPromenade({
+      root,
+      stage: document.getElementById('home-street-stage'),
+      shops: streetShops(),
+      text: { temple: t('market.temple'), townHall: t('market.townHall'), board: t('promenade.board'), links: {} },
+    });
+    // the first shops after the Temple, in the middle of the frame
+    if (street) street.goTo(0, true);
   };
   const run = () => draw().catch(() => {});
   if (!('IntersectionObserver' in window)) return void run();
