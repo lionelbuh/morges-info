@@ -64,6 +64,11 @@ export function chaletInside(b, { shop = false } = {}) {
     hours ? `<div><h3 class="board-title">${e(t('common.hours'))}</h3><p>${hours}</p></div>` : '',
     b.address ? `<div><h3 class="board-title">${e(t('common.address'))}</h3><p>${e(b.address)}</p></div>` : '',
   ].join('');
+  // the shop's own links (call, e-mail, website, Instagram, directions): in a shop, right under its name
+  const counter = `<div class="inside-counter">
+      ${businessActions(b, { chalet: false })}
+      <p class="booth-actions"><a class="btn" href="${businessPageHref(b.id, lang)}">${e(t('market.profile'))}<span aria-hidden="true"> →</span></a></p>
+    </div>`;
   const style = shop && photos.length ? furnishedStyle(b) : null;
   const room = style
     ? furnishedRoom(b, style, {
@@ -94,13 +99,11 @@ export function chaletInside(b, { shop = false } = {}) {
       <h2 id="chalet-title" class="booth-name">${e(b.name)}</h2>
       ${b.person ? `<p class="inside-type">${e(b.person)}</p>` : ''}
     </div>
+    ${shop ? counter : ''}
     <div class="inside-note">${textBlock(b.description, { className: 'inside-story' })}</div>
     ${goods ? `<section class="inside-shelf"><h3>${e(t(shop ? 'promenade.products' : 'market.products'))}</h3><ul class="booth-products">${goods}</ul></section>` : ''}
     ${board ? `<div class="inside-board">${board}</div>` : ''}
-    <div class="inside-counter">
-      ${businessActions(b, { chalet: false })}
-      <p class="booth-actions"><a class="btn" href="${businessPageHref(b.id, lang)}">${e(t('market.profile'))}<span aria-hidden="true"> →</span></a></p>
-    </div>
+    ${shop ? '' : counter}
   </div>`;
 }
 
