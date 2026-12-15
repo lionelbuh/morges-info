@@ -555,6 +555,8 @@ async function startPromenade() {
     const shop = shops[i], b = shop && records.get(shop.id);
     if (!b) { promenade.leave(); return; }
     inside = i;
+    // the shop's own address, as for the market's chalets: it can be copied, shared or bookmarked
+    history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}#boutique-${shop.id}`);
     room.style.setProperty('--c0', shop.color);
     roomBody.innerHTML = chaletInside(b, { shop: true });
     room.querySelector('#shop-pos').textContent = `${i + 1} / ${shops.length}`;
@@ -583,6 +585,7 @@ async function startPromenade() {
   });
   room.addEventListener('close', () => {
     inside = -1;
+    if (/^#boutique-/.test(window.location.hash)) history.replaceState(history.state, '', window.location.pathname + window.location.search);
     promenade.leave();
     root.focus({ preventScroll: true });
   });
@@ -622,6 +625,19 @@ async function startPromenade() {
     history.replaceState(history.state, '', window.location.pathname + window.location.search);
     open(true);
   }
+  // a shop's address (…/grand-rue/#boutique-luckycats): the street opens and the visitor goes in
+  const goIn = () => {
+    const link = /^#boutique-([a-z0-9-]+)$/.exec(window.location.hash);
+    const i = link ? shops.findIndex((shop) => shop.id === link[1]) : -1;
+    if (i < 0) return;
+    if (inside === i) return;
+    if (room.open) { promenade.goTo(i, true); enterShop(i); return; }
+    promenade.goTo(i, true);
+    if (!root.classList.contains('is-open')) open(true); // it keeps the shop just reached
+    setTimeout(() => promenade.enter(i), 120);
+  };
+  window.onhashchange = goIn;
+  goIn();
 }
 
 function render() {

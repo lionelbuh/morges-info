@@ -806,6 +806,9 @@ test('Grand-Rue walk: the businesses page invites in; walk from shop to shop and
   const room = page.locator('#shop-room');
   await expect(room.locator('#chalet-title')).toHaveText(fifth);
   await expect(room.locator('.room.is-shop')).toBeVisible();
+  // the shop has its own address, as the market's chalets
+  await expect(page).toHaveURL(/\/grand-rue\/#boutique-[a-z0-9-]+$/);
+  const shopUrl = page.url();
   // a shop furnished after its activity (the jeweller), its photos still open full size
   if (fifth === 'Bijouterie Golaz') {
     await expect(room.locator('.room.is-furnished[data-style="jewellery"]')).toBeVisible();
@@ -821,6 +824,12 @@ test('Grand-Rue walk: the businesses page invites in; walk from shop to shop and
   await room.locator('[data-shop-close]').click();
   await expect(room).not.toBeVisible();
   await expect(card.locator('.prom-card-name')).toHaveText(sixth);
+  await expect(page).toHaveURL(/\/grand-rue\/$/);
+  // that address, opened again, goes straight into the shop
+  const direct = await page.context().newPage();
+  await direct.goto(shopUrl);
+  await expect(direct.locator('#shop-room #chalet-title')).toHaveText(fifth);
+  await direct.close();
   await go.click();
   const href = await list.nth(5).getAttribute('href');
   await room.locator(`a.btn[href="${href}"]`).click();
@@ -854,8 +863,10 @@ test('Grand-Rue walk in Italian, on a phone width', async ({ page }) => {
   const href = await page.locator('.prom-list a').nth(1).getAttribute('href');
   await page.locator(`#shop-room a.btn[href="${href}"]`).click();
   await expect(page).toHaveURL(new RegExp(`${href.replace('?', '\\?')}$`));
+  // back from its page: inside the same shop again (its address was kept)
   await page.goBack();
-  await page.locator('#prom-enter').click();
+  await expect(page.locator('#shop-room #chalet-title')).toHaveText(second);
+  await page.locator('#shop-room [data-shop-close]').click();
   await page.locator('#prom-exit').click();
   await expect(page.locator('#promenade')).not.toHaveClass(/is-open/);
 });
