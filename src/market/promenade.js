@@ -347,6 +347,29 @@
       return { svg: me + s, minX: -60, maxX: 80, top: -320, bottom: 6 };
     }
 
+    // the visitor: a figure of their own, at the middle of the view, who walks along with them and
+    // turns to face each shop window they stop at (side view when walking, seen from behind when looking)
+    function visitorShape() {
+      const O = 'stroke="#33261d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+      const look = { kind: 'adult', x: 0, skin: '#e8b994', hair: '#5a3a24', top: '#2f5a6e', bottom: '#3b3a44', hairStyle: 'short', hat: null, bag: null, dress: false, stripe: null, glasses: false };
+      const hx = 3, hy = -101, hr = 20, bodyTop = -88;
+      const beanie = (cx) => `<path d="M${cx - hr - 1},${hy - 2} A${hr + 1},${hr + 3} 0 0 1 ${cx + hr + 1},${hy - 2} Z" fill="#b3121a" ${O}/><path d="M${cx - hr - 2},${hy - 2} h${2 * hr + 4}" stroke="#fbf6ea" stroke-width="5"/><circle cx="${cx}" cy="${hy - hr - 6}" r="6.5" fill="#fbf6ea" ${O}/>`;
+      const scarf = (cx, w) => `<rect x="${cx - w / 2}" y="${bodyTop - 2}" width="${w}" height="10" rx="5" fill="#b3121a" ${O}/>`;
+      let side = C.storyPerson(look);
+      side += scarf(hx - 1, 34) + `<path d="M${hx - 10},${bodyTop + 6} l-6,26 h9 l3,-24" fill="#b3121a" ${O}/>` + beanie(hx);
+      // from behind: no face, both arms down, the scarf's end hanging on the back
+      let back = '';
+      [-7, 7].forEach((dx, k) => { back += `<g class="${k ? 'lg1' : 'lg2'}"><rect x="${dx - 5.5}" y="-40" width="11" height="36" rx="5" fill="${look.bottom}" ${O}/><ellipse cx="${dx}" cy="-4" rx="7" ry="5" fill="#3b2f25"/></g>`; });
+      [-23, 23].forEach((dx) => { back += `<rect x="${dx - 5.5}" y="${bodyTop + 10}" width="11" height="36" rx="5.5" fill="${look.top}" ${O}/><circle cx="${dx}" cy="${bodyTop + 48}" r="6" fill="${look.skin}" ${O}/>`; });
+      back += `<rect x="-21" y="${bodyTop}" width="42" height="60" rx="17" fill="${look.top}" ${O}/>`;
+      back += `<circle cx="-19" cy="${hy + 3}" r="4.5" fill="${look.skin}" ${O}/><circle cx="19" cy="${hy + 3}" r="4.5" fill="${look.skin}" ${O}/>`;
+      back += `<circle cx="0" cy="${hy}" r="${hr}" fill="${look.hair}" ${O}/>`;
+      back += scarf(0, 36) + `<path d="M4,${bodyTop + 6} l2,30 h9 l-3,-30" fill="#b3121a" ${O}/>` + beanie(0);
+      const shadow = '<ellipse cx="0" cy="0" rx="30" ry="6" fill="#000" opacity=".18"/>';
+      return { svg: `${shadow}<g class="me-side">${side}</g><g class="me-back">${back}</g>`, minX: -45, maxX: 45, top: -136, bottom: 8 };
+    }
+    let me = null;
+
     if (C) {
       const r = C.rng(2026);
       const depthAt = (footY) => 0.9 + ((footY - LANE_FAR) / (LANE_NEAR - LANE_FAR)) * 0.2;
@@ -364,6 +387,11 @@
       const boardAt = places[1] ? places[1].mid : W / 3, balloonAt = places[6] ? places[6].mid : W / 2;
       addGroup(carrier('board', C.rng(5)), { footY: LANE_NEAR - 6, depth: 1.08, x: boardAt, dir: 1, speed: 40, href: links.board || '#', label: text.board || 'Morges.info', own: true });
       addGroup(carrier('balloon', C.rng(9)), { footY: LANE_NEAR - 2, depth: 1.1, x: balloonAt, dir: -1, speed: 36, href: links.balloon || '#', label: 'Morges.info', own: true });
+      addGroup(visitorShape(), { footY: LANE_FAR + 24, depth: 1.12, x: places[0] ? places[0].mid : W / 2, me: true, still: 0 });
+      me = groups[groups.length - 1];
+      me.el.classList.add('walker--me');
+      me.el.style.zIndex = '999'; // never hidden behind a passer-by
+      setWalking(me, false);
     }
 
     /* ---------- moving along the street ---------- */
@@ -413,6 +441,7 @@
       const go = () => {
         const sr = stage.getBoundingClientRect(), tr = track.getBoundingClientRect();
         stage.style.transformOrigin = `${tr.left - sr.left + p.door.x * scale()}px ${tr.top - sr.top + ((p.door.y - TOP) / VH) * track.clientHeight}px`;
+        if (me) { me.x = p.door.x; setWalking(me, false); me.el.classList.add('is-back'); me.el.style.transform = `translate3d(${n((me.x + me.shape.minX * me.depth) * scale())}px,0,0)`; }
         stage.classList.add('is-entering');
         setTimeout(() => {
           if (!inside) return;
@@ -518,6 +547,19 @@
     let alive = true, last = performance.now(), visible = true;
     const seen = window.IntersectionObserver ? new IntersectionObserver((entries) => { visible = entries.some((en) => en.isIntersecting); }) : null;
     if (seen) seen.observe(root);
+    // the visitor's figure catches up with the middle of the view; at rest in front of a shop, it looks in
+    function moveVisitor(now, dt) {
+      const v = view(), target = v.left + v.width / 2;
+      const gap = target - me.x;
+      if (reduceMotion.matches || Math.abs(gap) > v.width * 0.6) me.x = target;
+      else me.x += gap * Math.min(1, dt * 5);
+      // never left behind at the edge of the screen during a long glide
+      me.x = Math.max(target - v.width * 0.3, Math.min(target + v.width * 0.3, me.x));
+      const going = Math.abs(target - me.x) > 2;
+      if (going) { me.still = now; if (Math.abs(gap) > 2 && Math.sign(gap) !== me.dir) setDir(me, Math.sign(gap)); }
+      if (going !== me.walking) setWalking(me, going);
+      me.el.classList.toggle('is-back', !going && focus >= 0 && now - me.still > 350);
+    }
     function tick(now) {
       if (!alive) return;
       if (!root.isConnected) { destroy(); return; }
@@ -525,8 +567,9 @@
       last = now;
       if (visible && !inside && !document.hidden) {
         const sc = scale();
+        if (me) moveVisitor(now, dt);
         groups.forEach((g) => {
-          if (!g.performer && !reduceMotion.matches) {
+          if (g.me) { /* moved by moveVisitor */ } else if (!g.performer && !reduceMotion.matches) {
             if (!g.walking) { if (now > g.stopUntil) setWalking(g, true); }
             else {
               const was = g.x;

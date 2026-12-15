@@ -470,7 +470,7 @@
 /* the home page's picture of the street: the same street, still, under its link */
 .home-street { position: absolute; inset: 0; display: block; }
 .home-street .pr-scroll, .home-street .pr-crowd .walker--own .unflip { overflow: hidden; pointer-events: none; }
-.pr-track { position: relative; height: 100%; }
+.pr-track { position: relative; height: 100%; isolation: isolate; } /* the passers-by stay under the buttons and the card */
 /* going through a shop's door: the screen-sized view zooms in (never the whole street, too wide for a phone's memory) */
 .prom-stage { transition: transform .75s ease-in, opacity .75s ease-in; }
 .prom-stage.is-entering { transform: scale(3); opacity: .15; }
@@ -481,6 +481,10 @@
 .pr-crowd { pointer-events: none; }
 /* only the Morges.info board or balloon answers a touch, not the one who carries it */
 .pr-crowd .walker--own .unflip { pointer-events: auto; cursor: pointer; }
+/* the visitor's own figure: only on the open street; side view when walking, from behind when looking in a window */
+.market:not(.is-open) .walker--me { display: none; }
+.walker--me .me-back, .walker--me.is-back .me-side { display: none; }
+.walker--me.is-back .me-back { display: inline; }
 .pr-shop { position: absolute; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 6px; }
 .pr-shop:hover, .pr-shop:focus-visible { outline: 3px solid rgba(255, 250, 235, .75); outline-offset: -3px; background: rgba(255, 250, 235, .08); }
 @media (prefers-reduced-motion: reduce) { .prom-stage { transition: none; } }
