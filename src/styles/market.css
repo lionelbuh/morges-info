@@ -321,6 +321,10 @@
 .inside-counter .biz-action { background: #efe3c8; color: #3b2f25; border: 2px solid #5e4430; }
 .inside-counter .biz-action:hover { background: #ffd27a; }
 .inside-counter .booth-actions { margin: 0; }
+/* in a shop the links come right under its name: compact, so the story stays close */
+.shop-room .inside-counter { margin-top: 0; padding-top: 18px; padding-bottom: 14px; gap: 10px; }
+.shop-room .inside-counter .biz-action { padding: .4em .8em; font-size: .9rem; }
+.shop-room .inside-counter .btn { padding: .5em 1em; font-size: .9rem; }
 .inside-hint { margin: -10px 0 0; color: #f1e4c6; font-size: .82rem; text-align: center; }
 .chalet-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 clamp(16px, 4vw, 34px); padding-top: 14px; border-top: 1px solid rgba(255,255,255,.35); }
 .chalet-nav button { padding: 8px 14px; border: 2px solid #5e4430; border-radius: 4px; background: #efe3c8; color: #3b2f25; font-weight: 700; cursor: pointer; }
