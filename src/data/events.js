@@ -662,8 +662,8 @@ export const EVENTS = [
   {
     id: 'pere-noel-patinoire-2026',
     title: { fr: 'Le Père Noël à la patinoire', en: 'Father Christmas at the ice rink', de: 'Der Weihnachtsmann auf der Eisbahn', it: 'Babbo Natale alla pista di pattinaggio' },
-    startDate: '2026-12-17',
-    endDate: '2026-12-17',
+    startDate: '2026-12-16',
+    endDate: '2026-12-16',
     startTime: '14:00',
     endTime: '17:00',
     placeId: 'patinoire-eaux-minerales',
@@ -675,7 +675,7 @@ export const EVENTS = [
       it: 'Babbo Natale torna alla pista delle Eaux-Minérales, con spuntini e sorprese.',
     },
     sources: [{ label: 'Ville de Morges — programme des animations de Noël 2026', url: 'https://www.morges.ch/agenda/programme-des-animations-de-noel-2026-214080' }],
-    lastVerified: '2026-11-18',
+    lastVerified: '2026-12-15',
   },
   {
     id: 'beausobre-lemay-lalanne-2026',
@@ -697,10 +697,10 @@ export const EVENTS = [
   {
     id: 'noel-enfants-20-decembre-2026',
     title: {
-      fr: 'Petit train et film de Noël pour les enfants',
-      en: 'Little train and Christmas film for children',
-      de: 'Bähnli und Weihnachtsfilm für Kinder',
-      it: 'Trenino e film di Natale per i bambini',
+      fr: 'Tours en petit train de Noël',
+      en: 'Christmas little-train rides',
+      de: 'Weihnachtliche Bähnli-Fahrten',
+      it: 'Giri in trenino di Natale',
     },
     startDate: '2026-12-20',
     endDate: '2026-12-20',
@@ -710,17 +710,17 @@ export const EVENTS = [
     venue: {
       name: { fr: 'Centre-ville de Morges', en: 'Morges town centre', de: 'Stadtzentrum von Morges', it: 'Centro di Morges' },
       note: {
-        fr: 'Petit train dans le centre-ville ; film au Cinéma Odéon.',
-        en: 'Little train in the town centre; film at the Cinéma Odéon.',
-        de: 'Bähnli im Stadtzentrum; Film im Kino Odéon.',
-        it: 'Trenino nel centro; film al Cinema Odéon.',
+        fr: 'Petit train dans le centre-ville.',
+        en: 'Little train in the town centre.',
+        de: 'Bähnli im Stadtzentrum.',
+        it: 'Trenino nel centro.',
       },
     },
     hours: {
-      fr: 'Tours en petit train offerts par la COOR de 11 h à 16 h. À 11 h, film d’animation gratuit pour les enfants, offert par le Cinéma Odéon.',
-      en: 'Free little-train rides offered by the COOR from 11 am to 4 pm. At 11 am, a free animated film for children, offered by the Cinéma Odéon.',
-      de: 'Gratis-Fahrten mit dem Bähnli, offeriert von der COOR, von 11 bis 16 Uhr. Um 11 Uhr ein kostenloser Animationsfilm für Kinder, offeriert vom Kino Odéon.',
-      it: 'Giri in trenino offerti dalla COOR dalle 11 alle 16. Alle 11, film d’animazione gratuito per bambini offerto dal Cinema Odéon.',
+      fr: 'Tours en petit train offerts par la COOR, de 11 h à 16 h.',
+      en: 'Free little-train rides offered by the COOR, from 11 am to 4 pm.',
+      de: 'Gratis-Fahrten mit dem Bähnli, offeriert von der COOR, von 11 bis 16 Uhr.',
+      it: 'Giri in trenino offerti dalla COOR, dalle 11 alle 16.',
     },
     summary: {
       fr: 'Un dimanche de Noël pour les familles, le jour de l’ouverture des petits commerces.',
@@ -729,7 +729,7 @@ export const EVENTS = [
       it: 'Una domenica di Natale per le famiglie, il giorno di apertura dei piccoli negozi.',
     },
     sources: [{ label: 'Ville de Morges — programme des animations de Noël 2026', url: 'https://www.morges.ch/agenda/programme-des-animations-de-noel-2026-214080' }],
-    lastVerified: '2026-11-18',
+    lastVerified: '2026-12-15',
   },
   {
     id: 'beausobre-pierre-arditi-2026',
