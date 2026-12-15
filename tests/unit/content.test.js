@@ -143,8 +143,10 @@ describe('content model', () => {
     expect(upcomingEvents(EVENTS, '2026-11-01')[0].id).toBe('beausobre-zip-zap-circus-2026'); // the first event in November
     expect(upcomingEvents(EVENTS, '2026-11-30').map((e) => e.id)).toContain('marche-de-noel-2026');
     expect(upcomingEvents(EVENTS, '2026-11-30').map((e) => e.id)).not.toContain('requiem-for-a-dead-sun-2026'); // 29 November
-    expect(upcomingEvents(EVENTS, '2027-01-11').map((e) => e.id)).toEqual(['expo-cazenave-espace81-2026']); // last day still listed
-    expect(upcomingEvents(EVENTS, '2027-01-12')).toHaveLength(0);
+    expect(upcomingEvents(EVENTS, '2027-01-11').map((e) => e.id)).toContain('expo-cazenave-espace81-2026'); // last day still listed
+    expect(upcomingEvents(EVENTS, '2027-01-12').map((e) => e.id)).not.toContain('expo-cazenave-espace81-2026');
+    expect(upcomingEvents(EVENTS, '2027-02-07').map((e) => e.id)).toEqual(['retrospective-dessin-presse-2026']);
+    expect(upcomingEvents(EVENTS, '2027-02-08')).toHaveLength(0);
     expect(todayInMorges(new Date('2026-12-20T23:30:00Z'))).toBe('2026-12-21'); // already the 21st in Zurich
   });
 
@@ -175,8 +177,9 @@ describe('content model', () => {
     const html = eventCalendar(upcomingEvents(EVENTS, '2026-11-04'), '2026-11-04');
     expect(html).toContain('novembre 2026');
     expect(html).toContain('décembre 2026');
-    expect(html).toContain('janvier 2027'); // the exhibition at Espace 81 runs until 11 January
-    expect(html).not.toContain('février 2027');
+    expect(html).toContain('janvier 2027');
+    expect(html).toContain('février 2027'); // the press-cartoon retrospective runs until 7 February
+    expect(html).not.toContain('mars 2027');
     expect(html).toContain('data-day="2026-12-05"');
     expect(html).not.toMatch(/class="[^"]*is-featured[^"]*"[^>]*data-day="2026-12-07"/); // the market is closed on Mondays
     expect(html).toMatch(/class="cal-day is-today has-events" href="#event-beausobre-zip-zap-circus-2026" data-day="2026-11-04" aria-current="date"/);
