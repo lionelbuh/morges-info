@@ -2039,8 +2039,8 @@ export const BUSINESSES = [
     name: 'Matignon Morges',
     category: 'health',
     address: 'Promenade de la Castellane 7, 1110 Morges',
-    phone: '+41 21 900 04 69',
-    email: 'info@cliniquematignon-suisse.ch',
+    phone: '+41 21 900 04 82',
+    email: 'morges@cliniquematignon.ch',
     coordinates: null,
     description: {
       fr: 'La clinique de médecine esthétique Matignon, dans le nouveau quartier de la gare, à quelques pas du centre-ville. Une équipe de médecins y reçoit sur rendez-vous, après une première consultation pour définir ensemble les besoins, les traitements possibles et le budget.',
@@ -2061,27 +2061,27 @@ export const BUSINESSES = [
       {
         title: { fr: 'Médecine esthétique', en: 'Aesthetic medicine', de: 'Ästhetische Medizin', it: 'Medicina estetica' },
         text: {
-          fr: 'Des traitements esthétiques réalisés par des médecins, personnalisés après la consultation.',
-          en: 'Aesthetic treatments carried out by doctors, tailored after the consultation.',
-          de: 'Ästhetische Behandlungen durch Ärztinnen und Ärzte, nach der Konsultation individuell angepasst.',
-          it: 'Trattamenti estetici eseguiti da medici, personalizzati dopo la consultazione.',
+          fr: 'Les traitements sont personnalisés après la première consultation et réalisés par les équipes spécialisées de Matignon.',
+          en: 'Treatments are tailored after the first consultation and carried out by Matignon’s specialised teams.',
+          de: 'Die Behandlungen werden nach der ersten Konsultation individuell angepasst und von den spezialisierten Teams von Matignon durchgeführt.',
+          it: 'I trattamenti sono personalizzati dopo la prima consultazione ed eseguiti dalle équipe specializzate di Matignon.',
         },
       },
       {
-        title: { fr: 'Traitement de la pilosité', en: 'Hair removal treatments', de: 'Behandlung der Körperbehaarung', it: 'Trattamento dei peli' },
+        title: { fr: 'Épilation permanente', en: 'Permanent hair removal', de: 'Dauerhafte Haarentfernung', it: 'Epilazione permanente' },
         text: {
-          fr: 'Les paramètres sont adaptés à chacun : avant la consultation, ne plus épiler la zone à traiter pendant deux semaines et ne plus la raser pendant cinq jours.',
-          en: 'The settings are tailored to each person: before the consultation, stop waxing or plucking the area for two weeks and stop shaving it for five days.',
-          de: 'Die Einstellungen werden individuell angepasst: Vor der Konsultation die zu behandelnde Zone zwei Wochen lang nicht epilieren und fünf Tage lang nicht rasieren.',
-          it: 'I parametri sono adattati a ciascuno: prima della consultazione, non depilare la zona da trattare per due settimane e non raderla per cinque giorni.',
+          fr: 'Les paramètres sont adaptés à chacun. Pour s’y préparer, il est conseillé d’éviter d’arracher les poils pendant les deux semaines qui précèdent la première consultation, et de raser la zone pendant les cinq derniers jours.',
+          en: 'The settings are tailored to each person. To prepare, avoid pulling out the hair (waxing, plucking) during the two weeks before the first consultation, and shave the area during the last five days.',
+          de: 'Die Einstellungen werden individuell angepasst. Zur Vorbereitung wird empfohlen, die Haare in den zwei Wochen vor der ersten Konsultation nicht auszureissen (Wachs, Pinzette) und die Zone in den letzten fünf Tagen zu rasieren.',
+          it: 'I parametri sono adattati a ciascuno. Per prepararsi, si consiglia di non strappare i peli (ceretta, pinzetta) nelle due settimane che precedono la prima consultazione e di radere la zona negli ultimi cinque giorni.',
         },
       },
     ],
     about: {
-      fr: 'Matignon compte plusieurs cliniques de médecine esthétique en Suisse romande ; celle de Morges est la sixième. Elle a choisi la Promenade de la Castellane, au cœur du nouveau quartier de la gare, pour rapprocher ses soins des habitants de La Côte. Rendez-vous par téléphone, par e-mail ou en ligne sur agenda.ch.',
-      en: 'Matignon runs several aesthetic medicine clinics in French-speaking Switzerland; the Morges one is the sixth. It chose the Promenade de la Castellane, at the heart of the new station district, to bring its care closer to the people of La Côte. Appointments by phone, e-mail or online on agenda.ch.',
-      de: 'Matignon betreibt mehrere Kliniken für ästhetische Medizin in der Westschweiz; jene in Morges ist die sechste. Sie liegt an der Promenade de la Castellane, mitten im neuen Bahnhofsquartier, um näher bei den Menschen der La Côte zu sein. Termine per Telefon, E-Mail oder online über agenda.ch.',
-      it: 'Matignon gestisce diverse cliniche di medicina estetica nella Svizzera romanda; quella di Morges è la sesta. Ha scelto la Promenade de la Castellane, nel cuore del nuovo quartiere della stazione, per avvicinare le sue cure agli abitanti della La Côte. Appuntamenti per telefono, e-mail oppure online su agenda.ch.',
+      fr: 'À son ouverture, Matignon Morges est devenue la 13ᵉ clinique du réseau Matignon et la 6ᵉ dans le canton de Vaud. Elle a choisi la Promenade de la Castellane, au cœur du nouveau quartier de la gare, pour rapprocher ses soins des habitants de La Côte. Rendez-vous par téléphone, par e-mail ou en ligne sur agenda.ch.',
+      en: 'When it opened, Matignon Morges became the 13th clinic in the Matignon network and the 6th in the canton of Vaud. It chose the Promenade de la Castellane, at the heart of the new station district, to bring its care closer to the people of La Côte. Appointments by phone, e-mail or online on agenda.ch.',
+      de: 'Bei ihrer Eröffnung wurde Matignon Morges die 13. Klinik des Matignon-Netzes und die 6. im Kanton Waadt. Sie liegt an der Promenade de la Castellane, mitten im neuen Bahnhofsquartier, um näher bei den Menschen der La Côte zu sein. Termine per Telefon, E-Mail oder online über agenda.ch.',
+      it: 'Alla sua apertura, Matignon Morges è diventata la 13ª clinica della rete Matignon e la 6ª nel Canton Vaud. Ha scelto la Promenade de la Castellane, nel cuore del nuovo quartiere della stazione, per avvicinare le sue cure agli abitanti della La Côte. Appuntamenti per telefono, e-mail oppure online su agenda.ch.',
     },
     website: 'https://book.agenda.ch/?companyId=8197',
     openingHours: {
@@ -2138,8 +2138,9 @@ export const BUSINESSES = [
     sources: [
       { label: 'Matignon Morges — prise de rendez-vous (agenda.ch)', url: 'https://book.agenda.ch/?companyId=8197' },
       { label: 'Morges.info — informations et photos transmises pour Matignon (07.12.2026)' },
+      { label: 'Morges.info — corrections transmises par Matignon Morges (15.12.2026)' },
     ],
-    lastVerified: '2026-12-07',
+    lastVerified: '2026-12-15',
     editorial: { selected: true },
     commercial: { status: 'none' },
     market: {
