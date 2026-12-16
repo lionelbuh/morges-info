@@ -54,6 +54,10 @@ function dailyOrder(list, day) {
   return out;
 }
 
+/** Any list in its order of the day (YYYY-MM-DD): the same all day for everyone, another the next day.
+ *  `salt` gives another street its own order (the Grand-Rue does not copy the market's). */
+export const inDailyOrder = (list, today, salt = 0) => dailyOrder(list, dayNumber(today) + salt * 7919);
+
 /**
  * The chalets standing in the street on a given day (YYYY-MM-DD), in their order along the street.
  * The order changes every day (the same for everyone that day), so no business always stands first.
