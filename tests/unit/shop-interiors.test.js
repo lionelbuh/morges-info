@@ -4,6 +4,8 @@ import { BUSINESSES } from '../../src/data/businesses.js';
 import { interiorStyle, hangPhotos, INTERIOR_STYLES } from '../../src/site/shop-interiors.js';
 import { streetShops } from '../../src/site/grandrue.js';
 import { chaletInside } from '../../src/site/market.js';
+import { inDailyOrder, marketStalls } from '../../src/data/market.js';
+import { editorialSelection } from '../../src/data/businesses.js';
 
 const byId = (id) => BUSINESSES.find((b) => b.id === id);
 
@@ -59,5 +61,15 @@ describe('shop interiors', () => {
     const b = byId('lykke');
     const html = chaletInside(b, { shop: true });
     for (const sv of b.services.slice(0, 4)) expect(html).toContain(sv.title.fr.replace(/'/g, '&#39;').slice(0, 10));
+  });
+
+  it('moves the Grand-Rue shops to other houses every day, all of them, not in the market order', () => {
+    const list = editorialSelection(), ids = (l) => l.map((b) => b.id).join();
+    const a = inDailyOrder(list, '2026-12-16', 1), b = inDailyOrder(list, '2026-12-17', 1);
+    expect(ids(inDailyOrder(list, '2026-12-16', 1))).toBe(ids(a));
+    expect(ids(a)).not.toBe(ids(b));
+    expect([...a].map((x) => x.id).sort()).toEqual(list.map((x) => x.id).sort());
+    expect(ids(a)).not.toBe(ids(marketStalls('2026-12-16', list, null)));
+    expect(streetShops(a).map((s) => s.id)).toEqual(a.map((x) => x.id));
   });
 });

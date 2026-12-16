@@ -10,11 +10,13 @@ import { interiorStyle } from './shop-interiors.js';
 import { t, getLang } from '../i18n/index.js';
 import { escapeHtml as e } from '../ui/dom.js';
 import { editorialSelection } from '../data/businesses.js';
-import { STALL_COLOURS } from '../data/market.js';
+import { STALL_COLOURS, inDailyOrder } from '../data/market.js';
+import { todayInMorges } from '../data/events.js';
 import { pageHref, businessPageHref } from './links.js';
 
-/** The shops along the street, in their fixed order (the order of the business data: no rotation). */
-export function streetShops(list = editorialSelection()) {
+/** The shops along the street: they move to other houses every day (the same order all day, for everyone),
+ *  so that no business always stands first. */
+export function streetShops(list = inDailyOrder(editorialSelection(), todayInMorges(), 1)) {
   const lang = getLang();
   return list.map((b) => ({
     id: b.id,
