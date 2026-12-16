@@ -20,7 +20,8 @@
     "share": "node scripts/build-share.mjs",
     "reel": "node scripts/reel.mjs",
     "story": "node scripts/story.mjs",
-    "dossier": "node scripts/dossier.mjs"
+    "dossier": "node scripts/dossier.mjs",
+    "reel:grand-rue": "node scripts/reel-grandrue.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
