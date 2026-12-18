@@ -732,6 +732,42 @@ export const EVENTS = [
     lastVerified: '2026-12-15',
   },
   {
+    id: 'odeon-noel-enfants-2026',
+    title: {
+      fr: 'Noël des enfants de l’Odéon : « Mary Anning, chasseuse de fossiles »',
+      en: 'Children’s Christmas at the Odéon: “Mary Anning, chasseuse de fossiles”',
+      de: 'Kinderweihnacht im Odéon: «Mary Anning, chasseuse de fossiles»',
+      it: 'Natale dei bambini all’Odéon: «Mary Anning, chasseuse de fossiles»',
+    },
+    startDate: '2026-12-20',
+    endDate: '2026-12-20',
+    startTime: '11:00',
+    placeId: null,
+    venue: {
+      name: 'Cinéma Odéon',
+      note: {
+        fr: 'Place Dufour 4, Morges.',
+        en: 'Place Dufour 4, Morges.',
+        de: 'Place Dufour 4, Morges.',
+        it: 'Place Dufour 4, Morges.',
+      },
+    },
+    hours: {
+      fr: 'Séance à 11 h, gratuite, offerte par l’Association des Ami·es de l’Odéon.',
+      en: 'Screening at 11 am, free, offered by the Association des Ami·es de l’Odéon.',
+      de: 'Vorstellung um 11 Uhr, gratis, offeriert von der Association des Ami·es de l’Odéon.',
+      it: 'Proiezione alle 11, gratuita, offerta dall’Association des Ami·es de l’Odéon.',
+    },
+    summary: {
+      fr: 'Une séance spéciale pour les enfants : Mary, 12 ans, cherche des fossiles au bord de la mer et deviendra la première paléontologue de l’ère moderne.',
+      en: 'A special screening for children: Mary, 12, looks for fossils by the sea and will become the first palaeontologist of the modern era.',
+      de: 'Eine Sondervorstellung für Kinder: Die 12-jährige Mary sucht am Meer nach Fossilien und wird die erste Paläontologin der Neuzeit.',
+      it: 'Una proiezione speciale per i bambini: Mary, 12 anni, cerca fossili in riva al mare e diventerà la prima paleontologa dell’era moderna.',
+    },
+    sources: [{ label: 'Ville de Morges — agenda : Noël des enfants de l’Odéon', url: 'https://www.morges.ch/agenda/cinema-odeon--noel-des-enfants-de-l-odeon--mary-anning-chasseuse-de-fossiles-214597' }],
+    lastVerified: '2026-12-18',
+  },
+  {
     id: 'beausobre-pierre-arditi-2026',
     title: { fr: 'Un soir avec Pierre Arditi', en: 'An evening with Pierre Arditi', de: 'Ein Abend mit Pierre Arditi', it: 'Una sera con Pierre Arditi' },
     startDate: '2026-12-21',
