@@ -847,37 +847,6 @@ export const EVENTS = [
     lastVerified: '2026-12-15',
   },
   {
-    id: 'resonnance-concerts-19-decembre-2026',
-    title: {
-      fr: 'Deux concerts de piano à la Fondation Résonnance',
-      en: 'Two piano concerts at the Fondation Résonnance',
-      de: 'Zwei Klavierkonzerte in der Fondation Résonnance',
-      it: 'Due concerti di pianoforte alla Fondation Résonnance',
-    },
-    startDate: '2026-12-19',
-    endDate: '2026-12-19',
-    startTime: '15:30',
-    placeId: null,
-    venue: {
-      name: 'Fondation Résonnance',
-      note: { fr: 'Avenue de Plan 9A, Morges.', en: 'Avenue de Plan 9A, Morges.', de: 'Avenue de Plan 9A, Morges.', it: 'Avenue de Plan 9A, Morges.' },
-    },
-    hours: {
-      fr: 'Concerts à 15 h 30 et à 17 h 30. Entrée libre, sans réservation.',
-      en: 'Concerts at 3.30 pm and 5.30 pm. Free entry, no booking.',
-      de: 'Konzerte um 15.30 und 17.30 Uhr. Eintritt frei, ohne Reservation.',
-      it: 'Concerti alle 15.30 e alle 17.30. Ingresso libero, senza prenotazione.',
-    },
-    summary: {
-      fr: 'Un mini-festival avec les pianistes Elizabeth Sombart et Fabrice Eulry.',
-      en: 'A mini-festival with the pianists Elizabeth Sombart and Fabrice Eulry.',
-      de: 'Ein Mini-Festival mit den Pianisten Elizabeth Sombart und Fabrice Eulry.',
-      it: 'Un mini-festival con i pianisti Elizabeth Sombart e Fabrice Eulry.',
-    },
-    sources: [{ label: 'Ville de Morges — agenda : mini-festival à la Fondation Résonnance', url: 'https://www.morges.ch/agenda/concert--mini-festival-a-la-fondation-resonnance-avec-elizabeth-sombart-et-fabrice-eulry-212723' }],
-    lastVerified: '2026-12-15',
-  },
-  {
     id: 'beausobre-hofesh-shechter-2026',
     title: { fr: 'Hofesh Shechter II : In the Brain', en: 'Hofesh Shechter II: In the Brain', de: 'Hofesh Shechter II: In the Brain', it: 'Hofesh Shechter II: In the Brain' },
     startDate: '2026-12-19',
