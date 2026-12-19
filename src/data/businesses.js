@@ -1041,6 +1041,7 @@ export const BUSINESSES = [
       it: 'Un’attività di famiglia, a Morges dal 2002, dove ci si prende il tempo di scoprire, scambiare e lasciarsi ispirare.',
     },
     website: 'https://boutiqueforever.ch/',
+    instagram: 'https://www.instagram.com/boutique8forever/',
     openingHours: {
       text: {
         fr: ['Lundi à vendredi : 9 h 30 – 12 h 30 et 14 h – 18 h 30', 'Samedi : 9 h – 12 h 30 et 13 h 30 – 17 h', 'Dimanche : fermé'],
