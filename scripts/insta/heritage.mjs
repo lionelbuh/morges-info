@@ -1,20 +1,43 @@
 /**
- * "Morges, hier et aujourd'hui": the old photographs of the site's photo map. Only public-domain photos
- * are used on Instagram (the others are published on the site under licences that forbid changes, or with
- * their authors' agreement for the site only). The Sunday Reel is the silent film of scripts/reel-film.mjs,
- * which picks the same photo as heritageOfWeek().
+ * "Morges, hier et aujourd'hui": the old photographs of the site's photo map. On Instagram, only the photos
+ * whose rights allow it are used (socialPhotos):
+ *   - public domain;
+ *   - a free licence that allows changes and any use (CC BY, CC BY-SA), always credited with the licence;
+ *   - any other photo once its holder has said yes in writing: rights.social = { date: 'YYYY-MM-DD', how: '…' }
+ *     in src/data/viewpoints.js (CC BY-NC-ND photos may not be tinted, framed in a film or posted on
+ *     Instagram, whose own terms go beyond "non commercial, no changes", without that yes).
+ * The Sunday Reel is the silent film of scripts/reel-film.mjs, which picks the same photo as heritageOfWeek().
  */
 import { publishedViewpoints, shownPhotos } from '../../src/data/viewpoints.js';
 import { dataUrl, esc, page, renderStill, weekNumber } from './common.mjs';
 
+const FREE_LICENCE = /^CC BY(-SA)? \d/;
+/** May this photo be used on Instagram (tinted, in a film)? */
+export const socialOk = (photo) => !!photo && (photo.rights.status === 'public-domain' || FREE_LICENCE.test(photo.rights.licence || '') || !!(photo.rights.social && photo.rights.social.date));
+/** "Michel Bezençon, domaine public" · "Peter Forster, CC BY-SA 2.0" · "Collection Philippe Chappuis, avec son accord" */
+export function creditOf(photo, { tinted = false } = {}) {
+  const r = photo.rights;
+  if (r.status === 'public-domain') return `${r.credit}, domaine public`;
+  if (FREE_LICENCE.test(r.licence || '')) return `${r.credit}, ${r.licence}${tinted ? ' (teintée sépia)' : ''}`;
+  return `${r.credit}, avec son aimable autorisation`;
+}
+/** The licence's address, to write under a free-licence photo (null otherwise). */
+export const licenceUrlOf = (photo) => (photo.rights.status !== 'public-domain' && FREE_LICENCE.test(photo.rights.licence || '') ? photo.rights.licenceUrl : null);
+
 export const FREE = publishedViewpoints()
   .map((vp) => ({ vp, photo: shownPhotos(vp).then, now: shownPhotos(vp).now }))
-  .filter(({ photo }) => photo && photo.rights.status === 'public-domain');
+  .filter(({ photo }) => socialOk(photo));
 
-/** The photo of the week (same rule as scripts/reel-film.mjs). */
+/** The photos already shown on Instagram before 27 December 2026, the longest ago first: they come last,
+ *  after every photo not shown yet (a photo that joins the series is shown before them). */
+const SHOWN = ['vue-port-jetee', 'vue-maison-blanchenay', 'vue-gare', 'vue-garage-sama'];
+const ROTATION_START = '2026-12-27'; // a Sunday
+const ROTATION = [...FREE].sort((a, b) => SHOWN.indexOf(a.vp.id) - SHOWN.indexOf(b.vp.id));
+
+/** The photo of the week (Sunday's Reel, Monday's Story): one after the other, each once before any comes back. */
 export function heritageOfWeek(iso) {
-  const w = weekNumber(iso);
-  return FREE[((w % FREE.length) + FREE.length) % FREE.length];
+  const w = weekNumber(iso) - weekNumber(ROTATION_START);
+  return ROTATION[((w % ROTATION.length) + ROTATION.length) % ROTATION.length];
 }
 
 export const whenOf = (photo) => {
@@ -41,7 +64,7 @@ export async function heritageStory({ vp, photo }, out) {
   if (h > 440) { h = 440; w = Math.round(h * ratio); }
   const body = `<div class="top"><span class="kick">Morges, hier et aujourd’hui</span><h1>${esc(vp.title.fr)}<br><i>${esc(whenOf(photo))}</i></h1></div>
     <div class="ph" style="top:${300}px;width:${w + 20}px;height:${h + 20}px"><img src="${dataUrl(photo.image.src)}" alt=""></div>
-    <div class="credit" style="top:${300 + h + 34}px">Photo : ${esc(photo.rights.credit)}, domaine public</div>
+    <div class="credit" style="top:${300 + h + 34}px">Photo : ${esc(creditOf(photo, { tinted: true }))}</div>
     <div class="q">Et aujourd’hui, ça ressemble à quoi ?<span>Comparez sur la carte des photos anciennes</span></div>`;
   await renderStill(page('hier', body, CSS), out);
 }

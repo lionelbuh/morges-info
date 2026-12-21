@@ -5,7 +5,7 @@
  * the Morges.info end card (harbour emblem and flag of Morges).
  * Music: an original piano waltz in A minor with a projector's clatter, synthesised here (no samples or
  * recordings), ending on the Morges.info sound logo played on the piano.
- * Only public-domain photographs are used, always whole, never cropped.
+ * Only photos that may be used on Instagram (scripts/insta/heritage.mjs), always whole, never cropped.
  *
  * Called by scripts/reel.mjs on Mondays: node scripts/reel.mjs [YYYY-MM-DD]
  * Output in reels/out/<date>/: morges-info-<date>.mp4, legende.txt and slide-<n>.png (one still per scene).
@@ -15,7 +15,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { publishedViewpoints, shownPhotos } from '../src/data/viewpoints.js';
+import { creditOf, heritageOfWeek } from './insta/heritage.mjs';
 import { todayInMorges } from '../src/data/events.js';
 import { emblemShapes } from '../src/site/emblem.js';
 import { flagShapes } from '../src/site/flag.js';
@@ -40,12 +40,10 @@ mkdirSync(DIR, { recursive: true });
 const dayNumber = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000);
 // The film comes back on the same weekday next week.
 const NEXT_DAY = ['jeudi', 'vendredi', 'samedi', 'dimanche', 'lundi', 'mardi', 'mercredi'][((dayNumber % 7) + 7) % 7];
-const week = Math.floor((dayNumber + 3) / 7);
-const free = publishedViewpoints().map((vp) => ({ vp, photo: shownPhotos(vp).then })).filter(({ photo }) => photo && photo.rights.status === 'public-domain');
-const { vp, photo } = free[((week % free.length) + free.length) % free.length];
+const { vp, photo } = heritageOfWeek(day);
 const year = photo.date.value.slice(0, 4);
 const when = photo.date.precision === 'circa' ? `vers ${year}` : `en ${year}`;
-const credit = `Photo : ${photo.rights.credit}, domaine public`;
+const credit = `Photo : ${creditOf(photo, { tinted: true })}`;
 const story = (photo.caption || vp.title).fr;
 const HASHTAGS = '#Morges #MorgesInfo #Vaud #LacLéman #Suisse #GastonLeCygne';
 const sentences = story.match(/[^.!?]+[.!?]+/g) || [story];
