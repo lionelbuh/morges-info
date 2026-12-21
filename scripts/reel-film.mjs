@@ -15,7 +15,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { creditOf, heritageOfWeek } from './insta/heritage.mjs';
+import { creditOf, heritageOfWeek, licenceUrlOf, untouched } from './insta/heritage.mjs';
 import { todayInMorges } from '../src/data/events.js';
 import { emblemShapes } from '../src/site/emblem.js';
 import { flagShapes } from '../src/site/flag.js';
@@ -43,7 +43,10 @@ const NEXT_DAY = ['jeudi', 'vendredi', 'samedi', 'dimanche', 'lundi', 'mardi', '
 const { vp, photo } = heritageOfWeek(day);
 const year = photo.date.value.slice(0, 4);
 const when = photo.date.precision === 'circa' ? `vers ${year}` : `en ${year}`;
-const credit = `Photo : ${creditOf(photo, { tinted: true })}`;
+const raw = untouched(photo); // CC BY-NC-ND: shown as it is
+/** Lines of at most about `max` characters, cut between words. */
+const wrapWords = (text, max) => text.split(' ').reduce((ls, w) => { const l = ls[ls.length - 1]; if (l && (l + ' ' + w).length <= max) ls[ls.length - 1] = `${l} ${w}`; else ls.push(w); return ls; }, []);
+const credit = `Photo : ${creditOf(photo, { tinted: !raw })}`;
 const story = (photo.caption || vp.title).fr;
 const HASHTAGS = '#Morges #MorgesInfo #Vaud #LacLéman #Suisse #GastonLeCygne';
 const sentences = story.match(/[^.!?]+[.!?]+/g) || [story];
@@ -61,7 +64,7 @@ let acc = 0; for (const s of SCENES) { s.start = acc; acc += s.d; }
 const TOTAL = acc;
 
 // ---- assets
-const PH = await sharp(path.join(ROOT, 'public', photo.image.src)).grayscale().tint({ r: 150, g: 110, b: 70 }).png().toBuffer();
+const PH = raw ? await sharp(path.join(ROOT, 'public', photo.image.src)).png().toBuffer() : await sharp(path.join(ROOT, 'public', photo.image.src)).grayscale().tint({ r: 150, g: 110, b: 70 }).png().toBuffer();
 const pm = await sharp(PH).metadata();
 const grains = [];
 for (let k = 0; k < 6; k++) {
@@ -193,11 +196,13 @@ async function frame(t) {
     }
     case 'photo': {
       const fitW = 960, fitH = Math.round((pm.height / pm.width) * fitW);
-      const k = 0.9 + 0.1 * ease(st / sc.d);
+      const k = raw ? 1 : 0.9 + 0.1 * ease(st / sc.d);
       const w = Math.round(fitW * k), h = Math.round(fitH * k);
       const img = await sharp(PH).resize(w, h).png().toBuffer();
+      const creditLines = wrapWords(credit, 38);
       svg = `<rect width="${W}" height="${H}" fill="${DARK}"/>
-        <text x="540" y="${960 + fitH / 2 + 90}" text-anchor="middle" font-family="Caladea" font-style="italic" font-size="40" fill="${CREAM}" opacity=".9">${esc(credit)}</text>`;
+        ${creditLines.map((l, i) => `<text x="540" y="${960 + fitH / 2 + 90 + i * 50}" text-anchor="middle" font-family="Caladea" font-style="italic" font-size="40" fill="${CREAM}" opacity=".9">${esc(l)}</text>`).join('')}`;
+      if (raw) { dmg = 0; grain = false; } // CC BY-NC-ND: nothing drawn over the photo
       layers.push({ input: img, left: Math.round((W - w) / 2 + jitter), top: Math.round(940 - h / 2) });
       break;
     }
@@ -308,7 +313,7 @@ rmSync(silent);
 rmSync(wav);
 writeFileSync(
   path.join(DIR, 'legende.txt'),
-  `Morges hier : ${vp.title.fr}, ${when}, avec Gaston 🦢🎞️\n\n${story}\n\nD’autres photos anciennes, sur la carte : morges.info/photos/${vp.id}\n\n${credit}\n\n${HASHTAGS} #MorgesHier #PhotoAncienne\n`,
+  `Morges hier : ${vp.title.fr}, ${when}, avec Gaston 🦢🎞️\n\n${story}\n\nD’autres photos anciennes, sur la carte : morges.info/photos/${vp.id}\n\n${credit}${licenceUrlOf(photo) ? `\n${licenceUrlOf(photo)}` : ''}\n\n${HASHTAGS} #MorgesHier #PhotoAncienne\n`,
 );
 console.log(video);
 console.log(path.join(DIR, 'legende.txt'));

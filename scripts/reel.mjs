@@ -25,7 +25,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { FREE, creditOf, licenceUrlOf } from './insta/heritage.mjs';
+import { FREE, creditOf, licenceUrlOf, untouched } from './insta/heritage.mjs';
 import { PLACES } from '../src/data/places.js';
 import { todayInMorges } from '../src/data/events.js';
 import { DISCOVER_THEMES } from '../src/data/discover.js';
@@ -129,7 +129,7 @@ function chunks(text, max = 100) {
 }
 
 /** Photographs that may be used on Instagram (scripts/insta/heritage.mjs: public domain, free licence, or a written yes). */
-const freePhotos = FREE;
+const freePhotos = FREE.filter(({ photo }) => !untouched(photo)); // these Reels zoom on the photo
 
 /** Foot of every frame: on a dark band, the Morges.info harbour emblem beside the flag of Morges, above the name. */
 const FLAG = flagShapes(); // flag of Morges, 100 × 100 (src/site/flag.js)
