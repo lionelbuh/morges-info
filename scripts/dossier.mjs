@@ -22,7 +22,7 @@ import { ADVENT_DOORS, ADVENT_YEAR } from '../src/data/advent.js';
 import { addDays, esc, frDate, frPeriod, reelCover, ROOT, SERIES, short, weekdayOf } from './insta/common.mjs';
 import { agendaReel, agendaStory, selectEvents } from './insta/agenda.mjs';
 import { businessOfWeek, businessReel, businessStory, categoryLabel, dm, ficheUrl, instagramOf, ROTATION } from './insta/business.mjs';
-import { heritageOfWeek, heritageStory, mapUrl, whenOf } from './insta/heritage.mjs';
+import { creditOf, heritageOfWeek, heritageStory, licenceUrlOf, mapUrl, whenOf } from './insta/heritage.mjs';
 
 const day = process.argv[2] || addDays(todayInMorges(), 1);
 const wd = weekdayOf(day);
@@ -179,7 +179,7 @@ async function sunday() {
   files.push(cover);
   for (const f of readdirSync(src).filter((x) => /^slide-\d+\.png$/.test(x))) copyFileSync(path.join(src, f), path.join(OUT, `reel-hier-${f}`));
   add('## Concept', '', `Une photo ancienne de la carte, ${whenOf(photo)} : ${vp.title.fr}. Raconté en petit film muet (amorce, carton-titre, photo entière, intertitres), puis « Et aujourd’hui ? » qui renvoie vers la carte.`, '');
-  add('## Déroulé', '', '| Scène | À l’écran |', '|---|---|', '| Amorce et ouverture à l’iris | compte à rebours, Gaston |', `| Carton-titre | **${vp.title.fr}** · ${whenOf(photo)} |`, `| Photo | la photo entière, lent zoom · Photo : ${photo.rights.credit}, domaine public |`, `| Intertitres | « ${(photo.caption || vp.title).fr} » |`, '| Et aujourd’hui ? | passage à la couleur, invitation à comparer sur la carte |', '| Fin | Morges.info |', '');
+  add('## Déroulé', '', '| Scène | À l’écran |', '|---|---|', '| Amorce et ouverture à l’iris | compte à rebours, Gaston |', `| Carton-titre | **${vp.title.fr}** · ${whenOf(photo)} |`, `| Photo | la photo entière, lent zoom · Photo : ${creditOf(photo, { tinted: true })} |`, `| Intertitres | « ${(photo.caption || vp.title).fr} » |`, '| Et aujourd’hui ? | passage à la couleur, invitation à comparer sur la carte |', '| Fin | Morges.info |', '');
   add('## Montage', '', 'Environ 25–30 s, 1080×1920. Musique : valse au piano originale avec le cliquetis du projecteur, déjà dans la vidéo.', '');
   const caption = [
     `Morges, ${whenOf(photo)}. 📸`,
@@ -192,13 +192,16 @@ async function sunday() {
     '',
     `🗺️ Cette photo et toutes les autres, à l’endroit exact où elles ont été prises : morges.info/carte`,
     '',
-    `Photo : ${photo.rights.credit}, domaine public`,
+    `Photo : ${creditOf(photo, { tinted: true })}${licenceUrlOf(photo) ? `\n${licenceUrlOf(photo)}` : ''}`,
     '',
     HASH.hier,
   ].join('\n');
   add('## Caption (prête à copier)', '', block(caption), '');
   add('## Liens', '', `- La photo sur la carte : ${mapUrl(vp)}`, '- La carte : https://morges.info/carte/#photos', '- Envoyer une photo : https://morges.info/contribuer/', '');
-  add('## Droits', '', `Photo du domaine public (${photo.rights.licence}, ${photo.rights.credit}). Les autres photos anciennes de la carte ne sont pas utilisées sur Instagram : leur licence interdit les modifications ou ne couvre que le site.`, '');
+  const rights = photo.rights.status === 'public-domain' ? `Photo du domaine public (${photo.rights.licence}, ${photo.rights.credit}).`
+    : licenceUrlOf(photo) ? `Photo sous licence libre ${photo.rights.licence} (${photo.rights.credit}) : réutilisation permise avec le crédit, la licence (${photo.rights.licenceUrl}) et la mention de la teinte ajoutée ; gardez la ligne « Photo » de la légende telle quelle.`
+      : `Photo publiée avec l’accord écrit de ${photo.rights.holder || photo.rights.credit} (${photo.rights.social.date}).`;
+  add('## Droits', '', `${rights} Les photos de la carte sous licence « pas de modification » n’entrent dans la série qu’avec l’accord écrit de leur auteur.`, '');
 }
 
 async function storyDay() {

@@ -16,7 +16,7 @@
  *
  * The video opens with the Morges.info sound logo (scripts/music.mjs); the voice is added in Instagram
  * ("Texte en voix") from voix.txt.
- * Photos: only public-domain photographs are used. The others were published on the site with their
+ * Photos: only those that may be used on Instagram (scripts/insta/heritage.mjs: public domain, free licence or a written yes). The others were published on the site with their
  * authors' agreement, or under licences that forbid changes: they need a separate yes for Instagram.
  * Photos are always shown whole, never cropped.
  */
@@ -25,7 +25,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { publishedViewpoints, shownPhotos } from '../src/data/viewpoints.js';
+import { FREE, creditOf, licenceUrlOf } from './insta/heritage.mjs';
 import { PLACES } from '../src/data/places.js';
 import { todayInMorges } from '../src/data/events.js';
 import { DISCOVER_THEMES } from '../src/data/discover.js';
@@ -128,10 +128,8 @@ function chunks(text, max = 100) {
   return out;
 }
 
-/** Photographs that may be used outside the site without asking: public domain only. */
-const freePhotos = publishedViewpoints()
-  .map((vp) => ({ vp, photo: shownPhotos(vp).then }))
-  .filter(({ photo }) => photo && photo.rights.status === 'public-domain');
+/** Photographs that may be used on Instagram (scripts/insta/heritage.mjs: public domain, free licence, or a written yes). */
+const freePhotos = FREE;
 
 /** Foot of every frame: on a dark band, the Morges.info harbour emblem beside the flag of Morges, above the name. */
 const FLAG = flagShapes(); // flag of Morges, 100 × 100 (src/site/flag.js)
@@ -310,11 +308,11 @@ function content() {
       title: theme.title.fr,
       scenes: [
         { big: HELLO, small: 'C’est Gaston. Une idée de sortie pour cette semaine ?' },
-        ...(free ? [{ photo: free.photo.image.src, credit: `Photo : ${free.photo.rights.credit}, domaine public` }] : []),
+        ...(free ? [{ photo: free.photo.image.src, credit: `Photo : ${creditOf(free.photo)}` }] : []),
         ...pieces.map((p, i) => ({ big: i === 0 ? theme.title.fr : undefined, small: p })),
         { big: 'Allez, on se bouge les plumes !', small: 'Toutes mes idées sur morges.info' },
       ],
-      caption: `${theme.title.fr}, avec Gaston 🦢✨\n\n${theme.text.fr}\n\nToutes les idées : morges.info/decouvrir-morges\n\n${free ? `Photo : ${free.photo.rights.credit}, domaine public\n\n` : ''}${HASHTAGS} #DécouvrirMorges`,
+      caption: `${theme.title.fr}, avec Gaston 🦢✨\n\n${theme.text.fr}\n\nToutes les idées : morges.info/decouvrir-morges\n\n${free ? `Photo : ${creditOf(free.photo)}${licenceUrlOf(free.photo) ? ` · ${licenceUrlOf(free.photo)}` : ''}\n\n` : ''}${HASHTAGS} #DécouvrirMorges`,
     };
   }
   // Wednesday (and Tuesday, Thursday): a fact about a place
@@ -327,18 +325,18 @@ function content() {
       title: place.name.fr,
       scenes: [
         { big: HELLO, small: 'C’est Gaston. J’ai une petite anecdote pour vous !' },
-        ...(free ? [{ photo: free.photo.image.src, credit: `Photo : ${free.photo.rights.credit}, domaine public` }] : []),
+        ...(free ? [{ photo: free.photo.image.src, credit: `Photo : ${creditOf(free.photo)}` }] : []),
         ...chunks(fact).map((p) => ({ small: p })),
         { big: 'Épatant, non ?', small: `La suite sur morges.info/lieux/${place.id}` },
       ],
-      caption: `Le saviez-vous ? ${place.name.fr}, avec Gaston 🦢💡\n\n${fact}\n\nÀ lire sur morges.info/lieux/${place.id}\n\n${free ? `Photo : ${free.photo.rights.credit}, domaine public\n\n` : ''}${HASHTAGS}`,
+      caption: `Le saviez-vous ? ${place.name.fr}, avec Gaston 🦢💡\n\n${fact}\n\nÀ lire sur morges.info/lieux/${place.id}\n\n${free ? `Photo : ${creditOf(free.photo)}${licenceUrlOf(free.photo) ? ` · ${licenceUrlOf(free.photo)}` : ''}\n\n` : ''}${HASHTAGS}`,
     };
   }
   // Monday: an old photograph
   const { vp, photo } = pick(freePhotos);
   const year = photo.date.value.slice(0, 4);
   const when = photo.date.precision === 'circa' ? `vers ${year}` : `en ${year}`;
-  const credit = `Photo : ${photo.rights.credit}, domaine public`;
+  const credit = `Photo : ${creditOf(photo)}`;
   const story = short((photo.caption || vp.title).fr, 200);
   return {
     kicker: 'Morges hier',
