@@ -21,6 +21,7 @@ import { todayInMorges } from '../src/data/events.js';
 import { ADVENT_DOORS, ADVENT_YEAR } from '../src/data/advent.js';
 import { addDays, esc, frDate, frPeriod, reelCover, ROOT, SERIES, short, weekdayOf } from './insta/common.mjs';
 import { agendaReel, agendaStory, selectEvents } from './insta/agenda.mjs';
+import { photoCaptionLines, photoCredit } from './insta/photos.mjs';
 import { businessOfWeek, businessReel, businessStory, categoryLabel, dm, ficheUrl, instagramOf, ROTATION } from './insta/business.mjs';
 import { creditOf, heritageOfWeek, heritageStory, licenceUrlOf, mapUrl, untouched, whenOf } from './insta/heritage.mjs';
 
@@ -79,14 +80,15 @@ async function tuesday() {
   if (!events.length) throw new Error(`No verified event between ${day} and ${to}`);
   header('Reel', 'aujourdhui', '18:30', 'donner envie d’ouvrir le calendrier complet de Morges.info.');
   const reel = path.join(OUT, `reel-morges-aujourdhui-${day}.mp4`);
-  const { scenes, total } = await agendaReel({ from: day, to, events, out: reel });
+  const { scenes, total, photos } = await agendaReel({ from: day, to, events, out: reel });
   files.push(reel);
   const cover = path.join(OUT, `couverture-morges-aujourdhui-${day}.png`);
   const items = events.slice(0, 4).map((e) => `<div style="background:var(--card);color:var(--card-ink);border-radius:10px;padding:10px 14px;text-align:left"><div style="font:800 11px/1.2 Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#b3121a">${esc(e.whenShort)}${e.time ? ` · ${esc(e.time)}` : ''}</div><div style="font:600 18px/1.2 Fraunces,Georgia,serif;margin-top:3px">${esc(e.title)}</div></div>`).join('');
-  await reelCover({ style: 'aujourdhui', title: 'Que faire à Morges<br><i>cette semaine ?</i>', sub: esc(frPeriod(day, to)), extra: items, out: cover });
+  // the cover shows the Reel's first photo, whole (the event list when there is none)
+  await reelCover({ style: 'aujourdhui', title: 'Que faire à Morges<br><i>cette semaine ?</i>', sub: esc(frPeriod(day, to)), photo: photos[0] ? photos[0].file : null, credit: photos[0] ? photoCredit(photos[0]).replace(', recadrée', '') : '', extra: items, out: cover });
   files.push(cover);
   const story = path.join(OUT, `story-calendrier-${day}.png`);
-  await agendaStory({ kicker: 'Morges aujourd’hui', title: 'Cette semaine<br><i>à Morges</i>', events, out: story });
+  await agendaStory({ kicker: 'Morges aujourd’hui', title: 'Cette semaine<br><i>à Morges</i>', events, out: story, seed: day });
   files.push(story);
   add('## Concept', '', `Les rendez-vous de la semaine (${frPeriod(day, to)}), un par un, puis le calendrier qui se remplit. Tout est tiré du calendrier vérifié de Morges.info : aucun événement inventé.`, '');
   add('## Déroulé scène par scène', '', '| Scène | Durée | Texte à l’écran |', '|---|---|---|');
@@ -94,7 +96,7 @@ async function tuesday() {
   events.forEach((e, i) => add(`| ${i + 1}. ${e.title} | ${scenes[i + 1].d.toFixed(1)} s | ${e.whenShort}${e.time ? ` · ${e.time}` : ''} · **${e.title}** · ${e.place} · « ${e.line} » |`));
   add(`| Calendrier | 3.6 s | **Et bien d’autres rendez-vous** · jour par jour, vérifiés et sourcés (grille des 14 prochains jours, jours avec événement en or) |`);
   add(`| Fin | 3.8 s | **Que faire à Morges ?** · morges.info/vie-locale |`, '');
-  add('## Montage', '', `Durée ${total.toFixed(1)} s, 1080×1920. Fondus enchaînés courts entre les cartes, cartes qui montent légèrement. Musique : électro-pop originale de Morges.info (118 BPM, ouverture et fin sur le logo sonore), déjà dans la vidéo. Couverture du Reel : la première image.`, '');
+  add('## Montage', '', `Durée ${total.toFixed(1)} s, 1080×1920. Chaque rendez-vous sur une vraie photo de son lieu (ou, à défaut, de Morges), en lent zoom, crédit dans le coin : ${photos.map((p) => p.shows).join(' · ') || 'aucune photo'}. Fondus enchaînés courts, cartes qui montent légèrement. Musique : électro-pop originale de Morges.info (118 BPM, ouverture et fin sur le logo sonore), déjà dans la vidéo. Couverture du Reel : le fichier « couverture ».`, '');
   const caption = [
     'Que faire à Morges ces prochains jours ? 📅',
     '',
@@ -108,6 +110,7 @@ async function tuesday() {
     '',
     'Vous organisez un événement à Morges ? Écrivez-nous, on l’ajoute.',
     '',
+    ...(photos.length ? [...photoCaptionLines(photos), ''] : []),
     HASH.aujourdhui,
   ].join('\n');
   add('## Caption (prête à copier)', '', block(caption), '');
@@ -225,7 +228,7 @@ async function storyDay() {
       return;
     }
     const f = path.join(OUT, `story-calendrier-${day}.png`);
-    await agendaStory({ kicker: 'Morges aujourd’hui', title, events, out: f });
+    await agendaStory({ kicker: 'Morges aujourd’hui', title, events, out: f, seed: day });
     files.push(f);
     add('## Contenu', '', `${events.length} rendez-vous ${weekend ? 'du week-end' : 'des prochains jours'} (${frPeriod(day, to)}), tirés du calendrier :`, '', ...events.map((e) => `- ${e.title} · ${e.when}${e.place ? ` · ${e.place}` : ''}`), '');
     add('## À ajouter dans Instagram', '', '- Autocollant **Lien** sous « Tout le calendrier sur morges.info ↓ », vers :', '', block('https://morges.info/vie-locale/'), '', '- Texte du lien : « Le calendrier ».', '');

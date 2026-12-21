@@ -3,7 +3,8 @@
  * fonts, French dates, and rendering of an HTML page into a video (Reel, 1080×1920) or an image (Story).
  *
  * One identity for every post: Fraunces for titles, Inter for text, the discreet signature
- * "Morges.info" at the foot, real photos shown whole (never cropped, never generated).
+ * "Morges.info" at the foot, real photos only (never generated): the old photos and the businesses' photos
+ * shown whole, the photos of today's Morges (scripts/insta/photos.mjs) cropped to fill the frame, with credit.
  * Each series has its own colours:
  *   aujourdhui  Morges aujourd'hui   (Tuesday)  night blue and gold
  *   commerces   Les commerces de Morges (Thursday) newsprint paper and editorial red
@@ -84,7 +85,8 @@ export function fonts() {
 
 /** A local image as a data URL (for the page rendered by Chromium). */
 export function dataUrl(publicPath) {
-  const file = path.join(ROOT, 'public', publicPath);
+  // a photo of the site (public/…) or of the Instagram library (assets/insta/…)
+  const file = publicPath.startsWith('assets/') ? path.join(ROOT, publicPath) : path.join(ROOT, 'public', publicPath);
   const ext = path.extname(file).slice(1).replace('jpg', 'jpeg');
   return `data:image/${ext};base64,${readFileSync(file).toString('base64')}`;
 }
@@ -176,7 +178,7 @@ function showScenes(t){
  * The Reel's cover (the image chosen as "Couverture" when posting). Everything stays inside the
  * central 3:4 area the profile grid shows (1080×1440), so nothing is cut there.
  */
-export async function reelCover({ style, title, sub = '', photo = null, extra = '', out }) {
+export async function reelCover({ style, title, sub = '', photo = null, credit = '', extra = '', out }) {
   const css = `
 .cv{position:absolute;left:34px;right:34px;top:150px;bottom:150px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .cv h1{font:600 44px/1.05 Fraunces,Georgia,serif;margin:16px 0 0}
@@ -189,7 +191,7 @@ export async function reelCover({ style, title, sub = '', photo = null, extra = 
 .cv .mark i{color:var(--accent);font-weight:500}
 .sig{display:none}`;
   const body = `<div class="cv"><span class="kick">${esc(SERIES[style].name)}</span><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}
-    ${photo ? `<div class="ph"><img src="${dataUrl(photo)}" alt=""></div>` : `<div class="x">${extra}</div>`}
+    ${photo ? `<div class="ph"><img src="${dataUrl(photo)}" alt=""></div>${credit ? `<div style="font:500 10.5px/1.3 Inter,sans-serif;color:var(--soft);margin:-12px 0 14px">${esc(credit)}</div>` : ''}` : `<div class="x">${extra}</div>`}
     <div class="mark">Morges<i>.info</i></div></div>`;
   await renderStill(page(style, body, css), out);
 }
