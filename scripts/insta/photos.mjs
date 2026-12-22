@@ -8,7 +8,7 @@
  * The files are in assets/insta/ (resized copies, at most 1600 px; the originals stay on Commons).
  * Changes made on Instagram: the photo is cropped to fill the frame and slowly zoomed ("recadrée").
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { LIBRARY } from './photo-library.mjs';
 import { ROOT } from './common.mjs';
@@ -29,6 +29,9 @@ export function photoCaptionLines(photos) {
   return [`📷 Photo${list.length > 1 ? 's' : ''} : ${who.join(', ')}${commons ? ', via Wikimedia Commons' : ''}${cropped ? ` ; recadrée${list.length > 1 ? 's' : ''}` : ''}.`, ...urls.map((u) => `Licence : ${u}`)];
 }
 
+/** The photo as a data URL, for the pages rendered by Chromium. */
+export const photoDataUrl = (p) => `data:image/jpeg;base64,${readFileSync(path.join(ROOT, p.file)).toString('base64')}`;
+
 export const PHOTOS = LIBRARY.filter((p) => existsSync(path.join(ROOT, p.file)));
 /** The photos that suit the day's month (no tulips in December). */
 const inSeason = (seed) => {
@@ -36,7 +39,7 @@ const inSeason = (seed) => {
   return PHOTOS.filter((p) => !p.months || !m || p.months.includes(m));
 };
 /** Places named in free text (an event's venue) when it has no place id. */
-const PLACE_WORDS = [[/centre-ville|vieille ville|grand-rue/i, 'grand-rue'], [/château/i, 'chateau'], [/quai|bord du lac/i, 'quai-lochmann'], [/\bport\b/i, 'port'], [/gare/i, 'gare'], [/temple/i, 'temple']];
+const PLACE_WORDS = [[/centre-ville|vieille ville|grand-rue|place de l.h[ôo]tel-de-ville/i, 'grand-rue'], [/château/i, 'chateau'], [/quai|bord du lac/i, 'quai-lochmann'], [/\bport\b/i, 'port'], [/gare/i, 'gare'], [/temple/i, 'temple']];
 const placeOf = (it) => it.placeId || (PLACE_WORDS.find(([re]) => re.test(it.place || '')) || [])[1] || null;
 
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);

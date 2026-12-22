@@ -1,12 +1,22 @@
 /**
  * "Les commerces de Morges": one listed business a week, in turn, so that each one gets the same
- * visibility. Only the business's own photos (published on its Morges.info page with its agreement) and
- * the texts of its page are used: no generated images, nothing invented.
+ * visibility. The business's own photos (published on its Morges.info page with its agreement) and the
+ * texts of its page, plus a photo of its street or of the town (scripts/insta/photos.mjs, credited) for the
+ * address and end cards: no generated images, nothing invented.
  */
 import { BUSINESSES } from '../../src/data/businesses.js';
 import { setLang, t } from '../../src/i18n/index.js';
 import { dataUrl, esc, page, renderStill, renderVideo, short, timeline, SCENE_JS } from './common.mjs';
 import { seriesMusic } from './music.mjs';
+import { photoCredit, photoDataUrl, pickPhotos } from './photos.mjs';
+
+/** Photos of the business's street (from its address) and of the town, for the address and end cards. */
+export function streetPhotos(b, seed) {
+  const [street] = pickPhotos([{ id: b.id, place: b.address || '' }], seed);
+  const [town] = pickPhotos([{ id: `${b.id}|town` }], `${seed}|town`).filter((p) => !street || p.id !== street.id);
+  return { street, town: town || null };
+}
+const band = (p, h = 430, cls = '') => (p ? `<div class="band${cls}" style="height:${h}px"><img src="${photoDataUrl(p)}" alt="" style="object-position:${p.focus || '50% 50%'}"><span class="bc">${esc(photoCredit(p))}</span></div>` : '');
 
 setLang('fr', { persist: false });
 
@@ -46,6 +56,12 @@ h1{font:600 46px/1.04 Fraunces,Georgia,serif;margin:14px 0 0;color:var(--ink)}
 .row b{display:block;font:800 12px/1 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .url{display:inline-block;background:var(--ink);color:#fff;font:800 19px/1 Inter,sans-serif;padding:15px 20px;border-radius:40px;margin-top:24px}
 .handle{font:700 24px/1 Inter,sans-serif;color:var(--accent);margin-top:18px}
+.band{position:absolute;left:0;right:0;top:0;overflow:hidden}
+.band img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(calc(1.02 + var(--p,0) * .06))}
+.band::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,27,25,.35) 0,rgba(28,27,25,0) 25%,rgba(243,238,228,0) 55%,var(--bg) 100%)}
+.bc{position:absolute;right:12px;top:14px;z-index:2;font:500 10.5px/1.25 Inter,sans-serif;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.8);max-width:75%;text-align:right}
+.band.soft::after{background:linear-gradient(180deg,rgba(28,27,25,.3) 0,rgba(243,238,228,0) 22%,rgba(243,238,228,.55) 42%,rgba(243,238,228,.92) 58%,var(--bg) 72%)}
+.info.low{justify-content:flex-end;padding-bottom:120px}
 `;
 
 /** A photo fitted whole into a box (never cropped), as a print with a white border. */
@@ -68,8 +84,9 @@ export function businessScript(b) {
 }
 
 /** Thursday's Reel. */
-export async function businessReel(b, out) {
+export async function businessReel(b, out, seed = '') {
   const ig = instagramOf(b);
+  const { street, town } = streetPhotos(b, seed);
   const { photos, lines } = businessScript(b);
   const hours = b.openingHours && b.openingHours.text ? b.openingHours.text.fr.slice(0, 2) : [];
   const SC = [
@@ -88,12 +105,12 @@ export async function businessReel(b, out) {
   ${shots.map((ph, i) => `<div class="scene" id="p${i}">${photoBox(ph, { top: 70, maxW: 452, maxH: 560, rot: i % 2 ? 1.5 : -1.5 })}
     <div class="cap"><div class="bar"></div><h2>${esc((lines[i] || lines[0]).title)}</h2><p>${esc((lines[i] || lines[0]).text)}</p></div>
     <div class="credit" style="bottom:62px">${credit}</div></div>`).join('')}
-  <div class="scene" id="info"><div class="info"><span class="kick" style="align-self:flex-start">Où ${b.category === 'health' || b.category === 'services' ? 'le trouver' : 'les trouver'} ?</span>
+  <div class="scene" id="info">${band(street)}<div class="info${street ? ' low' : ''}"><span class="kick" style="align-self:flex-start">Où ${b.category === 'health' || b.category === 'services' ? 'le trouver' : 'les trouver'} ?</span>
     <h1 style="font-size:40px">${esc(b.name)}</h1>
     ${b.address ? `<div class="row"><div><b>Adresse</b>${esc(b.address.replace(', 1110 Morges', ''))}<br>Morges</div></div>` : ''}
     ${hours.length ? `<div class="row"><div><b>Horaires</b>${hours.map(esc).join('<br>')}</div></div>` : ''}
     ${ig ? `<div class="handle">${esc(ig.handle)}</div>` : ''}</div></div>
-  <div class="scene" id="end"><div class="info" style="align-items:center;text-align:center"><span class="kick">Sa fiche sur Morges.info</span>
+  <div class="scene" id="end">${band(town, 400)}<div class="info${town ? ' low' : ''}" style="align-items:center;text-align:center"><span class="kick">Sa fiche sur Morges.info</span>
     <h1 style="font-size:40px">Allez découvrir<br><i style="color:var(--accent);font-weight:500">${esc(b.name)}</i></h1>
     <div class="url">morges.info/commerces/${esc(b.id)}</div>${ig ? `<div class="handle">${esc(ig.handle)}</div>` : ''}</div></div>
   <script>const SCENES=${JSON.stringify(SC)};${SCENE_JS}
@@ -101,18 +118,21 @@ export async function businessReel(b, out) {
   const wav = out.replace(/\.mp4$/, '.wav');
   seriesMusic('warm', total, wav);
   await renderVideo(page('commerces', body, CSS), { duration: total, out, music: wav, stills: SC.map((s) => s.start + s.d * 0.7) });
-  return { scenes: SC, total, photos, lines };
+  return { scenes: SC, total, photos, lines, places: [street, town].filter(Boolean) };
 }
 
 /** Saturday's Story: a reminder of the week's business, with room for the mention and link stickers. */
-export async function businessStory(b, out) {
+export async function businessStory(b, out, seed = '') {
   const ig = instagramOf(b);
   const ph = b.photos[0];
-  const body = `<div class="top"><span class="kick">Les commerces de Morges</span><h1>Vous connaissez<br><i style="color:var(--accent);font-weight:500">${esc(b.name)}</i>&nbsp;?</h1></div>
-    ${photoBox(ph, { top: 250, maxW: 452, maxH: 470, rot: -1.5 })}
+  const { street } = streetPhotos(b, seed);
+  const long = b.name.length > 15; // the name takes a second line
+  const body = `${band(street, 420, ' soft')}<div class="top"${street ? ' style="top:170px"' : ''}><span class="kick">Les commerces de Morges</span><h1>Vous connaissez<br><i style="color:var(--accent);font-weight:500">${esc(b.name)}</i>&nbsp;?</h1></div>
+    ${photoBox(ph, street ? (long ? { top: 400, maxW: 452, maxH: 300, rot: -1.5 } : { top: 350, maxW: 452, maxH: 350, rot: -1.5 }) : { top: 250, maxW: 452, maxH: 470, rot: -1.5 })}
     <div style="position:absolute;left:34px;right:34px;bottom:150px;font:500 17px/1.4 Inter,sans-serif;color:var(--soft)">${esc(short(b.description.fr, 110))}</div>
     <div class="credit" style="bottom:62px">Photo : ${esc(ph.credit || b.name)}${ig ? ` · ${esc(ig.handle)}` : ''}</div>`;
   await renderStill(page('commerces', body, CSS), out);
+  return { places: street ? [street] : [] };
 }
 
 /** The direct message to send to the business owner. */

@@ -41,3 +41,14 @@ describe('Instagram photo library', () => {
     expect(december.id).not.toBe('tulipes-bona');
   });
 });
+
+describe('business posts', () => {
+  it('show the street of a business from its address, and the town for home visits', async () => {
+    const { streetPhotos } = await import('../../scripts/insta/business.mjs');
+    const grandRue = streetPhotos({ id: 'x', address: 'Grand-Rue 54, 1110 Morges' }, '2026-12-24');
+    expect(grandRue.street.places).toContain('grand-rue');
+    expect(grandRue.town.id).not.toBe(grandRue.street.id);
+    const home = streetPhotos({ id: 'y' }, '2026-12-24');
+    expect(home.street.general).toBe(true);
+  });
+});

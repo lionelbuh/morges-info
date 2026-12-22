@@ -124,7 +124,7 @@ async function thursday() {
   const ig = instagramOf(b);
   header('Reel', 'commerces', '18:30', `faire connaître ${b.name} et amener vers sa fiche Morges.info ; que le commerce le partage.`);
   const reel = path.join(OUT, `reel-commerce-${b.id}-${day}.mp4`);
-  const { scenes, total, photos, lines } = await businessReel(b, reel);
+  const { scenes, total, photos, lines, places } = await businessReel(b, reel, day);
   files.push(reel);
   const cover = path.join(OUT, `couverture-commerce-${b.id}-${day}.png`);
   await reelCover({ style: 'commerces', title: `<i>${esc(b.name)}</i>`, sub: esc(categoryLabel(b)), photo: b.photos[0].src, out: cover });
@@ -137,6 +137,7 @@ async function thursday() {
   add(`| Fin | 3.8 s | **Allez découvrir ${b.name}** · morges.info/commerces/${b.id} |`, '');
   add('## Montage', '', `Durée ${total.toFixed(1)} s, 1080×1920. Photos entières (jamais recadrées), en tirage blanc légèrement incliné, léger zoom lent ; fondus courts. Musique : piano lumineux original de Morges.info (96 BPM), déjà dans la vidéo.`, '');
   add(`Photos utilisées : ${photos.map((p) => `\`${p.src}\``).join(', ')} · ${photos[0].licence || ''}`, '');
+  if (places.length) add(`Photos de Morges (adresse et fin, recadrées, crédit dans le coin) : ${places.map((p) => `${p.shows} (${photoCredit(p).replace('Photo : ', '')})`).join(' · ')}`, '');
   const hooks = [`Connaissez-vous ${b.name} ? ✨`, `Cette semaine, on pousse la porte de ${b.name}.`, `Un commerce de Morges à découvrir : ${b.name} 🛍️`];
   const hook = hooks[ROTATION.indexOf(b) % hooks.length];
   const caption = [
@@ -152,6 +153,7 @@ async function thursday() {
     '',
     'Chaque jeudi, un commerce de Morges à l’honneur. Lequel aimeriez-vous voir la semaine prochaine ?',
     '',
+    ...(places.length ? [`📷 Photos du commerce : ${photos[0].credit || b.name}. Vues de Morges :`, ...photoCaptionLines(places).map((l, i) => (i ? l : l.replace(/^📷 Photos? : /, ''))), ''] : []),
     HASH.commerces,
   ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
   add('## Caption (prête à copier)', '', block(caption), '');
@@ -238,7 +240,7 @@ async function storyDay() {
     const ig = instagramOf(b);
     header('Story', 'commerces', '09:30', `relayer le Reel de jeudi sur ${b.name}.`);
     const f = path.join(OUT, `story-commerce-${b.id}-${day}.png`);
-    await businessStory(b, f);
+    await businessStory(b, f, day);
     files.push(f);
     add('## À ajouter dans Instagram', '', ig ? `- Autocollant **Mention** : ${ig.handle}` : '- ⚠️ Pas de compte Instagram confirmé : pas de mention.', '- Autocollant **Lien** vers la fiche :', '', block(ficheUrl(b)), '', `- Texte du lien : « ${b.name} »`, '- Ou repartagez directement le Reel de jeudi en story.', '');
   }
