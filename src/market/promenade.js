@@ -9,15 +9,18 @@
  * and its own photos in the window. The look is an original drawing inspired by the old town of Morges,
  * never a copy of a real shop front, logo or sign.
  *
- * The street scrolls sideways like any page (finger, wheel, mouse drag, arrows, buttons). Touching a
- * shop walks up to its door and goes in (onOpen); the page then shows the shop's room.
+ * The street scrolls sideways like any page (finger, wheel, mouse drag, arrows, buttons). When the visitor
+ * stops in front of a shop for two seconds, the view leans towards its window (onPeek: the page shows its
+ * photos); walking on steps back. Touching a shop walks up to its door and goes in, the view zooming through
+ * the door (onOpen); the page then shows the shop's room.
  *
- *   TH.mountPromenade({ root, stage, shops, text, onFocus, onOpen, onLink })
+ *   TH.mountPromenade({ root, stage, shops, text, onFocus, onPeek, onOpen, onLink })
  *     shops     [{ id, name, category, type, href, color, photos }] in their order along the street
  *     text      { temple, townHall, board, links: { board, balloon } }
  *     onFocus   (shop | null, index) the shop in the middle of the view (null at the Temple or the castle)
+ *     onPeek    (shop | null, index) the visitor has been looking in a shop's window for a while (null: walking on)
  *     onOpen    (shop, index) the walker went into a shop;  onLink (href) the sign carrier or the balloon
- *   returns { next(), prev(), goTo(i, instant), enter(i), leave(), destroy(), get index(), count }
+ *   returns { next(), prev(), goTo(i, instant), enter(i), leave(), destroy(), get index(), get peeking(), count }
  */
 (function () {
   'use strict';
@@ -35,7 +38,7 @@
   const TILES = ['#9b4a32', '#8a3f2c', '#a65a3a', '#6e5a50', '#7d4634'];
   const hash = (str) => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 
-  TH.mountPromenade = function mountPromenade({ root, stage, shops = [], text = {}, onFocus = () => {}, onOpen = () => {}, onLink = () => {} } = {}) {
+  TH.mountPromenade = function mountPromenade({ root, stage, shops = [], text = {}, onFocus = () => {}, onPeek = () => {}, onOpen = () => {}, onLink = () => {} } = {}) {
     if (!root || !stage || !TH.SCENE_KIT) return null;
     const K = TH.SCENE_KIT, C = TH.crowdKit;
     const { n, rect, line, circ } = K;
@@ -400,7 +403,33 @@
     function setFocus(i) {
       if (i === focus) return;
       focus = i;
+      noPeek = -1;
       onFocus(i >= 0 ? places[i].shop : null, i);
+    }
+    // a pause in front of a window: the view leans towards it; any step takes it back
+    const PEEK_AFTER = 2000;
+    let peeking = -1, noPeek = -1;
+    // the point of the screen-sized view under a point of the street (the zooms grow from there)
+    // (read from the layout, not from the screen: the view may already be leaning towards a window)
+    function originAt(x, y) {
+      return `${track.offsetLeft - scroller.scrollLeft + x * scale()}px ${track.offsetTop + ((y - TOP) / VH) * track.clientHeight}px`;
+    }
+    function peek(i) {
+      const p = places[i];
+      if (!p || peeking === i || inside) return;
+      peeking = i;
+      const fr = p.frames.length ? p.frames : [{ x: p.x, y: BASE - SHOP_H, w: p.w, h: SHOP_H * 0.6 }];
+      const x = (Math.min(...fr.map((f) => f.x)) + Math.max(...fr.map((f) => f.x + f.w))) / 2;
+      const y = (Math.min(...fr.map((f) => f.y)) + Math.max(...fr.map((f) => f.y + f.h))) / 2;
+      stage.style.transformOrigin = originAt(x, y);
+      stage.classList.add('is-peeking');
+      onPeek(p.shop, i);
+    }
+    function unpeek() {
+      if (peeking < 0) return;
+      peeking = -1;
+      stage.classList.remove('is-peeking');
+      onPeek(null, -1);
     }
     function follow() {
       if (inside || !track.clientWidth || !root.classList.contains('is-open')) return;
@@ -412,6 +441,7 @@
     let aim = -1, aimTimer = 0;
     function goTo(i, instant) {
       if (!places.length) return;
+      unpeek();
       fit();
       i = Math.max(0, Math.min(places.length - 1, i));
       aim = i;
@@ -439,10 +469,12 @@
       // the zoom through the door is done on the screen-sized view, never on the whole (very wide) street:
       // a phone keeps it in memory; once inside, the street is hidden and stands still
       const go = () => {
-        const sr = stage.getBoundingClientRect(), tr = track.getBoundingClientRect();
-        stage.style.transformOrigin = `${tr.left - sr.left + p.door.x * scale()}px ${tr.top - sr.top + ((p.door.y - TOP) / VH) * track.clientHeight}px`;
+        // from the window to the door: the origin glides there while the view goes through it
+        if (peeking >= 0) { peeking = -1; onPeek(null, -1); }
+        stage.style.transformOrigin = originAt(p.door.x, p.door.y);
         if (me) { me.x = p.door.x; setWalking(me, false); me.el.classList.add('is-back'); me.el.style.transform = `translate3d(${n((me.x + me.shape.minX * me.depth) * scale())}px,0,0)`; }
         stage.classList.add('is-entering');
+        stage.classList.remove('is-peeking');
         setTimeout(() => {
           if (!inside) return;
           stage.classList.add('is-inside');
@@ -451,6 +483,7 @@
       };
       const d = Math.abs(scroller.scrollLeft - centreOn(p));
       if (d > 4 && !reduceMotion.matches) {
+        unpeek();
         scroller.scrollTo({ left: centreOn(p), behavior: 'smooth' });
         setTimeout(go, Math.min(900, 250 + d * 0.8));
       } else {
@@ -460,7 +493,11 @@
     }
     function leave() {
       inside = false;
-      stage.classList.remove('is-entering', 'is-inside');
+      // back on the pavement, in front of the same shop: no new lean towards it until the visitor walks on
+      noPeek = focus;
+      if (me) me.still = performance.now();
+      if (peeking >= 0) { peeking = -1; onPeek(null, -1); }
+      stage.classList.remove('is-entering', 'is-inside', 'is-peeking');
       follow();
     }
 
@@ -470,6 +507,7 @@
       if (!live() || ev.ctrlKey) return;
       ev.preventDefault();
       release();
+      unpeek();
       scroller.scrollLeft += (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) * (ev.deltaMode === 1 ? 32 : 1);
     }
     let drag = null;
@@ -483,7 +521,7 @@
     function onMove(ev) {
       if (!drag || ev.pointerId !== drag.id) return;
       const dx = ev.clientX - drag.x;
-      if (!moved && Math.abs(dx) > 6) { moved = true; release(); scroller.classList.add('dragging'); }
+      if (!moved && Math.abs(dx) > 6) { moved = true; release(); unpeek(); scroller.classList.add('dragging'); }
       if (moved) scroller.scrollLeft = drag.left - dx;
     }
     function onUp() {
@@ -521,6 +559,7 @@
       });
     }
     scroller.addEventListener('scroll', onScroll, { passive: true });
+    stage.addEventListener('transitionend', spot);
     root.addEventListener('wheel', onWheel, { passive: false });
     scroller.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
@@ -559,6 +598,9 @@
       if (going) { me.still = now; if (Math.abs(gap) > 2 && Math.sign(gap) !== me.dir) setDir(me, Math.sign(gap)); }
       if (going !== me.walking) setWalking(me, going);
       me.el.classList.toggle('is-back', !going && focus >= 0 && now - me.still > 350);
+      // two seconds in front of the same window, the view leans towards it; a step away, it comes back
+      if (going || focus < 0) unpeek();
+      else if (now - me.still > PEEK_AFTER && focus !== noPeek && !drag && aim < 0 && root.classList.contains('is-open')) peek(focus);
     }
     function tick(now) {
       if (!alive) return;
@@ -616,6 +658,6 @@
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
     }
-    return { next, prev, goTo, enter, leave, destroy, get index() { return focus; }, count: places.length };
+    return { next, prev, goTo, enter, leave, destroy, get index() { return focus; }, get peeking() { return peeking; }, count: places.length };
   };
 })();

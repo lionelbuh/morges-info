@@ -870,3 +870,27 @@ test('Grand-Rue walk in Italian, on a phone width', async ({ page }) => {
   await page.locator('#prom-exit').click();
   await expect(page.locator('#promenade')).not.toHaveClass(/is-open/);
 });
+
+test('Grand-Rue walk: a pause in front of a shop leans towards its window and shows its photos', async ({ page }) => {
+  await page.goto('/grand-rue/');
+  await page.locator('#prom-enter').click();
+  const card = page.locator('#prom-card .prom-card-name');
+  await page.locator('#prom-next').click();
+  await expect(card).not.toBeEmpty();
+  const name = (await card.textContent()).trim();
+  // two seconds still: the view leans in, the shop's photos come up
+  await expect(page.locator('#prom-stage')).toHaveClass(/is-peeking/, { timeout: 6000 });
+  const photos = page.locator('#prom-peek .prom-peek-photo');
+  await expect(photos.first()).toBeVisible();
+  // a step on: back to the street
+  await page.locator('#prom-next').click();
+  await expect(page.locator('#prom-stage')).not.toHaveClass(/is-peeking/);
+  await expect(page.locator('#prom-peek')).toBeHidden();
+  await page.locator('#prom-prev').click();
+  await expect(card).toHaveText(name);
+  // its photo goes into the shop
+  await expect(photos.first()).toBeVisible({ timeout: 6000 });
+  await photos.first().click();
+  await expect(page.locator('#shop-room #chalet-title')).toHaveText(name);
+  await expect(page.locator('#prom-peek')).toBeHidden();
+});

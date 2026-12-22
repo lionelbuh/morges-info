@@ -472,7 +472,9 @@
 .home-street .pr-scroll, .home-street .pr-crowd .walker--own .unflip { overflow: hidden; pointer-events: none; }
 .pr-track { position: relative; height: 100%; isolation: isolate; } /* the passers-by stay under the buttons and the card */
 /* going through a shop's door: the screen-sized view zooms in (never the whole street, too wide for a phone's memory) */
-.prom-stage { transition: transform .75s ease-in, opacity .75s ease-in; }
+.prom-stage { transition: transform .75s ease-in, transform-origin .75s ease-in, opacity .75s ease-in; }
+/* a pause in front of a shop: the view leans slowly towards its window (promenade.js), and steps back on the next move */
+.prom-stage.is-peeking { transform: scale(1.55); transition: transform 1.2s cubic-bezier(.25, .1, .25, 1), transform-origin 1.2s cubic-bezier(.25, .1, .25, 1); }
 .prom-stage.is-entering { transform: scale(3); opacity: .15; }
 /* inside the shop, the street is hidden: nothing of it can be touched or kept on screen */
 .prom-stage.is-inside { visibility: hidden; transition: none; }
@@ -487,7 +489,23 @@
 .walker--me.is-back .me-back { display: inline; }
 .pr-shop { position: absolute; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 6px; }
 .pr-shop:hover, .pr-shop:focus-visible { outline: 3px solid rgba(255, 250, 235, .75); outline-offset: -3px; background: rgba(255, 250, 235, .08); }
-@media (prefers-reduced-motion: reduce) { .prom-stage { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .prom-stage { transition: none; } .prom-stage.is-peeking { transform: none; } }
+
+/* the shop's photos, shown large while the visitor looks in its window (each one opens the shop) */
+.prom-peek {
+  position: absolute; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 58px); transform: translateX(-50%);
+  display: flex; gap: 12px; justify-content: center; width: max-content; max-width: calc(100% - 24px); pointer-events: none;
+}
+.prom-peek[hidden] { display: none; }
+.prom-peek-photo {
+  pointer-events: auto; border: 0; padding: 6px 6px 7px; margin: 0; background: #fbf8f2; border-radius: 3px; cursor: pointer;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .32); transform: rotate(var(--r, 0deg)); animation: prom-peek-in .55s cubic-bezier(.2, .9, .3, 1.25) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+.prom-peek-photo img { display: block; height: clamp(84px, 20vh, 190px); width: auto; max-width: 30vw; object-fit: cover; aspect-ratio: 4 / 5; }
+.prom-peek-photo:hover, .prom-peek-photo:focus-visible { outline: 3px solid rgba(255, 250, 235, .9); outline-offset: 2px; }
+@keyframes prom-peek-in { from { opacity: 0; transform: translateY(-18px) rotate(var(--r, 0deg)) scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .prom-peek-photo { animation: none; } }
 
 /* the invitation, over the street seen from its start */
 .prom-start {
