@@ -332,6 +332,9 @@ export default {
     note: 'Une rue dessinée, inspirée du centre historique de Morges : les façades et les enseignes sont des illustrations originales, pas les vraies devantures des commerces.',
     products: 'En boutique',
     browse: 'Passer d’une boutique à l’autre',
+    night: 'La rue de nuit',
+    day: 'La rue de jour',
+    sound: 'Clochette des portes',
   },
   advent: {
     title: 'Calendrier de l’Avent',

@@ -33,6 +33,15 @@ export function streetShops(list = inDailyOrder(editorialSelection(), todayInMor
   }));
 }
 
+// sunrise and sunset in Morges through the year (hours, local summer or winter time, month by month)
+const SUNRISE = [8.1, 7.6, 6.9, 6.9, 6.1, 5.8, 6, 6.5, 7.2, 7.9, 7.4, 8];
+const SUNSET = [17.2, 18, 18.7, 20.3, 21, 21.5, 21.4, 20.8, 19.8, 18.8, 17.1, 16.8];
+/** night falls on the street half an hour after sunset (on the visitor's clock) and ends at sunrise */
+export function isNightAt(date = new Date()) {
+  const h = date.getHours() + date.getMinutes() / 60, m = date.getMonth();
+  return h >= SUNSET[m] + 0.5 || h < SUNRISE[m];
+}
+
 export function renderGrandRue() {
   const lang = getLang();
   const shops = streetShops();
@@ -59,6 +68,10 @@ export function renderGrandRue() {
         <div class="prom-nav">
           <button type="button" class="prom-step" id="prom-prev" aria-label="${e(t('promenade.prev'))}">‹</button>
           <button type="button" class="prom-step" id="prom-next" aria-label="${e(t('promenade.next'))}">›</button>
+        </div>
+        <div class="prom-tools">
+          <button type="button" class="prom-tool" id="prom-night" aria-pressed="false" aria-label="${e(t('promenade.night'))}" title="${e(t('promenade.night'))}"><span aria-hidden="true">☾</span></button>
+          <button type="button" class="prom-tool" id="prom-sound" aria-pressed="true" aria-label="${e(t('promenade.sound'))}" title="${e(t('promenade.sound'))}"><span aria-hidden="true">🔔</span></button>
         </div>
         <p class="prom-help">${e(t('promenade.help'))}</p>
         <div class="prom-peek" id="prom-peek" hidden></div>

@@ -332,6 +332,9 @@ export default {
     note: 'Una via illustrata ispirata al centro storico di Morges: facciate e insegne sono disegni originali, non le vere vetrine dei negozi.',
     products: 'In negozio',
     browse: 'Passare da un negozio all’altro',
+    night: 'La via di notte',
+    day: 'La via di giorno',
+    sound: 'Campanello delle porte',
   },
   advent: {
     title: 'Calendario dell’Avvento',

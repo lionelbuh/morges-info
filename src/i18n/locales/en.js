@@ -332,6 +332,9 @@ export default {
     note: 'An illustrated street inspired by the old town of Morges: the facades and signs are original drawings, not the businesses’ real shop fronts.',
     products: 'In the shop',
     browse: 'Go from one shop to the next',
+    night: 'The street at night',
+    day: 'The street by day',
+    sound: 'Shop door bell',
   },
   advent: {
     title: 'Advent calendar',
