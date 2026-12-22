@@ -332,6 +332,9 @@ export default {
     note: 'Eine gezeichnete Strasse nach dem Vorbild der Altstadt von Morges: Fassaden und Schilder sind eigene Illustrationen, nicht die echten Ladenfronten der Geschäfte.',
     products: 'Im Laden',
     browse: 'Von Laden zu Laden',
+    night: 'Die Strasse bei Nacht',
+    day: 'Die Strasse bei Tag',
+    sound: 'Ladenglocke',
   },
   advent: {
     title: 'Adventskalender',

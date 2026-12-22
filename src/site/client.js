@@ -14,7 +14,8 @@ import { ADVENT_DOORS, isOpenable } from '../data/advent.js';
 import { todayInMorges } from '../data/events.js';
 import { adventDoorContent, adventLockedMessage } from './advent.js';
 import { chaletInside } from './market.js';
-import { streetShops } from './grandrue.js';
+import { streetShops, isNightAt } from './grandrue.js';
+import { ringBell, soundOn, setSound } from './bell.js';
 import { editorialSelection } from '../data/businesses.js';
 import { escapeHtml } from '../ui/dom.js';
 import { marketStalls, stallRecord } from '../data/market.js';
@@ -550,10 +551,35 @@ async function startPromenade() {
       links: { board: `${pageHref('life', lang)}#life-agenda`, balloon: pageHref('home', lang) } },
     onFocus: show,
     onPeek: (shop, i) => peekAt(shop, i),
+    onDoor: () => ringBell(),
     onOpen: (shop, i) => enterShop(i),
     onLink: (href) => { window.location.href = href; },
   });
   if (!promenade) return;
+  // night on the street after sunset (the visitor's clock), or by choice; the shop bell, unless silenced
+  const nightBtn = document.getElementById('prom-night'), soundBtn = document.getElementById('prom-sound');
+  const setNight = (night) => {
+    root.dataset.scene = night ? 'night' : 'day';
+    nightBtn.setAttribute('aria-pressed', String(night));
+    nightBtn.querySelector('span').textContent = night ? '☀' : '☾';
+    const label = t(night ? 'promenade.day' : 'promenade.night');
+    nightBtn.setAttribute('aria-label', label);
+    nightBtn.title = label;
+  };
+  let night = isNightAt();
+  try { const saved = sessionStorage.getItem('th-street-scene'); if (saved) night = saved === 'night'; } catch { /* the clock decides */ }
+  setNight(night);
+  nightBtn.addEventListener('click', () => {
+    setNight(root.dataset.scene !== 'night');
+    try { sessionStorage.setItem('th-street-scene', root.dataset.scene); } catch { /* for this view only */ }
+  });
+  const showSound = () => {
+    const on = soundOn();
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.querySelector('span').textContent = on ? '🔔' : '🔕';
+  };
+  showSound();
+  soundBtn.addEventListener('click', () => { setSound(!soundOn()); showSound(); if (soundOn()) ringBell(); });
   // inside a shop: its room, drawn from the business's own record
   const room = document.getElementById('shop-room');
   const roomBody = document.getElementById('shop-body');

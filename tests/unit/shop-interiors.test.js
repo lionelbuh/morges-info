@@ -73,3 +73,17 @@ describe('shop interiors', () => {
     expect(streetShops(a).map((s) => s.id)).toEqual(a.map((x) => x.id));
   });
 });
+
+describe('Grand-Rue: night falls after sunset', () => {
+  it('is night on a December evening and day on a December afternoon', async () => {
+    const { isNightAt } = await import('../../src/site/grandrue.js');
+    expect(isNightAt(new Date(2026, 11, 22, 18, 0))).toBe(true);
+    expect(isNightAt(new Date(2026, 11, 22, 14, 0))).toBe(false);
+    expect(isNightAt(new Date(2026, 11, 22, 7, 0))).toBe(true);
+  });
+  it('is still day at 9 pm in June, night at 11 pm', async () => {
+    const { isNightAt } = await import('../../src/site/grandrue.js');
+    expect(isNightAt(new Date(2026, 5, 21, 21, 0))).toBe(false);
+    expect(isNightAt(new Date(2026, 5, 21, 23, 0))).toBe(true);
+  });
+});

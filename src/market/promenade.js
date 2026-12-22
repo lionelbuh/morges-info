@@ -14,11 +14,12 @@
  * photos); walking on steps back. Touching a shop walks up to its door and goes in, the view zooming through
  * the door (onOpen); the page then shows the shop's room.
  *
- *   TH.mountPromenade({ root, stage, shops, text, onFocus, onPeek, onOpen, onLink })
+ *   TH.mountPromenade({ root, stage, shops, text, onFocus, onPeek, onDoor, onOpen, onLink })
  *     shops     [{ id, name, category, type, href, color, photos }] in their order along the street
  *     text      { temple, townHall, board, links: { board, balloon } }
  *     onFocus   (shop | null, index) the shop in the middle of the view (null at the Temple or the castle)
  *     onPeek    (shop | null, index) the visitor has been looking in a shop's window for a while (null: walking on)
+ *     onDoor    (shop, index) the walker opens a shop's door (the zoom through it begins)
  *     onOpen    (shop, index) the walker went into a shop;  onLink (href) the sign carrier or the balloon
  *   returns { next(), prev(), goTo(i, instant), enter(i), leave(), destroy(), get index(), get peeking(), count }
  */
@@ -38,7 +39,7 @@
   const TILES = ['#9b4a32', '#8a3f2c', '#a65a3a', '#6e5a50', '#7d4634'];
   const hash = (str) => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 
-  TH.mountPromenade = function mountPromenade({ root, stage, shops = [], text = {}, onFocus = () => {}, onPeek = () => {}, onOpen = () => {}, onLink = () => {} } = {}) {
+  TH.mountPromenade = function mountPromenade({ root, stage, shops = [], text = {}, onFocus = () => {}, onPeek = () => {}, onDoor = () => {}, onOpen = () => {}, onLink = () => {} } = {}) {
     if (!root || !stage || !TH.SCENE_KIT) return null;
     const K = TH.SCENE_KIT, C = TH.crowdKit;
     const { n, rect, line, circ } = K;
@@ -249,6 +250,26 @@
     }
     const fountainAt = quiet.length > 2 ? quiet[2] : W / 2;
 
+    /* ---------- the night: the windows lit here and there, every shop window and the street lamps ---------- */
+    // (the kit collected every light while drawing: the shop fronts of its houses lie under ours, and only
+    // some of the rooms upstairs are lit)
+    function nightLights() {
+      const upstairs = BASE - SHOP_H - 10;
+      const kept = K.lights().split(/(?=<)/).filter((el, k) => {
+        if (!/class="lit"/.test(el)) return true;
+        const y = Number((el.match(/ y="([-\d.]+)"/) || [])[1]);
+        return y < upstairs && hash(`${k}`) % 5 < 2;
+      });
+      // a lit shop window: its photo stays clear in a warm light, an empty one glows; light spills on the pavement
+      const windows = places.map((p) => p.frames.map((fr, j) => (p.photos[j]
+        ? rect(fr.x - 5, fr.y - 5, fr.w + 10, fr.h + 10, 'fill="#ffd27a" opacity=".55"')
+          + `<image href="${esc(p.photos[j])}" x="${n(fr.x)}" y="${n(fr.y)}" width="${n(fr.w)}" height="${n(fr.h)}" preserveAspectRatio="xMidYMid slice"/>`
+          + rect(fr.x, fr.y, fr.w, fr.h, 'fill="#ffb653" opacity=".16"')
+        : rect(fr.x - 4, fr.y - 4, fr.w + 8, fr.h + 8, 'fill="url(#pr-window-light)"'))
+        + `<ellipse cx="${n(fr.x + fr.w / 2)}" cy="${n(BASE + 26)}" rx="${n(fr.w * 0.7)}" ry="22" fill="#ffcf7a" opacity=".22"/>`).join('')).join('');
+      return kept.join('') + windows;
+    }
+
     /* ---------- the layers ---------- */
     const scroller = document.createElement('div');
     scroller.className = 'pr-scroll';
@@ -265,6 +286,11 @@
         <radialGradient id="pr-glow"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
         <pattern id="pr-pavers" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0,0.5 H44 M0,11.5 H44 M0.5,0 V11 M22.5,11 V22" stroke="rgba(70,50,35,.14)" stroke-width="1" fill="none"/></pattern></defs>
       ${ground}${arch}${flags}${furniture}${K.fountain(fountainAt)}${front}${lampsSvg}</svg></div>
+      <div class="pr-dusk"></div>
+      <div class="pr-night"><svg viewBox="0 ${TOP} ${W} ${VH}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><radialGradient id="halo"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset=".35" stop-color="#ffb24a" stop-opacity=".25"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="pr-window-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffb653" stop-opacity=".78"/></linearGradient></defs>
+      ${nightLights()}</svg></div>
       <div class="pr-doors"></div><div class="pr-crowd"></div>`;
     scroller.appendChild(track);
     stage.innerHTML = '';
@@ -475,6 +501,7 @@
         if (me) { me.x = p.door.x; setWalking(me, false); me.el.classList.add('is-back'); me.el.style.transform = `translate3d(${n((me.x + me.shape.minX * me.depth) * scale())}px,0,0)`; }
         stage.classList.add('is-entering');
         stage.classList.remove('is-peeking');
+        onDoor(p.shop, i);
         setTimeout(() => {
           if (!inside) return;
           stage.classList.add('is-inside');

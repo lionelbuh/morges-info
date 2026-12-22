@@ -491,6 +491,26 @@
 .pr-shop:hover, .pr-shop:focus-visible { outline: 3px solid rgba(255, 250, 235, .75); outline-offset: -3px; background: rgba(255, 250, 235, .08); }
 @media (prefers-reduced-motion: reduce) { .prom-stage { transition: none; } .prom-stage.is-peeking { transform: none; } }
 
+/* night on the Grand-Rue: a dark sky and its moon, the street dimmed, lights in the windows and the lamps */
+.prom-frame[data-scene="night"] { --sky-1: #0b1430; --sky-2: #16224a; --sky-3: #263463; --sky-4: #3a4372; }
+.prom-frame[data-scene="night"] .prom-view { background: radial-gradient(circle at 82% 9%, #fdf6dc 0 22px, rgba(253, 246, 220, .25) 23px, rgba(253, 246, 220, 0) 60px), linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 30%, var(--sky-3) 55%, var(--sky-4) 75%); }
+.pr-dusk, .pr-night { position: absolute; inset: 0; pointer-events: none; display: none; }
+.pr-night svg { width: 100%; height: 100%; display: block; }
+.prom-frame[data-scene="night"] .pr-dusk { display: block; background: linear-gradient(180deg, rgba(8, 14, 40, .62), rgba(14, 20, 48, .5) 70%, rgba(20, 22, 40, .42)); }
+.prom-frame[data-scene="night"] .pr-night { display: block; }
+.prom-frame[data-scene="night"] .pr-scroll { background: linear-gradient(transparent calc(100% - var(--pr-lift, 0px)), #4a4a55 0); }
+.prom-frame[data-scene="night"] .pr-crowd { filter: brightness(.78) saturate(.85); }
+.pr-night .lit { fill: #ffc86a; opacity: .72; }
+
+/* night and sound switches, under the exit */
+.prom-tools { position: absolute; left: 12px; top: calc(max(12px, env(safe-area-inset-top)) + 50px); display: flex; flex-direction: column; gap: 8px; }
+.prom-tool {
+  width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(28, 27, 25, .78); color: #fff; cursor: pointer;
+  font: 400 1.2rem/1 var(--sans); display: grid; place-items: center; padding: 0;
+}
+.prom-tool:hover { background: rgba(28, 27, 25, .92); }
+.prom-tool[aria-pressed="false"]#prom-sound { opacity: .75; }
+
 /* the shop's photos, shown large while the visitor looks in its window (each one opens the shop) */
 .prom-peek {
   position: absolute; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 58px); transform: translateX(-50%);
@@ -506,6 +526,7 @@
 .prom-peek-photo:hover, .prom-peek-photo:focus-visible { outline: 3px solid rgba(255, 250, 235, .9); outline-offset: 2px; }
 @keyframes prom-peek-in { from { opacity: 0; transform: translateY(-18px) rotate(var(--r, 0deg)) scale(.8); } }
 @media (prefers-reduced-motion: reduce) { .prom-peek-photo { animation: none; } }
+@media (max-width: 600px) { .prom-peek { left: calc(50% + 27px); max-width: calc(100% - 78px); } .prom-peek-photo img { max-width: 27vw; } }
 
 /* the invitation, over the street seen from its start */
 .prom-start {

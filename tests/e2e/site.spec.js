@@ -871,6 +871,31 @@ test('Grand-Rue walk in Italian, on a phone width', async ({ page }) => {
   await expect(page.locator('#promenade')).not.toHaveClass(/is-open/);
 });
 
+test('Grand-Rue walk: night and day switch, the shop bell can be silenced', async ({ page }) => {
+  await page.goto('/grand-rue/');
+  await page.locator('#prom-enter').click();
+  const street = page.locator('#promenade');
+  const night = page.locator('#prom-night');
+  const wasNight = (await street.getAttribute('data-scene')) === 'night';
+  await night.click();
+  await expect(street).toHaveAttribute('data-scene', wasNight ? 'day' : 'night');
+  if (wasNight) await night.click();
+  await expect(street).toHaveAttribute('data-scene', 'night');
+  await expect(page.locator('.pr-night')).toBeVisible();
+  await expect(night).toHaveAttribute('aria-label', fr.promenade.day);
+  await night.click();
+  await expect(street).toHaveAttribute('data-scene', 'day');
+  await expect(page.locator('.pr-night')).toBeHidden();
+  // the bell: on by default, silenced for the next visits too
+  const sound = page.locator('#prom-sound');
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await page.locator('#prom-enter').click();
+  await expect(page.locator('#prom-sound')).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('Grand-Rue walk: a pause in front of a shop leans towards its window and shows its photos', async ({ page }) => {
   await page.goto('/grand-rue/');
   await page.locator('#prom-enter').click();
