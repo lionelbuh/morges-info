@@ -61,6 +61,7 @@ export function renderGrandRue() {
           <button type="button" class="prom-step" id="prom-next" aria-label="${e(t('promenade.next'))}">›</button>
         </div>
         <p class="prom-help">${e(t('promenade.help'))}</p>
+        <div class="prom-peek" id="prom-peek" hidden></div>
       </div>
     </div>
     <dialog id="shop-room" class="chalet-room shop-room" aria-labelledby="chalet-title">

@@ -525,7 +525,15 @@ async function startPromenade() {
   const ui = document.getElementById('prom-ui');
   const walkText = card.innerHTML;
   const jump = document.getElementById('prom-jump');
+  const peekBox = document.getElementById('prom-peek');
   const lang = getLang();
+  // looking in a window: its photos, large, above the street (each one goes into the shop)
+  const peekAt = (shop, i) => {
+    const photos = shop ? (shop.photos || []).slice(0, 3) : [];
+    peekBox.hidden = !photos.length;
+    peekBox.innerHTML = photos.map((src, j) => `<button type="button" class="prom-peek-photo" data-shop="${i}" style="--i:${j};--r:${[-3, 2, -1.5][j]}deg" aria-label="${escapeHtml(`${t('promenade.discover')} : ${shop.name}`)}"><img src="${escapeHtml(src)}" alt="" loading="eager" decoding="async"></button>`).join('');
+    if (photos.length) help.classList.add('is-gone');
+  };
   const show = (shop, i) => {
     card.innerHTML = shop
       ? `<p class="prom-card-type">${escapeHtml(t('promenade.count', { n: i + 1, total: shops.length }))} · ${escapeHtml(shop.type)}</p><p class="prom-card-name">${escapeHtml(shop.name)}</p><button type="button" class="btn prom-card-go" data-shop="${i}">${escapeHtml(t('promenade.discover'))}<span aria-hidden="true"> →</span></button>`
@@ -541,6 +549,7 @@ async function startPromenade() {
       // the Morges.info board announces the agenda; the balloon, the site itself
       links: { board: `${pageHref('life', lang)}#life-agenda`, balloon: pageHref('home', lang) } },
     onFocus: show,
+    onPeek: (shop, i) => peekAt(shop, i),
     onOpen: (shop, i) => enterShop(i),
     onLink: (href) => { window.location.href = href; },
   });
@@ -590,6 +599,10 @@ async function startPromenade() {
     root.focus({ preventScroll: true });
   });
   card.addEventListener('click', (event) => {
+    const go = event.target.closest('[data-shop]');
+    if (go) promenade.enter(Number(go.dataset.shop));
+  });
+  peekBox.addEventListener('click', (event) => {
     const go = event.target.closest('[data-shop]');
     if (go) promenade.enter(Number(go.dataset.shop));
   });
