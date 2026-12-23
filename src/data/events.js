@@ -815,7 +815,13 @@ export const EVENTS = [
     startTime: '19:00',
     placeId: null,
     venue: {
-      name: 'Pas seul à Noël',
+      // the Ville de Morges publishes no venue: it is given on registration
+      name: {
+        fr: 'Morges, lieu communiqué à l’inscription',
+        en: 'Morges, venue given on registration',
+        de: 'Morges, Ort wird bei der Anmeldung mitgeteilt',
+        it: 'Morges, luogo comunicato all’iscrizione',
+      },
       note: {
         fr: 'Lieu et renseignements : 079 926 58 66 ou info@passeulanoel.ch.',
         en: 'Venue and information: 079 926 58 66 or info@passeulanoel.ch.',
