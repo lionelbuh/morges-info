@@ -1,5 +1,5 @@
 /**
- * Reel « La Grand-Rue de Morges » (1080×1920, with the Morges.info music of "Les commerces de Morges"):
+ * Reel « La Grand-Rue de Morges » (1080×1920, silent: the music is chosen in Instagram, as for "Les commerces de Morges"):
  * the real /grand-rue/ page, filmed frame by frame in a phone-sized window. The visitor's figure walks
  * along the shop windows, stops in front of a few, then goes into a shop; a title card opens the video,
  * an invitation to the page closes it. Nothing is drawn for the video: everything is the site itself
@@ -13,11 +13,10 @@
  * Time is under control: Playwright's clock drives the page's timers and animation frames, and every CSS
  * animation is set to the frame's time, so the walk is smooth whatever the speed of the machine.
  */
-import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, page as cardPage, renderStill, esc } from './insta/common.mjs';
-import { seriesMusic } from './insta/music.mjs';
 import { todayInMorges } from '../src/data/events.js';
 
 const day = process.argv[2] || todayInMorges();
@@ -166,12 +165,8 @@ await renderStill(cardPage('commerces', `<div class="cv"><span class="kick">Nouv
 await browser.close();
 stop();
 
-const wav = path.join(OUT, 'musique.wav');
-seriesMusic('warm', total, wav);
 const mp4 = path.join(OUT, `reel-grand-rue-${day}.mp4`);
-execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', silent, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4]);
-rmSync(silent);
-rmSync(wav);
+renameSync(silent, mp4);
 
 const caption = [
   'Nouveau sur Morges.info : la Grand-Rue 🏡',
