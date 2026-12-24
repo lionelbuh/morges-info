@@ -11,7 +11,7 @@
  *   hier        Morges, hier et aujourd'hui (Sunday) sepia and cream
  */
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, renameSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -127,7 +127,8 @@ export async function renderStill(html, out) {
 
 /**
  * A video: the page defines window.frame(t) (t in seconds), called before every captured frame.
- * stills: times (s) saved as PNG for checking. Music: a WAV file muxed under the video.
+ * stills: times (s) saved as PNG for checking. Music: a WAV file muxed under the video; without it, the video
+ * stays silent (the music is then chosen in Instagram).
  */
 export async function renderVideo(html, { duration, out, music, stills = [], fps = 25 }) {
   const b = await browser();
@@ -149,8 +150,10 @@ export async function renderVideo(html, { duration, out, music, stills = [], fps
   ff.stdin.end();
   await closed;
   await b.close();
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', silent, '-i', music, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
-  rmSync(silent);
+  if (music) {
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', silent, '-i', music, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
+    rmSync(silent);
+  } else renameSync(silent, out);
 }
 
 /** Scene timing helper for pages: [{id, d}] → start times; and the JS that fades scenes in and out. */

@@ -7,7 +7,6 @@
 import { BUSINESSES } from '../../src/data/businesses.js';
 import { setLang, t } from '../../src/i18n/index.js';
 import { dataUrl, esc, page, renderStill, renderVideo, short, timeline, SCENE_JS } from './common.mjs';
-import { seriesMusic } from './music.mjs';
 import { photoCredit, photoDataUrl, pickPhotos } from './photos.mjs';
 
 /** Photos of the business's street (from its address) and of the town, for the address and end cards. */
@@ -115,9 +114,8 @@ export async function businessReel(b, out, seed = '') {
     <div class="url">morges.info/commerces/${esc(b.id)}</div>${ig ? `<div class="handle">${esc(ig.handle)}</div>` : ''}</div></div>
   <script>const SCENES=${JSON.stringify(SC)};${SCENE_JS}
   window.frame=(t)=>showScenes(t);window.frame(0);</script>`;
-  const wav = out.replace(/\.mp4$/, '.wav');
-  seriesMusic('warm', total, wav);
-  await renderVideo(page('commerces', body, CSS), { duration: total, out, music: wav, stills: SC.map((s) => s.start + s.d * 0.7) });
+  // no music: Lionel picks a sound from Instagram's library when he publishes it
+  await renderVideo(page('commerces', body, CSS), { duration: total, out, stills: SC.map((s) => s.start + s.d * 0.7) });
   return { scenes: SC, total, photos, lines, places: [street, town].filter(Boolean) };
 }
 

@@ -135,7 +135,7 @@ async function thursday() {
   scenes.slice(1, -2).forEach((s, i) => add(`| Photo ${i + 2} | ${s.d.toFixed(1)} s | **${(lines[i] || lines[0]).title}** · « ${(lines[i] || lines[0]).text} » |`));
   add(`| Où le trouver | 4 s | ${b.address || 'adresse sur la fiche'} · horaires · ${ig ? ig.handle : '(pas de compte Instagram confirmé)'} |`);
   add(`| Fin | 3.8 s | **Allez découvrir ${b.name}** · morges.info/commerces/${b.id} |`, '');
-  add('## Montage', '', `Durée ${total.toFixed(1)} s, 1080×1920. Photos entières (jamais recadrées), en tirage blanc légèrement incliné, léger zoom lent ; fondus courts. Musique : piano lumineux original de Morges.info (96 BPM), déjà dans la vidéo.`, '');
+  add('## Montage', '', `Durée ${total.toFixed(1)} s, 1080×1920. Photos entières (jamais recadrées), en tirage blanc légèrement incliné, léger zoom lent ; fondus courts. **Sans musique** : au moment de publier, ajoutez un son de la bibliothèque Instagram (bouton « Musique »).`, '');
   add(`Photos utilisées : ${photos.map((p) => `\`${p.src}\``).join(', ')} · ${photos[0].licence || ''}`, '');
   if (places.length) add(`Photos de Morges (adresse et fin, recadrées, crédit dans le coin) : ${places.map((p) => `${p.shows} (${photoCredit(p).replace('Photo : ', '')})`).join(' · ')}`, '');
   const hooks = [`Connaissez-vous ${b.name} ? ✨`, `Cette semaine, on pousse la porte de ${b.name}.`, `Un commerce de Morges à découvrir : ${b.name} 🛍️`];
