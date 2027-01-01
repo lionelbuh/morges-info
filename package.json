@@ -21,7 +21,8 @@
     "reel": "node scripts/reel.mjs",
     "story": "node scripts/story.mjs",
     "dossier": "node scripts/dossier.mjs",
-    "reel:grand-rue": "node scripts/reel-grandrue.mjs"
+    "reel:grand-rue": "node scripts/reel-grandrue.mjs",
+    "reel:appel": "node scripts/reel-appel.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
