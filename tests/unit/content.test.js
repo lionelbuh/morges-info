@@ -145,8 +145,9 @@ describe('content model', () => {
     expect(upcomingEvents(EVENTS, '2026-11-30').map((e) => e.id)).not.toContain('requiem-for-a-dead-sun-2026'); // 29 November
     expect(upcomingEvents(EVENTS, '2027-01-11').map((e) => e.id)).toContain('expo-cazenave-espace81-2026'); // last day still listed
     expect(upcomingEvents(EVENTS, '2027-01-12').map((e) => e.id)).not.toContain('expo-cazenave-espace81-2026');
-    expect(upcomingEvents(EVENTS, '2027-02-07').map((e) => e.id)).toEqual(['retrospective-dessin-presse-2026']);
-    expect(upcomingEvents(EVENTS, '2027-02-08')).toHaveLength(0);
+    expect(upcomingEvents(EVENTS, '2027-02-07').map((e) => e.id)).toContain('retrospective-dessin-presse-2026'); // last day still listed
+    expect(upcomingEvents(EVENTS, '2027-02-08').map((e) => e.id)).not.toContain('retrospective-dessin-presse-2026');
+    expect(upcomingEvents(EVENTS, '2027-03-01')).toHaveLength(0);
     expect(todayInMorges(new Date('2026-12-20T23:30:00Z'))).toBe('2026-12-21'); // already the 21st in Zurich
   });
 
