@@ -532,8 +532,8 @@ test('local life lists upcoming events only', async ({ page }) => {
   await expect(page.locator('#event-marche-de-noel-2026')).toHaveCount(0);
   await expect(page.locator('#event-beausobre-pierre-arditi-2026')).toBeVisible();
 
-  // after the last event (the press-cartoon retrospective, until 7 February)
-  await page.clock.setFixedTime(new Date('2027-02-08T10:00:00+01:00'));
+  // after the last event (the loto of 28 February)
+  await page.clock.setFixedTime(new Date('2027-03-01T10:00:00+01:00'));
   await page.reload();
   await expect(page.locator('.empty-note')).toHaveText(fr.life.agendaEmpty);
 });
