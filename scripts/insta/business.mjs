@@ -24,8 +24,12 @@ export const ROTATION = BUSINESSES.filter((b) => !b.isDemo && (b.photos || []).l
 /** The first Thursday of the series: the rotation starts there and moves on by one each week. */
 export const FIRST_THURSDAY = '2026-12-17';
 
+/** Thursdays whose Reel was not published: the rotation waits, and that business comes the week after. */
+export const NOT_PUBLISHED = ['2026-12-31'];
+
 export function businessOfWeek(iso) {
-  const weeks = Math.floor((Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${FIRST_THURSDAY}T12:00:00Z`)) / (7 * 86400000));
+  const weeks = Math.floor((Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${FIRST_THURSDAY}T12:00:00Z`)) / (7 * 86400000))
+    - NOT_PUBLISHED.filter((d) => d < iso.slice(0, 10)).length;
   const n = ROTATION.length;
   return ROTATION[((weeks % n) + n) % n];
 }

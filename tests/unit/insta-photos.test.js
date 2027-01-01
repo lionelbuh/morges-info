@@ -52,3 +52,13 @@ describe('business posts', () => {
     expect(home.street.general).toBe(true);
   });
 });
+
+describe('Instagram rotations wait for a week that was not published', () => {
+  it('Chez Loubna and the Casino come back the week after', async () => {
+    const { businessOfWeek } = await import('../../scripts/insta/business.mjs');
+    const { heritageOfWeek } = await import('../../scripts/insta/heritage.mjs');
+    expect(businessOfWeek('2027-01-07').id).toBe(businessOfWeek('2026-12-31').id);
+    expect(businessOfWeek('2027-01-14').id).not.toBe(businessOfWeek('2027-01-07').id);
+    expect(heritageOfWeek('2027-01-03').vp.id).toBe('vue-casino');
+  });
+});

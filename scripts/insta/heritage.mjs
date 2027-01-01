@@ -44,8 +44,11 @@ const rank = (id) => (FIRST.includes(id) ? -2 : SHOWN.indexOf(id));
 const ROTATION = [...FREE].sort((a, b) => rank(a.vp.id) - rank(b.vp.id));
 
 /** The photo of the week (Sunday's Reel, Monday's Story): one after the other, each once before any comes back. */
+/** Sundays whose Reel was not published: the rotation waits, and that photo comes the week after. */
+export const NOT_PUBLISHED = ['2026-12-27'];
+
 export function heritageOfWeek(iso) {
-  const w = weekNumber(iso) - weekNumber(ROTATION_START);
+  const w = weekNumber(iso) - weekNumber(ROTATION_START) - NOT_PUBLISHED.filter((d) => d < iso.slice(0, 10)).length;
   return ROTATION[((w % ROTATION.length) + ROTATION.length) % ROTATION.length];
 }
 
