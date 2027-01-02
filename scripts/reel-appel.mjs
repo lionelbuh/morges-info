@@ -121,7 +121,7 @@ const caption = [
   ...licences.map((u) => `Licence : ${u}`),
   `Photos d’aujourd’hui : ${PAIRS.map((p) => p.now.rights.credit).join(', ')}, avec leur accord. Merci !`,
   '',
-  '#Morges #MorgesInfo #Morges2027 #PhotoAncienne #Patrimoine #Vaud #AppelAPhotos',
+  '#Morges #Morges2027 #PhotoAncienne #Patrimoine #Vaud',
 ].join('\n');
 writeFileSync(path.join(OUT, 'legende.txt'), `${caption}\n`);
 console.log(`${total.toFixed(1)} s → ${out}`);
