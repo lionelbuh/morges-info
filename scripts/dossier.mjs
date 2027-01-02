@@ -22,7 +22,7 @@ import { ADVENT_DOORS, ADVENT_YEAR } from '../src/data/advent.js';
 import { addDays, esc, frDate, frPeriod, reelCover, ROOT, SERIES, short, weekdayOf } from './insta/common.mjs';
 import { agendaReel, agendaStory, selectEvents } from './insta/agenda.mjs';
 import { photoCaptionLines, photoCredit } from './insta/photos.mjs';
-import { businessOfWeek, businessReel, businessStory, categoryLabel, dm, ficheUrl, instagramOf, ROTATION } from './insta/business.mjs';
+import { businessOfWeek, businessReel, businessStory, categoryLabel, dm, ficheUrl, instagramOf, NOT_PUBLISHED, ROTATION } from './insta/business.mjs';
 import { creditOf, heritageOfWeek, heritageStory, licenceUrlOf, mapUrl, untouched, whenOf } from './insta/heritage.mjs';
 
 const day = process.argv[2] || addDays(todayInMorges(), 1);
@@ -235,6 +235,10 @@ async function storyDay() {
     add('## Contenu', '', `${events.length} rendez-vous ${weekend ? 'du week-end' : 'des prochains jours'} (${frPeriod(day, to)}), tirés du calendrier :`, '', ...events.map((e) => `- ${e.title} · ${e.when}${e.place ? ` · ${e.place}` : ''}`), '');
     add('## À ajouter dans Instagram', '', '- Autocollant **Lien** sous « Tout le calendrier sur morges.info ↓ », vers :', '', block('https://morges.info/vie-locale/'), '', '- Texte du lien : « Le calendrier ».', '');
     checks(events);
+  } else if (wd === 6 && NOT_PUBLISHED.includes(addDays(day, -2))) {
+    // no Reel on Thursday: nothing to relay, the business keeps its place for the next Thursday
+    header('Story', 'commerces', '09:30', 'rien à relayer cette semaine.');
+    add(`Pas de Reel commerce jeudi ${frDate(addDays(day, -2), { weekday: false })} : **pas de story aujourd’hui**. ${businessOfWeek(addDays(day, 5)).name} passe jeudi prochain.`, '');
   } else if (wd === 6) {
     const b = businessOfWeek(addDays(day, -2));
     const ig = instagramOf(b);
